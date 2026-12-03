@@ -18,6 +18,7 @@ return new class extends Migration {
                 ->cascadeOnDelete();
 
             $table->primary(['role_id', 'permission_id']);
+            $table->timestamps();
         });
     }
 
