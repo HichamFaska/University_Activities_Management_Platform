@@ -1,8 +1,4 @@
-@extends('layouts.app')
-
-@section('title', 'N7 Activities')
-
-@section('content')
+<x-layouts.guest title="N7 Activities">
     <div class="min-h-screen bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
 
         {{-- Navigation --}}
@@ -58,4 +54,4 @@
             </section>
         </main>
     </div>
-@endsection
+</x-layouts.guest>
