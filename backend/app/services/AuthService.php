@@ -3,9 +3,9 @@
 namespace App\Services;
 
 use App\Models\User;
+use app\Models\Role;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -13,19 +13,17 @@ use Illuminate\Validation\ValidationException;
 class AuthService
 {
     private const MAX_ATTEMPTS = 5;
+    private const DEFAULT_ROLE= "user";
 
     public function register(array $data): User
     {
-        $user = DB::transaction(fn () => User::create([
-            'name'     => $data['name'],
-            'email'    => $data['email'],
-            'password' => $data['password'], // hashed by the model cast
-        ]));
-
-        event(new Registered($user));
-
-        Auth::login($user);
-        session()->regenerate();
+       $user = User::create([
+            'last_name'  => $data['last_name'],
+            'first_name' => $data['first_name'],
+            'email'      => $data['email'],
+            'password'   => $data['password'], // hashé par le cast du modèle
+            'role_id'    => Role::where('name', self::DEFAULT_ROLE)->firstOrFail()->role_id,
+        ]);
 
         return $user;
     }
