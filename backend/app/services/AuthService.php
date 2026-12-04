@@ -30,39 +30,21 @@ class AuthService
 
     public function login(string $email, string $password): void
     {
-        $key = $this->throttleKey($email);
-
-        if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS)) {
-            throw ValidationException::withMessages([
-                'email' => __('auth.throttle', [
-                    'seconds' => RateLimiter::availableIn($key),
-                    'minutes' => ceil(RateLimiter::availableIn($key) / 60),
-                ]),
-            ]);
-        }
-
         if (! Auth::attempt(['email' => $email, 'password' => $password])) {
-            RateLimiter::hit($key);
-
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),
             ]);
         }
 
-        RateLimiter::clear($key);
-        session()->regenerate(); // prevents session fixation
-    }
+        session()->regenerate(); 
+}
 
     public function logout(): void
     {
         Auth::guard('web')->logout();
 
-        session()->invalidate();       // destroys the session in Redis
-        session()->regenerateToken();  // new CSRF token
+        session()->invalidate();       
+        session()->regenerateToken();  
     }
 
-    private function throttleKey(string $email): string
-    {
-        return Str::transliterate(Str::lower($email) . '|' . request()->ip());
-    }
 }
