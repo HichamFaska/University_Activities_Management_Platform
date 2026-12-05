@@ -30,7 +30,7 @@ class AuthService {
 
         if (! Auth::attempt(['email' => $email, 'password' => $password], $remember)) {
             throw ValidationException::withMessages([
-                'email' => __('auth.failed'),
+                'email' => 'Connexion impossible. Vérifiez vos identifiants ou contactez l’administration.',
             ]);
         }
 
@@ -41,7 +41,7 @@ class AuthService {
             $this->logout();
 
             throw ValidationException::withMessages([
-                'email' => __('auth.failed'),
+                'email' => ' Votre compte est désactivé. Contactez l’administration.',
             ]);
         }
 
