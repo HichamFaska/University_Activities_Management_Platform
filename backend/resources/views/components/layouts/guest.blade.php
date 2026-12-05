@@ -14,6 +14,30 @@
     <body>
         {{ $slot }}
 
+        <flux:toast position="top end" />
+
+        @php
+            $flashToasts = [
+                'success' => 'success',
+                'warning' => 'warning',
+                'error' => 'danger',
+                'info' => 'info',
+            ];
+        @endphp
+
+        @foreach ($flashToasts as $flashKey => $toastVariant)
+            @if (session()->has($flashKey))
+                <div
+                    class="hidden"
+                    x-data
+                    x-init="$nextTick(() => $flux.toast(@js(session($flashKey)), {
+                        variant: @js($toastVariant),
+                        duration: 10000,
+                    }))"
+                ></div>
+            @endif
+        @endforeach
+
         @livewireScripts
         @fluxScripts
     </body>
