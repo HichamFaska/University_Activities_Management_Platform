@@ -28,6 +28,6 @@ class EnsureUserIsActive {
         
         return redirect()
             ->route('login')
-            ->withErrors(['email' => 'Votre compte est bloqué.']);
+            ->with('error', 'Votre compte est désactivé. Contactez l’administration.');
     }
 }
