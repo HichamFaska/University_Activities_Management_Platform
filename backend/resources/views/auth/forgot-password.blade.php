@@ -1,3 +1,4 @@
+
 <x-layouts.guest>
     <div class="min-h-screen flex items-center justify-center px-6 py-12"
          style="background-color: #181818;">
@@ -9,7 +10,7 @@
                     N7 Activities
                 </h1>
                 <p class="mt-2 text-sm text-gray-400">
-                    University Activities Management Platform
+                    Plateforme de gestion des activités universitaires
                 </p>
             </div>
 
@@ -18,12 +19,12 @@
 
                 <h2 class="text-2xl font-bold mb-2"
                     style="color: #18181b;">
-                    Forgot your password?
+                    Mot de passe oublié ?
                 </h2>
 
                 <p class="text-sm mb-7"
                    style="color: #71717a;">
-                    Enter your email address and we'll send you a password reset link.
+                    Saisissez votre adresse e-mail et nous vous enverrons un lien de réinitialisation de votre mot de passe.
                 </p>
 
                 <form method="POST" action="#">
@@ -32,27 +33,27 @@
                     <flux:input
                         name="email"
                         type="email"
-                        label="Email address"
-                        placeholder="name@example.com"
+                        label="Adresse e-mail"
+                        placeholder="nom@exemple.com"
                         required
                     />
 
                     <flux:button type="submit" variant="primary"
                                  class="w-full mt-6">
-                        Send reset link
+                        Envoyer le lien de réinitialisation
                     </flux:button>
                 </form>
 
                 <div class="mt-7 text-center text-sm">
                     <flux:link href="{{ route('login') }}">
-                        Back to sign in
+                        Retour à la connexion
                     </flux:link>
                 </div>
 
             </div>
 
             <p class="mt-6 text-center text-xs text-gray-400">
-                © {{ date('Y') }} N7 Activities. All rights reserved.
+                © {{ date('Y') }} N7 Activities. Tous droits réservés.
             </p>
 
         </div>

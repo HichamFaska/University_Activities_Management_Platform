@@ -1,3 +1,4 @@
+
 <x-layouts.guest>
     <div class="min-h-screen flex items-center justify-center px-6 py-12"
          style="background-color: #181818;">
@@ -7,7 +8,7 @@
             <div class="text-center mb-8">
                 <h1 class="text-3xl font-bold text-white">N7 Activities</h1>
                 <p class="mt-2 text-sm text-gray-400">
-                    University Activities Management Platform
+                    Plateforme de gestion des activités universitaires
                 </p>
             </div>
 
@@ -16,11 +17,11 @@
 
                 <h2 class="text-2xl font-bold mb-2"
                     style="color: #18181b;">
-                    Create a new password
+                    Créer un nouveau mot de passe
                 </h2>
 
                 <p class="text-sm mb-7" style="color: #71717a;">
-                    Enter and confirm your new password below.
+                    Saisissez et confirmez votre nouveau mot de passe ci-dessous.
                 </p>
 
                 <form method="POST" action="#">
@@ -31,22 +32,22 @@
                         <flux:input
                             name="password"
                             type="password"
-                            label="New password"
-                            placeholder="Enter your new password"
+                            label="Nouveau mot de passe"
+                            placeholder="Saisissez votre nouveau mot de passe"
                             required
                         />
 
                         <flux:input
                             name="password_confirmation"
                             type="password"
-                            label="Confirm new password"
-                            placeholder="Confirm your new password"
+                            label="Confirmer le nouveau mot de passe"
+                            placeholder="Confirmez votre nouveau mot de passe"
                             required
                         />
 
                         <flux:button type="submit" variant="primary"
                                      class="w-full">
-                            Reset password
+                            Réinitialiser le mot de passe
                         </flux:button>
 
                     </div>
@@ -54,14 +55,14 @@
 
                 <div class="mt-7 text-center text-sm">
                     <flux:link href="{{ route('login') }}">
-                        Back to sign in
+                        Retour à la connexion
                     </flux:link>
                 </div>
 
             </div>
 
             <p class="mt-6 text-center text-xs text-gray-400">
-                © {{ date('Y') }} N7 Activities. All rights reserved.
+                © {{ date('Y') }} N7 Activities. Tous droits réservés.
             </p>
 
         </div>
