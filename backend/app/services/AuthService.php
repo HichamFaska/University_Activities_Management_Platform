@@ -2,49 +2,57 @@
 
 namespace App\Services;
 
+use App\Enums\UserRole;
 use App\Models\User;
-use app\Models\Role;
-use Illuminate\Auth\Events\Registered;
+use App\Models\Role;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-class AuthService
-{
-    private const MAX_ATTEMPTS = 5;
-    private const DEFAULT_ROLE= "user";
+class AuthService {
 
-    public function register(array $data): User
-    {
-       $user = User::create([
-            'last_name'  => $data['last_name'],
+    public function register(array $data): User {
+    
+        $role = Role::where("name", UserRole::default()->value)
+            ->firstOrFail();
+        
+        $user = User::create([
+            'last_name' => $data['last_name'],
             'first_name' => $data['first_name'],
-            'email'      => $data['email'],
-            'password'   => $data['password'], // hashé par le cast du modèle
-            'role_id'    => Role::where('name', self::DEFAULT_ROLE)->firstOrFail()->role_id,
+            'email' => $data['email'],
+            'password' => $data['password'],
+            'role_id' => $role->id,
         ]);
 
         return $user;
     }
 
-    public function login(string $email, string $password): void
-    {
-        if (! Auth::attempt(['email' => $email, 'password' => $password])) {
+    public function login(string $email, string $password, bool $remember = false): void {
+
+        if (! Auth::attempt(['email' => $email, 'password' => $password], $remember)) {
+            throw ValidationException::withMessages([
+                'email' => __('auth.failed'),
+            ]);
+        }
+
+        /** @var User|null $user */
+        $user = Auth::user();
+
+        if ($user && ! $user->isActive()) {
+            $this->logout();
+
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),
             ]);
         }
 
         session()->regenerate(); 
-}
+    }
 
-    public function logout(): void
-    {
-        Auth::guard('web')->logout();
+    public function logout(): void {
+
+        Auth::logout();
 
         session()->invalidate();       
         session()->regenerateToken();  
     }
-
 }
