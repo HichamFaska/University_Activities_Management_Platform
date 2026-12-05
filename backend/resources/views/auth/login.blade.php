@@ -1,5 +1,5 @@
 
-<x-layouts.guest title="Login">
+<x-layouts.guest title="Connexion">
 
     <div class="flex min-h-screen items-center justify-center px-6">
 
@@ -7,11 +7,11 @@
 
             <div class="space-y-2 text-center">
                 <flux:heading size="xl">
-                    Log in to your account
+                   Connectez-vous à votre compte
                 </flux:heading>
 
                 <flux:text>
-                    Enter your email and password to log in.
+                    Saisissez votre adresse e-mail et votre mot de passe pour vous connecter.
                 </flux:text>
             </div>
 
@@ -23,8 +23,8 @@
                 <flux:input
                     name="email"
                     type="email"
-                    label="Email address"
-                    placeholder="email@example.com"
+                    label="Adresse e-mail"
+                    placeholder="email@exemple.com"
                     :value="old('email')"
                     required
                 />
@@ -32,31 +32,35 @@
                 <flux:input
                     name="password"
                     type="password"
-                    label="Password"
-                    placeholder="Password"
+                    label="Mot de passe"
+                    placeholder="Mot de passe"
                     viewable
                     required
                 />
-
+                <div class="text-right">
+                     <flux:link href="{{ url('/forgot-password') }}">
+                         Mot de passe oublié ?
+                     </flux:link>
+                </div>
                 <flux:checkbox
                     name="remember"
-                    label="Remember me"
+                    label="Se souvenir de moi"
                 />
 
                 <flux:button
                     type="submit"
                     variant="primary"
                     class="w-full">
-                    Log in
+                    Se connecter
                 </flux:button>
 
             </form>
 
             <flux:text class="text-center">
-                Don't have an account?
-                <flux:link href="{{ url('/register') }}">
-                    Sign up
-                </flux:link>
+               Pas encore de compte ?
+               <flux:link href="{{ url('/register') }}">
+                   S'inscrire
+               </flux:link>
             </flux:text>
 
         </div>

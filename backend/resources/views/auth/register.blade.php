@@ -1,5 +1,5 @@
 
-<x-layouts.guest title="Register">
+<x-layouts.guest title="Inscription">
 
     <div class="flex min-h-screen items-center justify-center px-6 py-8">
 
@@ -7,11 +7,11 @@
 
             <div class="space-y-2 text-center">
                 <flux:heading size="xl">
-                    Create an account
+                    Créer un compte
                 </flux:heading>
 
                 <flux:text>
-                    Enter your details to create your account.
+                    Renseignez vos informations pour créer votre compte.
                 </flux:text>
             </div>
 
@@ -21,19 +21,27 @@
                 @csrf
 
                 <flux:input
-                    name="name"
+                    name="first_name"
                     type="text"
-                    label="Full name"
-                    placeholder="Full name"
-                    :value="old('name')"
+                    label="Prénom"
+                    placeholder="Prénom"
+                    :value="old('first_name')"
                     required
                 />
 
+                 <flux:input
+                     name="last_name"
+                     type="text"
+                     label="Nom"
+                     placeholder="Nom"
+                     :value="old('last_name')"
+                     required
+                     />
                 <flux:input
                     name="email"
                     type="email"
-                    label="Email address"
-                    placeholder="email@example.com"
+                    label="Adresse e-mail"
+                    placeholder="email@exemple.com"
                     :value="old('email')"
                     required
                 />
@@ -41,8 +49,8 @@
                 <flux:input
                     name="password"
                     type="password"
-                    label="Password"
-                    placeholder="Password"
+                    label="Mot de passe"
+                    placeholder="Mot de passe"
                     viewable
                     required
                 />
@@ -50,8 +58,8 @@
                 <flux:input
                     name="password_confirmation"
                     type="password"
-                    label="Confirm password"
-                    placeholder="Confirm password"
+                    label="Confirmer le mot de passe"
+                    placeholder="Confirmer le mot de passe"
                     viewable
                     required
                 />
@@ -60,15 +68,15 @@
                     type="submit"
                     variant="primary"
                     class="w-full">
-                    Create account
+                    Créer un compte
                 </flux:button>
 
             </form>
 
             <flux:text class="text-center">
-                Already have an account?
+                  Vous avez déjà un compte ?
                 <flux:link href="{{ url('/login') }}">
-                    Log in
+                    Se connecter
                 </flux:link>
             </flux:text>
 
