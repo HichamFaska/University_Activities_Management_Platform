@@ -1,13 +1,12 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Livewire\Auth\Login;
-use App\Livewire\Auth\Logout;
-use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ForgotPassword;
+use App\Livewire\Auth\Login;
 use App\Livewire\Auth\NewPassword;
 use App\Livewire\Auth\PasswordUpdated;
+use App\Livewire\Auth\Register;
 use App\Livewire\Dashboard;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
@@ -24,7 +23,3 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
 });
-
-Route::get('/logout', Logout::class)
-    ->middleware('auth')
-    ->name('logout');
