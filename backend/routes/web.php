@@ -1,21 +1,30 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Livewire\Auth\Login;
+use App\Livewire\Auth\Logout;
+use App\Livewire\Auth\Register;
+use App\Livewire\Auth\ForgotPassword;
+use App\Livewire\Auth\NewPassword;
+use App\Livewire\Auth\PasswordUpdated;
+use App\Livewire\Dashboard;
 
 Route::get('/', function () {
     return view('welcome');
+})->name('home');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', Login::class)->name('login');
+    Route::get('/register', Register::class)->name('register');
+    Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
+    Route::get('/new-password/{token}', NewPassword::class)->name('password.reset');
+    Route::get('/password-updated', PasswordUpdated::class)->name('password.updated');
 });
 
-Route::get('/login', function () {
-    return view('auth.login');
-})->name('login');
+Route::middleware(['auth', 'active'])->group(function () {
+    Route::get('/dashboard', Dashboard::class)->name('dashboard');
+});
 
-Route::get('/register', function () {
-    return view('auth.register');
-})->name('register');
-Route::get('/forgot-password', function () {
-    return view('auth.forgot-password');
-})->name('password.request');
-Route::get('/new-password', function () {
-    return view('auth.new-password');
-})->name('password.reset');
+Route::get('/logout', Logout::class)
+    ->middleware('auth')
+    ->name('logout');
