@@ -59,11 +59,7 @@
                         Utilisateurs
                     </flux:sidebar.item>
 
-                    <flux:sidebar.item
-                        icon="shield-check"
-                        href="{{ route('roles.index') }}"
-                        :current="request()->routeIs('roles.*')"
-                    >
+                    <flux:sidebar.item icon="shield-check" href="#">
                         Rôles et permissions
                     </flux:sidebar.item>
 
@@ -111,11 +107,11 @@
 
                     <flux:menu.separator />
 
-                    <flux:menu.item icon="arrow-right-start-on-rectangle">
-                        Déconnexion
-                    </flux:menu.item>
+                    <livewire:auth.logout />
                 </flux:menu>
             </flux:dropdown>
+
+            <livewire:auth.logout-confirmation />
 
         </flux:header>
 
