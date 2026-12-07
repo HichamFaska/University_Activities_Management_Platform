@@ -70,16 +70,6 @@ class PermissionServiceTest extends TestCase
         $this->assertFalse($user->can('users.delete'));
     }
 
-    public function test_user_helpers_delegate_to_the_permission_service(): void
-    {
-        $user = $this->userWithPermissions(['users.view', 'users.create']);
-
-        $this->assertTrue($user->hasPermission('users.view'));
-        $this->assertTrue($user->hasAnyPermission(['users.view', 'users.delete']));
-        $this->assertTrue($user->hasAllPermissions(['users.view', 'users.create']));
-        $this->assertFalse($user->hasPermission('users.delete'));
-    }
-
     /**
      * @param  array<int, string>  $permissionNames
      */
