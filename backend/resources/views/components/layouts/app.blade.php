@@ -91,13 +91,13 @@
 
             <flux:dropdown position="bottom" align="end">
                 <flux:profile
-                    name="Administrateur"
-                    description="Administration"
-                    avatar="https://i.pravatar.cc/100?img=12"
+                    :name="auth()->user()->full_name"
+                    :description="auth()->user()->role->name"
+                    :avatar="auth()->user()->avatar_url"
                 />
 
                 <flux:menu>
-                    <flux:menu.item icon="user">
+                    <flux:menu.item icon="user" href="{{ route('profile') }}" wire:navigate>
                         Mon profil
                     </flux:menu.item>
 

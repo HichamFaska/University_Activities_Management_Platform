@@ -6,6 +6,7 @@ use App\Livewire\Auth\NewPassword;
 use App\Livewire\Auth\PasswordUpdated;
 use App\Livewire\Auth\Register;
 use App\Livewire\Dashboard;
+use App\Livewire\Profile\EditProfile;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -22,4 +23,5 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
+    Route::get('/profile', EditProfile::class)->name('profile');
 });
