@@ -1,0 +1,173 @@
+<?php
+
+namespace Tests\Feature\Livewire\Profile;
+
+use App\Livewire\Profile\EditProfile;
+use App\Services\ProfileService;
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Tests\Feature\Auth\AuthTestCase;
+
+class EditProfileTest extends AuthTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('public');
+    }
+
+    public function test_profile_page_redirects_guests_to_login(): void
+    {
+        $this->get(route('profile'))->assertRedirect(route('login'));
+    }
+
+    public function test_profile_page_renders_for_authenticated_users(): void
+    {
+        $this->actingAs($this->createUser())
+            ->get(route('profile'))
+            ->assertOk()
+            ->assertSee('Mon profil');
+    }
+
+    public function test_profile_form_is_prefilled_with_the_authenticated_user(): void
+    {
+        $user = $this->createUser([
+            'first_name' => 'Jane',
+            'last_name' => 'Doe',
+            'email' => 'jane@example.com',
+            'phone' => '+33123456789',
+        ]);
+
+        $this->actingAs($user);
+
+        Livewire::test(EditProfile::class)
+            ->assertSet('form.first_name', 'Jane')
+            ->assertSet('form.last_name', 'Doe')
+            ->assertSet('form.email', 'jane@example.com')
+            ->assertSet('form.phone', '+33123456789');
+    }
+
+    public function test_profile_can_be_updated(): void
+    {
+        $user = $this->createUser();
+
+        $this->actingAs($user);
+
+        Livewire::test(EditProfile::class)
+            ->set('form.first_name', 'Ada')
+            ->set('form.last_name', 'Lovelace')
+            ->set('form.email', 'ada@example.com')
+            ->set('form.phone', '+33123456789')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertSessionHas('success', 'Votre profil a été mis à jour.')
+            ->assertRedirect(route('profile'));
+
+        $user->refresh();
+
+        $this->assertSame('Ada', $user->first_name);
+        $this->assertSame('Lovelace', $user->last_name);
+        $this->assertSame('ada@example.com', $user->email);
+        $this->assertSame('+33123456789', $user->phone);
+    }
+
+    public function test_profile_update_keeps_the_current_email(): void
+    {
+        $user = $this->createUser(['email' => 'jane@example.com']);
+
+        $this->actingAs($user);
+
+        Livewire::test(EditProfile::class)
+            ->set('form.email', 'jane@example.com')
+            ->call('save')
+            ->assertHasNoErrors();
+    }
+
+    public function test_profile_update_rejects_an_email_already_used(): void
+    {
+        $user = $this->createUser(['email' => 'jane@example.com']);
+        $this->createUser(['email' => 'taken@example.com']);
+
+        $this->actingAs($user);
+
+        Livewire::test(EditProfile::class)
+            ->set('form.email', 'taken@example.com')
+            ->call('save')
+            ->assertHasErrors(['form.email' => 'unique']);
+    }
+
+    public function test_profile_update_validates_required_fields_and_email_format(): void
+    {
+        $this->actingAs($this->createUser());
+
+        Livewire::test(EditProfile::class)
+            ->set('form.first_name', '')
+            ->set('form.last_name', '')
+            ->set('form.email', 'not-an-email')
+            ->call('save')
+            ->assertHasErrors([
+                'form.first_name' => 'required',
+                'form.last_name' => 'required',
+                'form.email' => 'email',
+            ]);
+    }
+
+    public function test_avatar_can_be_uploaded_separately_from_profile_information(): void
+    {
+        $user = $this->createUser();
+
+        $this->actingAs($user);
+
+        Livewire::test(EditProfile::class)
+            ->set('avatarForm.avatar', UploadedFile::fake()->image('avatar.jpg'))
+            ->call('saveAvatar')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('profile'));
+
+        $user->refresh();
+
+        $this->assertNotNull($user->avatar);
+        $this->assertStringStartsWith('avatars/', $user->avatar);
+        $this->publicDisk()->assertExists($user->avatar);
+    }
+
+    public function test_avatar_upload_rejects_non_image_files(): void
+    {
+        $this->actingAs($this->createUser());
+
+        Livewire::test(EditProfile::class)
+            ->set('avatarForm.avatar', UploadedFile::fake()->create('document.pdf', 100, 'application/pdf'))
+            ->call('saveAvatar')
+            ->assertHasErrors(['avatarForm.avatar' => 'image']);
+    }
+
+    public function test_avatar_can_be_deleted(): void
+    {
+        $user = $this->createUser();
+        $service = app(ProfileService::class);
+
+        $user = $service->updateAvatar($user, UploadedFile::fake()->image('avatar.jpg'));
+        $avatar = $user->avatar;
+
+        $this->actingAs($user);
+
+        Livewire::test(EditProfile::class)
+            ->call('deleteAvatar')
+            ->assertSessionHas('success', 'Votre avatar a été supprimé.')
+            ->assertRedirect(route('profile'));
+
+        $this->publicDisk()->assertMissing($avatar);
+        $this->assertNull($user->fresh()->avatar);
+    }
+
+    private function publicDisk(): FilesystemAdapter
+    {
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('public');
+
+        return $disk;
+    }
+}
