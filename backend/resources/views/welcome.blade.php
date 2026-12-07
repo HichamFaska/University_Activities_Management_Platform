@@ -32,10 +32,11 @@
 
                     <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
                         <flux:button
-                            href=""
+                            href="{{route('login')}}"
                             variant="primary"
                             icon:trailing="arrow-right"
                             class="w-full sm:w-auto"
+                            wire:navigate
                         >
                             Se connecter
                         </flux:button>
