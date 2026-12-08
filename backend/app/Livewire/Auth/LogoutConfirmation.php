@@ -3,6 +3,7 @@
 namespace App\Livewire\Auth;
 
 use App\Services\AuthService;
+use Flux\Flux;
 use Livewire\Component;
 
 class LogoutConfirmation extends Component {
@@ -10,7 +11,7 @@ class LogoutConfirmation extends Component {
     public function logout(AuthService $authService): void {
         $authService->logout();
 
-        session()->flash('success', 'Vous avez été déconnecté avec succès.');
+        Flux::toast(text: 'Vous avez été déconnecté avec succès.', variant: 'success');
         $this->redirectRoute('login', navigate: true);
     }
 

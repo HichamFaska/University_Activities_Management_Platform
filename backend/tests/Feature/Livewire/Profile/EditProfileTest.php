@@ -63,7 +63,7 @@ class EditProfileTest extends AuthTestCase
             ->set('form.phone', '+33123456789')
             ->call('save')
             ->assertHasNoErrors()
-            ->assertSessionHas('success', 'Votre profil a été mis à jour.')
+            ->assertDispatched('toast-show', fn (string $name, array $params): bool => $params['slots']['text'] === 'Votre profil a été mis à jour.' && $params['dataset']['variant'] === 'success')
             ->assertRedirect(route('profile'));
 
         $user->refresh();
@@ -156,7 +156,7 @@ class EditProfileTest extends AuthTestCase
 
         Livewire::test(EditProfile::class)
             ->call('deleteAvatar')
-            ->assertSessionHas('success', 'Votre avatar a été supprimé.')
+            ->assertDispatched('toast-show', fn (string $name, array $params): bool => $params['slots']['text'] === 'Votre avatar a été supprimé.' && $params['dataset']['variant'] === 'success')
             ->assertRedirect(route('profile'));
 
         $this->publicDisk()->assertMissing($avatar);

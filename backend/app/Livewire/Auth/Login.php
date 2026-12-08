@@ -4,6 +4,7 @@ namespace App\Livewire\Auth;
 
 use App\Services\AuthService;
 use App\Livewire\Forms\LoginForm;
+use Flux\Flux;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -17,16 +18,12 @@ class Login extends Component {
         try {
             $this->form->authenticate($authService);
         } catch (ValidationException $exception) {
-
-            $this->dispatch('toast-show', slots: ['text' => $exception->validator->errors()->first()],
-                dataset: ['variant' => 'danger'],
-                duration: 5000,
-            );
+            Flux::toast(text: $exception->validator->errors()->first(), variant: 'danger');
 
             return;
         }
 
-        session()->flash('success', 'Connexion réussie. Bienvenue !');
+        Flux::toast(text: 'Connexion réussie. Bienvenue !', variant: 'success');
         $this->redirectIntended(default: route('dashboard'));
     }
 

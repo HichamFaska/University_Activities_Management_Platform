@@ -3,6 +3,7 @@
 namespace App\Livewire\Auth;
 
 use App\Livewire\Forms\ForgotPasswordForm;
+use Flux\Flux;
 use Illuminate\Support\Facades\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -16,13 +17,13 @@ class ForgotPassword extends Component {
         $status = $this->form->sendResetLink();
 
         if ($status === Password::RESET_LINK_SENT) {
-            session()->flash('success', 'Si cette adresse e-mail est associée à un compte, un lien de réinitialisation vient de lui être envoyé.');
+            Flux::toast(text: 'Si cette adresse e-mail est associée à un compte, un lien de réinitialisation vient de lui être envoyé.', variant: 'success');
             $this->redirectRoute('password.request');
 
             return;
         }
 
-        session()->flash('error', 'Impossible d’envoyer un lien. Vérifiez l’adresse e-mail ou réessayez plus tard.');
+        Flux::toast(text: 'Impossible d’envoyer un lien. Vérifiez l’adresse e-mail ou réessayez plus tard.', variant: 'danger');
         $this->redirectRoute('password.request');
     }
 

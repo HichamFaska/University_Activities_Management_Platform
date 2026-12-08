@@ -4,6 +4,7 @@ namespace App\Livewire\Profile;
 
 use App\Services\AuthService;
 use App\Services\ProfileService;
+use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -38,7 +39,7 @@ class DeleteAccount extends Component {
 
         $authService->logout();
 
-        session()->flash('success', 'Votre compte a été supprimé.');
+        Flux::toast(text: 'Votre compte a été supprimé.', variant: 'success');
 
         $this->redirectRoute('login', navigate: true);
     }

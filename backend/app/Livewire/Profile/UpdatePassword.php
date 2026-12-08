@@ -4,6 +4,7 @@ namespace App\Livewire\Profile;
 
 use App\Livewire\Forms\UpdatePasswordForm;
 use App\Services\ProfileService;
+use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -19,7 +20,7 @@ class UpdatePassword extends Component {
         
         $this->form->reset('current_password', 'password', 'password_confirmation');
 
-        session()->flash('success', 'Votre mot de passe a été mis à jour.');
+        Flux::toast(text: 'Votre mot de passe a été mis à jour.', variant: 'success');
 
         $this->redirectRoute('profile', navigate: true);
     }

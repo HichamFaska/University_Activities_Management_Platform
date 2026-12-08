@@ -57,7 +57,7 @@ class NewPasswordTest extends AuthTestCase
             ->set('form.password', 'NewSecret123!')
             ->set('form.password_confirmation', 'NewSecret123!')
             ->call('resetPassword')
-            ->assertSessionHas('error', 'Impossible de réinitialiser le mot de passe. Vérifiez l’adresse e-mail ou demandez un nouveau lien.')
+            ->assertDispatched('toast-show', fn (string $name, array $params): bool => $params['slots']['text'] === 'Impossible de réinitialiser le mot de passe. Vérifiez l’adresse e-mail ou demandez un nouveau lien.' && $params['dataset']['variant'] === 'danger')
             ->assertRedirect(route('password.request'));
 
         $this->assertSame($originalPassword, $user->fresh()->password);
@@ -76,7 +76,7 @@ class NewPasswordTest extends AuthTestCase
             ->set('form.password', 'NewSecret123!')
             ->set('form.password_confirmation', 'NewSecret123!')
             ->call('resetPassword')
-            ->assertSessionHas('error')
+            ->assertDispatched('toast-show')
             ->assertRedirect(route('password.request'));
 
         $this->assertSame($originalPassword, $user->fresh()->password);
@@ -99,7 +99,7 @@ class NewPasswordTest extends AuthTestCase
             ->set('form.password', 'AnotherSecret123!')
             ->set('form.password_confirmation', 'AnotherSecret123!')
             ->call('resetPassword')
-            ->assertSessionHas('error')
+            ->assertDispatched('toast-show')
             ->assertRedirect(route('password.request'));
 
         $this->assertTrue(Hash::check('NewSecret123!', $user->fresh()->password));
@@ -116,7 +116,7 @@ class NewPasswordTest extends AuthTestCase
             ->set('form.password', 'NewSecret123!')
             ->set('form.password_confirmation', 'NewSecret123!')
             ->call('resetPassword')
-            ->assertSessionHas('error')
+            ->assertDispatched('toast-show')
             ->assertRedirect(route('password.request'));
 
         $this->assertTrue(Hash::check('password', $tokenOwner->fresh()->password));
@@ -130,7 +130,7 @@ class NewPasswordTest extends AuthTestCase
             ->set('form.password', 'NewSecret123!')
             ->set('form.password_confirmation', 'NewSecret123!')
             ->call('resetPassword')
-            ->assertSessionHas('error')
+            ->assertDispatched('toast-show')
             ->assertRedirect(route('password.request'));
 
         $this->assertDatabaseCount('password_reset_tokens', 0);

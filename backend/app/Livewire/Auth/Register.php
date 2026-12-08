@@ -4,6 +4,7 @@ namespace App\Livewire\Auth;
 
 use App\Livewire\Forms\RegisterForm;
 use App\Services\AuthService;
+use Flux\Flux;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -15,7 +16,7 @@ class Register extends Component {
     public function register(AuthService $authService): void {
         $this->form->register($authService);
 
-        session()->flash('success', 'Votre compte a été créé avec succès. Vous pouvez vous connecter.');
+        Flux::toast(text: 'Votre compte a été créé avec succès. Vous pouvez vous connecter.', variant: 'success');
         $this->redirectRoute('login');
     }
 

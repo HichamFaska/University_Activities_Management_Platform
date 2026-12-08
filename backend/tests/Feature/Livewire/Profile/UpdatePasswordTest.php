@@ -21,7 +21,7 @@ class UpdatePasswordTest extends AuthTestCase
             ->set('form.password_confirmation', 'NewPassword123!')
             ->call('save')
             ->assertHasNoErrors()
-            ->assertSessionHas('success', 'Votre mot de passe a été mis à jour.')
+            ->assertDispatched('toast-show', fn (string $name, array $params): bool => $params['slots']['text'] === 'Votre mot de passe a été mis à jour.' && $params['dataset']['variant'] === 'success')
             ->assertRedirect(route('profile'));
 
         $this->assertTrue(Hash::check('NewPassword123!', $user->fresh()->password));

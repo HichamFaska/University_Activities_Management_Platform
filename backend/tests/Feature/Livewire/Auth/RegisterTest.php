@@ -36,7 +36,7 @@ class RegisterTest extends AuthTestCase
             ->set('form.password_confirmation', 'Secret123!')
             ->call('register')
             ->assertHasNoErrors()
-            ->assertSessionHas('success')
+            ->assertDispatched('toast-show')
             ->assertRedirect(route('login'));
 
         $user = User::where('email', 'ada@example.com')->firstOrFail();

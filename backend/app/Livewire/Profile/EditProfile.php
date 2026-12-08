@@ -5,6 +5,7 @@ namespace App\Livewire\Profile;
 use App\Livewire\Forms\AvatarForm;
 use App\Livewire\Forms\ProfileForm;
 use App\Services\ProfileService;
+use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -28,7 +29,7 @@ class EditProfile extends Component {
 
         $profileService->update(Auth::user(), $validated);
 
-        session()->flash('success', 'Votre profil a été mis à jour.');
+        Flux::toast(text: 'Votre profil a été mis à jour.', variant: 'success');
 
         $this->redirectRoute('profile', navigate: true);
     }
@@ -39,7 +40,7 @@ class EditProfile extends Component {
         $profileService->updateAvatar(Auth::user(), $validated['avatar']);
         $this->avatarForm->reset();
 
-        session()->flash('success', 'Votre avatar a été mis à jour.');
+        Flux::toast(text: 'Votre avatar a été mis à jour.', variant: 'success');
 
         $this->redirectRoute('profile', navigate: true);
     }
@@ -47,7 +48,7 @@ class EditProfile extends Component {
     public function deleteAvatar(ProfileService $profileService): void {
         $profileService->deleteAvatar(Auth::user());
 
-        session()->flash('success', 'Votre avatar a été supprimé.');
+        Flux::toast(text: 'Votre avatar a été supprimé.', variant: 'success');
 
         $this->redirectRoute('profile', navigate: true);
     }

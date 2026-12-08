@@ -16,7 +16,7 @@ class LogoutConfirmationTest extends AuthTestCase
 
         Livewire::test(LogoutConfirmation::class)
             ->call('logout')
-            ->assertSessionHas('success', 'Vous avez été déconnecté avec succès.')
+            ->assertDispatched('toast-show', fn (string $name, array $params): bool => $params['slots']['text'] === 'Vous avez été déconnecté avec succès.' && $params['dataset']['variant'] === 'success')
             ->assertRedirect(route('login'));
 
         $this->assertGuest();

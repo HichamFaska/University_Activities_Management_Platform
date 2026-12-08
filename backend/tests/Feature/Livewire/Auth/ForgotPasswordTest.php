@@ -33,7 +33,7 @@ class ForgotPasswordTest extends AuthTestCase
         Livewire::test(ForgotPassword::class)
             ->set('form.email', 'jane@example.com')
             ->call('sendResetLink')
-            ->assertSessionHas('success', 'Si cette adresse e-mail est associée à un compte, un lien de réinitialisation vient de lui être envoyé.')
+            ->assertDispatched('toast-show', fn (string $name, array $params): bool => $params['slots']['text'] === 'Si cette adresse e-mail est associée à un compte, un lien de réinitialisation vient de lui être envoyé.' && $params['dataset']['variant'] === 'success')
             ->assertRedirect(route('password.request'));
 
         Notification::assertSentTo($user, ResetPassword::class);
@@ -47,7 +47,7 @@ class ForgotPasswordTest extends AuthTestCase
         Livewire::test(ForgotPassword::class)
             ->set('form.email', 'nobody@example.com')
             ->call('sendResetLink')
-            ->assertSessionHas('error', 'Impossible d’envoyer un lien. Vérifiez l’adresse e-mail ou réessayez plus tard.')
+            ->assertDispatched('toast-show', fn (string $name, array $params): bool => $params['slots']['text'] === 'Impossible d’envoyer un lien. Vérifiez l’adresse e-mail ou réessayez plus tard.' && $params['dataset']['variant'] === 'danger')
             ->assertRedirect(route('password.request'));
 
         Notification::assertNothingSent();
@@ -88,12 +88,12 @@ class ForgotPasswordTest extends AuthTestCase
         Livewire::test(ForgotPassword::class)
             ->set('form.email', 'jane@example.com')
             ->call('sendResetLink')
-            ->assertSessionHas('success');
+            ->assertDispatched('toast-show');
 
         Livewire::test(ForgotPassword::class)
             ->set('form.email', 'jane@example.com')
             ->call('sendResetLink')
-            ->assertSessionHas('error')
+            ->assertDispatched('toast-show')
             ->assertRedirect(route('password.request'));
 
         Notification::assertSentToTimes($user, ResetPassword::class, 1);
@@ -109,14 +109,14 @@ class ForgotPasswordTest extends AuthTestCase
         Livewire::test(ForgotPassword::class)
             ->set('form.email', 'jane@example.com')
             ->call('sendResetLink')
-            ->assertSessionHas('success');
+            ->assertDispatched('toast-show');
 
         $this->travel(61)->seconds();
 
         Livewire::test(ForgotPassword::class)
             ->set('form.email', 'jane@example.com')
             ->call('sendResetLink')
-            ->assertSessionHas('success')
+            ->assertDispatched('toast-show')
             ->assertRedirect(route('password.request'));
 
         Notification::assertSentToTimes($user, ResetPassword::class, 2);

@@ -3,6 +3,7 @@
 namespace App\Livewire\Auth;
 
 use App\Livewire\Forms\NewPasswordForm;
+use Flux\Flux;
 use Illuminate\Support\Facades\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -27,7 +28,7 @@ class NewPassword extends Component {
             return;
         }
 
-        session()->flash('error', 'Impossible de réinitialiser le mot de passe. Vérifiez l’adresse e-mail ou demandez un nouveau lien.');
+        Flux::toast(text: 'Impossible de réinitialiser le mot de passe. Vérifiez l’adresse e-mail ou demandez un nouveau lien.', variant: 'danger');
         $this->redirectRoute('password.request');
     }
 

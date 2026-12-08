@@ -29,7 +29,7 @@ class DeleteAccountTest extends AuthTestCase
             ->set('password', 'password')
             ->call('delete')
             ->assertHasNoErrors()
-            ->assertSessionHas('success', 'Votre compte a été supprimé.')
+            ->assertDispatched('toast-show', fn (string $name, array $params): bool => $params['slots']['text'] === 'Votre compte a été supprimé.' && $params['dataset']['variant'] === 'success')
             ->assertRedirect(route('login'));
 
         $this->assertSoftDeleted($user);
