@@ -123,30 +123,6 @@
         {{-- Flux toast host --}}
         <flux:toast position="top end" />
 
-        {{-- Show session flash messages as toasts --}}
-        @php
-            $flashToasts = [
-                'success' => 'success',
-                'warning' => 'warning',
-                'error' => 'danger',
-                'info' => 'info',
-            ];
-        @endphp
-
-        @foreach ($flashToasts as $flashKey => $toastVariant)
-            @if (session()->has($flashKey))
-                <div
-                    class="hidden"
-                    x-data
-                    x-init="$nextTick(() => $dispatch('toast-show', {
-                        slots: { text: @js(session($flashKey)) },
-                        dataset: { variant: @js($toastVariant) },
-                        duration: 5000,
-                    }))"
-                ></div>
-            @endif
-        @endforeach
-
         @livewireScripts
         @fluxScripts
     </body>
