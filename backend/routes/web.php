@@ -7,6 +7,9 @@ use App\Livewire\Auth\PasswordUpdated;
 use App\Livewire\Auth\Register;
 use App\Livewire\Dashboard;
 use App\Livewire\Profile\EditProfile;
+use App\Livewire\Roles\CreateRole;
+use App\Livewire\Roles\EditRole;
+use App\Livewire\Roles\IndexRole;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -24,4 +27,8 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
     Route::get('/profile', EditProfile::class)->name('profile');
+    
+    Route::get('/roles', IndexRole::class)->name('roles.index');
+    Route::get('/roles/create', CreateRole::class)->name('roles.create');
+    Route::get('/roles/{role}/edit', EditRole::class)->name('roles.edit');
 });
