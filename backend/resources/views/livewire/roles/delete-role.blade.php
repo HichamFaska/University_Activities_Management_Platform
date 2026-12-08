@@ -5,9 +5,7 @@
             variant="subtle"
             icon="trash"
             class="text-red-600! hover:text-red-700! dark:text-red-400! dark:hover:text-red-300!"
-        >
-            Supprimer
-        </flux:button>
+        ></flux:button>
     </flux:modal.trigger>
 
     <flux:modal name="delete-role-{{ $role->id }}" class="max-w-md">
