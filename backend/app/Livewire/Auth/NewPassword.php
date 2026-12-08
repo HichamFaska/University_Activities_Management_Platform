@@ -29,7 +29,7 @@ class NewPassword extends Component {
         }
 
         Flux::toast(text: 'Impossible de réinitialiser le mot de passe. Vérifiez l’adresse e-mail ou demandez un nouveau lien.', variant: 'danger');
-        $this->redirectRoute('password.request');
+        $this->redirectRoute('password.request', navigate: true);
     }
 
     public function render() {

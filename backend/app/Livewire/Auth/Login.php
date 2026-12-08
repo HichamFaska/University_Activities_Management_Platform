@@ -24,7 +24,7 @@ class Login extends Component {
         }
 
         Flux::toast(text: 'Connexion réussie. Bienvenue !', variant: 'success');
-        $this->redirectIntended(default: route('dashboard'));
+        $this->redirectIntended(default: route('dashboard'), navigate: true);
     }
 
     public function render(){

@@ -18,13 +18,13 @@ class ForgotPassword extends Component {
 
         if ($status === Password::RESET_LINK_SENT) {
             Flux::toast(text: 'Si cette adresse e-mail est associée à un compte, un lien de réinitialisation vient de lui être envoyé.', variant: 'success');
-            $this->redirectRoute('password.request');
+            $this->redirectRoute('password.request', navigate: true);
 
             return;
         }
 
         Flux::toast(text: 'Impossible d’envoyer un lien. Vérifiez l’adresse e-mail ou réessayez plus tard.', variant: 'danger');
-        $this->redirectRoute('password.request');
+        $this->redirectRoute('password.request', navigate: true);
     }
 
     public function render() {

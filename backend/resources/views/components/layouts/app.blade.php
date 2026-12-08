@@ -121,7 +121,9 @@
         </flux:main>
 
         {{-- Flux toast host --}}
-        <flux:toast position="top end" />
+        @persist('toast')
+            <flux:toast position="top end" />
+        @endpersist
 
         @livewireScripts
         @fluxScripts

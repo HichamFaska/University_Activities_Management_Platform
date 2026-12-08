@@ -17,7 +17,7 @@ class Register extends Component {
         $this->form->register($authService);
 
         Flux::toast(text: 'Votre compte a été créé avec succès. Vous pouvez vous connecter.', variant: 'success');
-        $this->redirectRoute('login');
+        $this->redirectRoute('login', navigate: true);
     }
 
     public function render() {
