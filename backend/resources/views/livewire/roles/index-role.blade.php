@@ -45,14 +45,20 @@
                         <flux:table.cell align="end">
                             <div class="flex items-center justify-end gap-2">
                                 <flux:button
+                                    :href="route('roles.permissions', $role)"
+                                    size="sm"
+                                    variant="subtle"
+                                    icon="key"
+                                    wire:navigate
+                                ></flux:button>
+
+                                <flux:button
                                     :href="route('roles.edit', $role)"
                                     size="sm"
                                     variant="subtle"
                                     icon="pencil-square"
                                     wire:navigate
-                                >
-                                    Modifier
-                                </flux:button>
+                                ></flux:button>
 
                                 <livewire:roles.delete-role :role="$role" :key="'delete-role-'.$role->id" />
                             </div>

@@ -10,6 +10,7 @@ use App\Livewire\Profile\EditProfile;
 use App\Livewire\Roles\CreateRole;
 use App\Livewire\Roles\EditRole;
 use App\Livewire\Roles\IndexRole;
+use App\Livewire\Roles\ManageRolePermissions;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -31,4 +32,5 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/roles', IndexRole::class)->name('roles.index');
     Route::get('/roles/create', CreateRole::class)->name('roles.create');
     Route::get('/roles/{role}/edit', EditRole::class)->name('roles.edit');
+    Route::get('/roles/{role}/permissions', ManageRolePermissions::class)->name('roles.permissions');
 });
