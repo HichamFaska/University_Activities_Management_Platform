@@ -59,7 +59,12 @@
                         Utilisateurs
                     </flux:sidebar.item>
 
-                    <flux:sidebar.item icon="shield-check" href="#">
+                    <flux:sidebar.item
+                        icon="shield-check"
+                        href="{{ route('roles.index') }}"
+                        :current="request()->routeIs('roles.*')"
+                        wire:navigate
+                    >
                         Rôles et permissions
                     </flux:sidebar.item>
 
