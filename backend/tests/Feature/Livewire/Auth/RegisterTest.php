@@ -43,7 +43,7 @@ class RegisterTest extends AuthTestCase
 
         $this->assertSame('Ada', $user->first_name);
         $this->assertSame('Lovelace', $user->last_name);
-        $this->assertSame('user', $user->role->name);
+        $this->assertSame('Utilisateur', $user->role->name);
         $this->assertTrue($user->is_active);
         $this->assertTrue(Hash::check('Secret123!', $user->password));
         $this->assertDatabaseHas('users', ['email' => 'ada@example.com']);
