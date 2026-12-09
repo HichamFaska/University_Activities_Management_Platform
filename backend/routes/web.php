@@ -5,12 +5,15 @@ use App\Livewire\Auth\Login;
 use App\Livewire\Auth\NewPassword;
 use App\Livewire\Auth\PasswordUpdated;
 use App\Livewire\Auth\Register;
+use App\Livewire\Auth\VerifyEmail;
 use App\Livewire\Dashboard;
 use App\Livewire\Profile\EditProfile;
 use App\Livewire\Roles\CreateRole;
 use App\Livewire\Roles\EditRole;
 use App\Livewire\Roles\IndexRole;
 use App\Livewire\Roles\ManageRolePermissions;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -25,7 +28,27 @@ Route::middleware('guest')->group(function () {
     Route::get('/password-updated', PasswordUpdated::class)->name('password.updated');
 });
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', VerifyEmail::class)->name('verification.notice');
+
+    Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
+        $request->fulfill();
+
+        return redirect()
+            ->route('dashboard')
+            ->with('verified', 'Votre adresse e-mail a bien été vérifiée.');
+    })->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+
+    Route::post('/email/verification-notification', function (Request $request) {
+        $request->user()->sendEmailVerificationNotification();
+
+        return back()->with('status', 'verification-link-sent');
+    })->middleware('throttle:6,1')
+        ->name('verification.send');
+});
+
+Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
     Route::get('/profile', EditProfile::class)->name('profile');
     

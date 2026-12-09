@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Models\Role;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
@@ -22,6 +23,8 @@ class AuthService {
             'password' => $data['password'],
             'role_id' => $role->id,
         ]);
+
+        event(new Registered($user)); // envoie le lien de vérification
 
         return $user;
     }
