@@ -4,6 +4,7 @@ namespace Tests\Feature\Services;
 
 use App\Services\ProfileService;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -41,6 +42,41 @@ class ProfileServiceTest extends AuthTestCase
             'first_name' => 'Ada',
             'email' => 'ada@example.com',
         ]);
+    }
+
+    public function test_update_with_a_new_email_resets_verification_and_resends_the_link(): void
+    {
+        Notification::fake();
+
+        $user = $this->createUser(['email' => 'old@example.com']);
+
+        $updated = app(ProfileService::class)->update($user, [
+            'first_name' => $user->first_name,
+            'last_name' => $user->last_name,
+            'email' => 'new@example.com',
+            'phone' => $user->phone,
+        ]);
+
+        $this->assertSame('new@example.com', $updated->email);
+        $this->assertNull($updated->email_verified_at);
+        Notification::assertSentTo($updated, VerifyEmail::class);
+    }
+
+    public function test_update_without_email_change_does_not_send_a_verification_email(): void
+    {
+        Notification::fake();
+
+        $user = $this->createUser(['email' => 'same@example.com']);
+
+        $updated = app(ProfileService::class)->update($user, [
+            'first_name' => 'Ada',
+            'last_name' => $user->last_name,
+            'email' => 'same@example.com',
+            'phone' => $user->phone,
+        ]);
+
+        Notification::assertNothingSent();
+        $this->assertNotNull($updated->email_verified_at);
     }
 
     public function test_update_password_with_the_correct_current_password_hashes_the_new_password(): void

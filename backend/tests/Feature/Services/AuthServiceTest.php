@@ -3,7 +3,9 @@
 namespace Tests\Feature\Services;
 
 use App\Services\AuthService;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Tests\Feature\Auth\AuthTestCase;
 
@@ -23,10 +25,27 @@ class AuthServiceTest extends AuthTestCase
         $this->assertSame('Ada', $user->first_name);
         $this->assertSame('Lovelace', $user->last_name);
         $this->assertSame('ada@example.com', $user->email);
-        $this->assertSame('user', $user->role->name);
+        $this->assertSame('Utilisateur', $user->role->name);
         $this->assertTrue($user->fresh()->is_active);
         $this->assertTrue(Hash::check('Secret123!', $user->password));
         $this->assertDatabaseHas('users', ['email' => 'ada@example.com']);
+    }
+
+    public function test_register_sends_a_verification_email(): void
+    {
+        Notification::fake();
+
+        $this->seedRoles();
+
+        $user = app(AuthService::class)->register([
+            'first_name' => 'Ada',
+            'last_name' => 'Lovelace',
+            'email' => 'ada@example.com',
+            'password' => 'Secret123!',
+        ]);
+
+        Notification::assertSentTo($user, VerifyEmail::class);
+        $this->assertNull($user->fresh()->email_verified_at);
     }
 
     public function test_register_does_not_authenticate_the_user(): void
