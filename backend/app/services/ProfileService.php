@@ -14,15 +14,21 @@ class ProfileService {
     ) {}
 
     public function update(User $user, array $data): User {
-        $emailChanged = isset($data['email']) && $data['email'] !== $user->email;
-
         $user->update($data);
 
-        if ($emailChanged) {
-            $user->forceFill(['email_verified_at' => null])->save();
+        return $user->refresh();
+    }
 
-            $user->sendEmailVerificationNotification();
+    public function updateEmail(User $user, string $email): User {
+        if ($email === $user->email) {
+            return $user;
         }
+
+        $user->update(['email' => $email]);
+
+        $user->forceFill(['email_verified_at' => null])->save();
+
+        $user->sendEmailVerificationNotification();
 
         return $user->refresh();
     }

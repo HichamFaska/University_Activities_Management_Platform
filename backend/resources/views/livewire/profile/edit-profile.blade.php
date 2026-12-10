@@ -96,7 +96,7 @@
         <flux:card class="space-y-6">
             <div class="space-y-1">
                 <flux:heading size="lg">Informations personnelles</flux:heading>
-                <flux:text>Mettez à jour votre nom et vos coordonnées.</flux:text>
+                <flux:text>Mettez à jour votre nom et votre numéro de téléphone.</flux:text>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
@@ -126,19 +126,6 @@
 
                 <div>
                     <flux:input
-                        wire:model="form.email"
-                        name="email"
-                        type="email"
-                        label="Adresse e-mail"
-                        placeholder="email@exemple.com"
-                        autocomplete="email"
-                        required
-                    />
-                    <flux:error name="form.email" />
-                </div>
-
-                <div>
-                    <flux:input
                         wire:model="form.phone"
                         name="phone"
                         type="tel"
@@ -164,6 +151,8 @@
             </flux:button>
         </div>
         </form>
+
+        <livewire:profile.update-email />
     </div>
 
     <livewire:profile.update-password />
