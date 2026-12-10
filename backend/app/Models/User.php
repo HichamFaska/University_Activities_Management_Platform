@@ -9,6 +9,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Support\Str;
 
 class User extends Authenticatable implements MustVerifyEmail {
@@ -89,4 +91,52 @@ class User extends Authenticatable implements MustVerifyEmail {
             ? $storage->url($this->avatar)
             : null;
     }
+    
+    
+    /*
+    |--------------------------------------------------------------------------
+    | Scopes
+    |--------------------------------------------------------------------------
+    */
+
+    #[Scope]
+    protected function search(Builder $query, ?string $term): void {
+        $term = trim($term ?? '');
+
+        if ($term === '') {
+            return;
+        }
+
+        $query->where(function (Builder $query) use ($term) {
+            $query->whereLike('first_name', "%{$term}%")
+                ->orWhereLike('last_name', "%{$term}%")
+                ->orWhereLike('email', "%{$term}%")
+                ->orWhereLike('phone', "%{$term}%");
+        });
+    }
+
+    #[Scope]
+    protected function filterByRole(Builder $query, ?int $roleId): void {
+        if ($roleId !== null) {
+            $query->where('role_id', $roleId);
+        }
+    }
+
+    #[Scope]
+    protected function filterByStatus(Builder $query, ?bool $isActive): void {
+        if ($isActive !== null) {
+            $query->where('is_active', $isActive);
+        }
+    }
+
+    #[Scope]
+    protected function filterByVerification(Builder $query, ?bool $isVerified): void {
+        if ($isVerified !== null) {
+            $isVerified
+                ? $query->whereNotNull('email_verified_at')
+                : $query->whereNull('email_verified_at');
+        }
+    }
 }
+
+

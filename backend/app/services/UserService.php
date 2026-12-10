@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
+class UserService {
+
+    public function paginate(array $filters = [], int $perPage = 15): LengthAwarePaginator {
+        return User::query()
+            ->with('role')
+            ->search($filters['term'] ?? null)
+            ->filterByRole($filters['role_id'] ?? null)
+            ->filterByStatus($filters['is_active'] ?? null)
+            ->filterByVerification($filters['is_verified'] ?? null)
+            ->latest()
+            ->paginate($perPage);
+    }
+
+    public function create(array $data) {
+        
+    }
+
+    public function update(User $user, array $data) {
+        
+    }
+
+    public function toggleStatus(User $user): User {
+        $user->update([
+            'is_active' => ! $user->is_active,
+        ]);
+
+        return $user->refresh();
+    }
+
+    public function delete(User $user): bool {
+        return (bool) $user->delete();
+    }
+
+    public function restore(string $uuid): bool {
+        $user = User::onlyTrashed()
+            ->where('uuid', $uuid)
+            ->firstOrFail();
+
+        return (bool) $user->restore();
+    }
+
+    public function forceDelete(string $uuid): bool {
+        $user = User::onlyTrashed()
+            ->where('uuid', $uuid)
+            ->firstOrFail();
+
+        return (bool) $user->forceDelete();
+    }
+}
