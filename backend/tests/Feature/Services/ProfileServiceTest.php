@@ -24,56 +24,45 @@ class ProfileServiceTest extends AuthTestCase
 
     public function test_update_updates_the_profile_fields(): void
     {
-        $user = $this->createUser();
+        $user = $this->createUser(['email' => 'jane@example.com']);
 
         $updated = app(ProfileService::class)->update($user, [
             'first_name' => 'Ada',
             'last_name' => 'Lovelace',
-            'email' => 'ada@example.com',
             'phone' => '+33123456789',
         ]);
 
         $this->assertSame('Ada', $updated->first_name);
         $this->assertSame('Lovelace', $updated->last_name);
-        $this->assertSame('ada@example.com', $updated->email);
+        $this->assertSame('jane@example.com', $updated->email);
         $this->assertSame('+33123456789', $updated->phone);
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
             'first_name' => 'Ada',
-            'email' => 'ada@example.com',
+            'email' => 'jane@example.com',
         ]);
     }
 
-    public function test_update_with_a_new_email_resets_verification_and_resends_the_link(): void
+    public function test_update_email_with_a_new_email_resets_verification_and_resends_the_link(): void
     {
         Notification::fake();
 
         $user = $this->createUser(['email' => 'old@example.com']);
 
-        $updated = app(ProfileService::class)->update($user, [
-            'first_name' => $user->first_name,
-            'last_name' => $user->last_name,
-            'email' => 'new@example.com',
-            'phone' => $user->phone,
-        ]);
+        $updated = app(ProfileService::class)->updateEmail($user, 'new@example.com');
 
         $this->assertSame('new@example.com', $updated->email);
         $this->assertNull($updated->email_verified_at);
         Notification::assertSentTo($updated, VerifyEmail::class);
     }
 
-    public function test_update_without_email_change_does_not_send_a_verification_email(): void
+    public function test_update_email_without_a_change_does_not_send_a_verification_email(): void
     {
         Notification::fake();
 
         $user = $this->createUser(['email' => 'same@example.com']);
 
-        $updated = app(ProfileService::class)->update($user, [
-            'first_name' => 'Ada',
-            'last_name' => $user->last_name,
-            'email' => 'same@example.com',
-            'phone' => $user->phone,
-        ]);
+        $updated = app(ProfileService::class)->updateEmail($user, 'same@example.com');
 
         Notification::assertNothingSent();
         $this->assertNotNull($updated->email_verified_at);

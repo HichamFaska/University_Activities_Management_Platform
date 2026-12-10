@@ -46,20 +46,18 @@ class EditProfileTest extends AuthTestCase
         Livewire::test(EditProfile::class)
             ->assertSet('form.first_name', 'Jane')
             ->assertSet('form.last_name', 'Doe')
-            ->assertSet('form.email', 'jane@example.com')
             ->assertSet('form.phone', '+33123456789');
     }
 
     public function test_profile_can_be_updated(): void
     {
-        $user = $this->createUser();
+        $user = $this->createUser(['email' => 'jane@example.com']);
 
         $this->actingAs($user);
 
         Livewire::test(EditProfile::class)
             ->set('form.first_name', 'Ada')
             ->set('form.last_name', 'Lovelace')
-            ->set('form.email', 'ada@example.com')
             ->set('form.phone', '+33123456789')
             ->call('save')
             ->assertHasNoErrors()
@@ -70,48 +68,21 @@ class EditProfileTest extends AuthTestCase
 
         $this->assertSame('Ada', $user->first_name);
         $this->assertSame('Lovelace', $user->last_name);
-        $this->assertSame('ada@example.com', $user->email);
+        $this->assertSame('jane@example.com', $user->email);
         $this->assertSame('+33123456789', $user->phone);
     }
 
-    public function test_profile_update_keeps_the_current_email(): void
-    {
-        $user = $this->createUser(['email' => 'jane@example.com']);
-
-        $this->actingAs($user);
-
-        Livewire::test(EditProfile::class)
-            ->set('form.email', 'jane@example.com')
-            ->call('save')
-            ->assertHasNoErrors();
-    }
-
-    public function test_profile_update_rejects_an_email_already_used(): void
-    {
-        $user = $this->createUser(['email' => 'jane@example.com']);
-        $this->createUser(['email' => 'taken@example.com']);
-
-        $this->actingAs($user);
-
-        Livewire::test(EditProfile::class)
-            ->set('form.email', 'taken@example.com')
-            ->call('save')
-            ->assertHasErrors(['form.email' => 'unique']);
-    }
-
-    public function test_profile_update_validates_required_fields_and_email_format(): void
+    public function test_profile_update_validates_required_fields(): void
     {
         $this->actingAs($this->createUser());
 
         Livewire::test(EditProfile::class)
             ->set('form.first_name', '')
             ->set('form.last_name', '')
-            ->set('form.email', 'not-an-email')
             ->call('save')
             ->assertHasErrors([
                 'form.first_name' => 'required',
                 'form.last_name' => 'required',
-                'form.email' => 'email',
             ]);
     }
 
