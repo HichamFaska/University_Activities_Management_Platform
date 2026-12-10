@@ -1,136 +1,173 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <title>{{ $title ?? config('app.name') }}</title>
+    <title>{{ config('app.name', 'N7 Activities') }}</title>
 
-        @fluxAppearance
-        @fonts
-        @livewireStyles
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="min-h-screen bg-white dark:bg-zinc-800">
+    @fluxAppearance
+    @fonts
 
-        {{-- Sidebar --}}
-        <flux:sidebar sticky collapsible="mobile" class="border-r border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
+    @livewireStyles
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
 
-            <flux:sidebar.header>
-                <flux:sidebar.brand href="{{ route('dashboard') }}" name="N7 Activities">
-                    <flux:icon.academic-cap variant="outline" />
-                </flux:sidebar.brand>
+<body class="min-h-screen dark:bg-zinc-800 antialiased">
 
-                <flux:sidebar.toggle class="lg:hidden" icon="x-mark" inset="right" />
-            </flux:sidebar.header>
+    {{-- Sidebar --}}
+    <flux:sidebar
+        sticky
+        collapsible
+        class="bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-700"
+    >
+        <flux:sidebar.header>
+            <flux:sidebar.brand
+                href="{{ route('dashboard') }}"
+                name="N7 Activities"
+                wire:navigate
+            >
+                <flux:icon.academic-cap variant="outline" />
+            </flux:sidebar.brand>
 
-            <flux:sidebar.nav>
+            <flux:sidebar.collapse />
+        </flux:sidebar.header>
 
-                <flux:sidebar.group heading="Principal">
-                    <flux:sidebar.item
-                        icon="squares-2x2"
-                        href="{{ route('dashboard') }}"
-                        :current="request()->routeIs('dashboard')"
-                    >
-                        Tableau de bord
-                    </flux:sidebar.item>
-                </flux:sidebar.group>
-
-                <flux:sidebar.group heading="Gestion">
-                    <flux:sidebar.item icon="building-office-2" href="#">
-                        Clubs
-                    </flux:sidebar.item>
-
-                    <flux:sidebar.item icon="users" href="#">
-                        Membres
-                    </flux:sidebar.item>
-
-                    <flux:sidebar.item icon="calendar-days" href="#">
-                        Activités
-                    </flux:sidebar.item>
-
-                    <flux:sidebar.item icon="calendar-days" href="#">
-                        Réservations
-                    </flux:sidebar.item>
-                </flux:sidebar.group>
-
-                <flux:sidebar.group heading="Administration">
-                    <flux:sidebar.item icon="user" href="#">
-                        Utilisateurs
-                    </flux:sidebar.item>
-
-                    <flux:sidebar.item
-                        icon="shield-check"
-                        href="{{ route('roles.index') }}"
-                        :current="request()->routeIs('roles.*')"
-                        wire:navigate
-                    >
-                        Rôles et permissions
-                    </flux:sidebar.item>
-
-                    <flux:sidebar.item icon="document-text" href="#">
-                        Documents
-                    </flux:sidebar.item>
-                </flux:sidebar.group>
-
-            </flux:sidebar.nav>
-
-            <flux:sidebar.spacer />
-
-            <flux:sidebar.nav>
-                <flux:sidebar.item icon="cog-6-tooth" href="#">
-                    Paramètres
+        <flux:sidebar.nav>
+            <flux:sidebar.group
+                heading="Principal"
+                class="in-data-flux-sidebar-collapsed-desktop:flex! [&>div:first-child]:in-data-flux-sidebar-collapsed-desktop:hidden"
+            >
+                <flux:sidebar.item
+                    icon="squares-2x2"
+                    href="{{ route('dashboard') }}"
+                    :current="request()->routeIs('dashboard')"
+                    class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                    wire:navigate
+                >
+                    Tableau de bord
                 </flux:sidebar.item>
-            </flux:sidebar.nav>
+            </flux:sidebar.group>
 
-        </flux:sidebar>
+            <flux:sidebar.group
+                heading="Gestion"
+                class="in-data-flux-sidebar-collapsed-desktop:flex! [&>div:first-child]:in-data-flux-sidebar-collapsed-desktop:hidden"
+            >
+                <flux:sidebar.item icon="building-office-2" href="#">
+                    Clubs
+                </flux:sidebar.item>
 
-        {{-- Header / topbar --}}
-        <flux:header class="border-b border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800">
+                <flux:sidebar.item icon="users" href="#">
+                    Membres
+                </flux:sidebar.item>
 
-            <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+                <flux:sidebar.item icon="calendar-days" href="#">
+                    Activités
+                </flux:sidebar.item>
 
-            <flux:spacer />
+                <flux:sidebar.item icon="calendar-days" href="#">
+                    Réservations
+                </flux:sidebar.item>
+            </flux:sidebar.group>
 
-            <flux:button variant="subtle" square icon="bell" />
+            <flux:sidebar.group
+                heading="Administration"
+                class="in-data-flux-sidebar-collapsed-desktop:flex! [&>div:first-child]:in-data-flux-sidebar-collapsed-desktop:hidden"
+            >
+                <flux:sidebar.item
+                    icon="user"
+                    href="{{ route('users.index') }}"
+                    :current="request()->routeIs('users.*')"
+                    class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                    wire:navigate
+                >
+                    Utilisateurs
+                </flux:sidebar.item>
 
-            <flux:dropdown position="bottom" align="end">
-                <flux:profile
-                    :name="auth()->user()->full_name"
-                    :description="auth()->user()->role->name"
-                    :avatar="auth()->user()->avatar_url"
-                />
+                <flux:sidebar.item
+                    icon="shield-check"
+                    href="{{ route('roles.index') }}"
+                    :current="request()->routeIs('roles.*')"
+                    class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                    wire:navigate
+                >
+                    Rôles et permissions
+                </flux:sidebar.item>
+            </flux:sidebar.group>
+        </flux:sidebar.nav>
 
-                <flux:menu>
-                    <flux:menu.item icon="user" href="{{ route('profile') }}" wire:navigate>
-                        Mon profil
-                    </flux:menu.item>
+        <flux:sidebar.spacer />
 
-                    <flux:menu.item icon="cog-6-tooth">
-                        Paramètres
-                    </flux:menu.item>
+        {{-- Profil utilisateur --}}
+        <flux:dropdown position="top" align="start">
+            <flux:sidebar.profile
+                :name="auth()->user()->full_name"
+                :description="auth()->user()->role->name"
+                :avatar="auth()->user()->avatar_url"
+            />
 
-                    <flux:menu.separator />
+            <flux:menu>
+                <flux:menu.item
+                    icon="user"
+                    href="{{ route('profile') }}"
+                    wire:navigate
+                >
+                    Mon profil
+                </flux:menu.item>
 
-                    <livewire:auth.logout />
-                </flux:menu>
-            </flux:dropdown>
+                <flux:menu.separator />
 
-            <livewire:auth.logout-confirmation />
+                <livewire:auth.logout />
+            </flux:menu>
+        </flux:dropdown>
+    </flux:sidebar>
 
-        </flux:header>
+    {{-- Header --}}
+    <flux:header class="border-b border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800">
+        <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
 
-        {{-- Main --}}
-        <flux:main container>
-            {{ $slot }}
-        </flux:main>
+        <flux:spacer />
 
-        {{-- Flux toast host --}}
-        @persist('toast')
-            <flux:toast position="top end" />
-        @endpersist
+        <flux:button variant="subtle" square icon="bell" />
 
-        @livewireScripts
-        @fluxScripts
-    </body>
+        {{-- Profil utilisateur --}}
+        <flux:dropdown position="bottom" align="end">
+            <flux:avatar
+                :src="auth()->user()->avatar_url"
+                :name="auth()->user()->full_name"
+                class="cursor-pointer"
+            />
+
+            <flux:menu>
+                <flux:menu.item
+                    icon="user"
+                    href="{{ route('profile') }}"
+                    wire:navigate
+                >
+                    Mon profil
+                </flux:menu.item>
+
+                <flux:menu.separator />
+
+                <livewire:auth.logout />
+            </flux:menu>
+        </flux:dropdown>
+
+        <livewire:auth.logout-confirmation />
+    </flux:header>
+
+    {{-- Contenu principal --}}
+    <flux:main container>
+        {{ $slot }}
+    </flux:main>
+
+    {{-- Toasts --}}
+    @persist('toast')
+        <flux:toast position="top end" />
+    @endpersist
+
+    @livewireScripts
+    @fluxScripts
+
+</body>
 </html>
