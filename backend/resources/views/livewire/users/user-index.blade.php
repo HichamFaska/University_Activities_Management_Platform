@@ -156,6 +156,11 @@
                                     tooltip="Voir les détails"
                                 />
 
+                                <livewire:users.change-user-role
+                                    :user="$user"
+                                    :key="'change-user-role-'.$user->uuid"
+                                />
+
                                 <livewire:users.toggle-user-status
                                     :user="$user"
                                     :key="'toggle-user-status-'.$user->uuid"

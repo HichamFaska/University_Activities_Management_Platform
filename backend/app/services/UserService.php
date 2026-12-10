@@ -34,6 +34,14 @@ class UserService {
         return $user->refresh();
     }
 
+    public function changeRole(User $user, int $roleId): User {
+        $user->update([
+            'role_id' => $roleId,
+        ]);
+
+        return $user->refresh();
+    }
+
     public function delete(User $user): bool {
         return (bool) $user->delete();
     }
