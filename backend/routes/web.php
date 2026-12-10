@@ -12,6 +12,7 @@ use App\Livewire\Roles\CreateRole;
 use App\Livewire\Roles\EditRole;
 use App\Livewire\Roles\IndexRole;
 use App\Livewire\Roles\ManageRolePermissions;
+use App\Livewire\Users\UserIndex;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -51,7 +52,9 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
     Route::get('/profile', EditProfile::class)->name('profile');
-    
+
+    Route::get('/users', UserIndex::class)->name('users.index');
+
     Route::get('/roles', IndexRole::class)->name('roles.index');
     Route::get('/roles/create', CreateRole::class)->name('roles.create');
     Route::get('/roles/{role}/edit', EditRole::class)->name('roles.edit');
