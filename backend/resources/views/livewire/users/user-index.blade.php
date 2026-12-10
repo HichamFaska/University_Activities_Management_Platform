@@ -150,10 +150,12 @@
                         <flux:table.cell align="end">
                             <div class="flex items-center justify-end gap-2">
                                 <flux:button
+                                    :href="route('users.show', $user)"
                                     size="sm"
                                     variant="subtle"
                                     icon="eye"
                                     tooltip="Voir les détails"
+                                    wire:navigate
                                 />
 
                                 <livewire:users.change-user-role
