@@ -40,6 +40,23 @@ class TrashedUsers extends Component {
         $this->dispatch('user-updated');
     }
 
+    public function forceDelete(string $uuid, UserService $userService): void {
+        $user = User::onlyTrashed()->where('uuid', $uuid)->firstOrFail();
+
+        $userService->forceDelete($uuid);
+
+        $this->modal('force-delete-user-'.$uuid)->close();
+
+        Flux::toast(
+            heading: 'Utilisateur supprimé définitivement',
+            text: 'Le compte de '.$user->full_name.' a été supprimé définitivement.',
+            variant: 'success'
+        );
+
+        $this->dispatch('user-restored');
+        $this->dispatch('user-updated');
+    }
+
     public function render(UserService $userService): View {
         return view('livewire.users.trashed-users', [
             'users' => $userService->trashed([

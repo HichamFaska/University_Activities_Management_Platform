@@ -7,6 +7,10 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class UserService {
 
+    public function __construct(
+        private readonly FileStorageService $fileStorage
+    ) {}
+
     public function paginate(array $filters = [], int $perPage = 15): LengthAwarePaginator {
         return User::query()
             ->with('role')
@@ -69,6 +73,14 @@ class UserService {
             ->where('uuid', $uuid)
             ->firstOrFail();
 
-        return (bool) $user->forceDelete();
+        $avatar = $user->avatar;
+
+        $deleted = (bool) $user->forceDelete();
+
+        if ($deleted) {
+            $this->fileStorage->delete($avatar);
+        }
+
+        return $deleted;
     }
 }
