@@ -6,9 +6,20 @@
             <flux:text>Consultez les comptes et gérez leur statut d'accès.</flux:text>
         </div>
 
-        <flux:badge size="sm" color="zinc" icon="users">
-            {{ $users->total() }} {{ \Illuminate\Support\Str::plural('utilisateur', $users->total()) }}
-        </flux:badge>
+        <div class="flex flex-wrap items-center gap-2">
+            <flux:badge size="sm" color="zinc" icon="users">
+                {{ $users->total() }} {{ \Illuminate\Support\Str::plural('utilisateur', $users->total()) }}
+            </flux:badge>
+
+            <flux:button
+                :href="route('users.trash')"
+                variant="primary"
+                icon="trash"
+                wire:navigate
+            >
+                Corbeille
+            </flux:button>
+        </div>
     </div>
 
     {{-- Filters --}}

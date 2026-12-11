@@ -28,6 +28,14 @@ class UserService {
         return $user->refresh();
     }
 
+    public function trashed(array $filters = [], int $perPage = 10): LengthAwarePaginator {
+        return User::onlyTrashed()
+            ->with('role')
+            ->search($filters['search'] ?? null)
+            ->latest('deleted_at')
+            ->paginate($perPage);
+    }
+
     public function toggleStatus(User $user): User {
         $user->update([
             'is_active' => ! $user->is_active,

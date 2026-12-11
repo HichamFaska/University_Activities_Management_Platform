@@ -19,7 +19,7 @@
                 <flux:text>
                     Êtes-vous sûr de vouloir supprimer le compte de
                     <strong>{{ $user->full_name }}</strong> ?
-                    <br> Cette action est irréversible.
+                    <br> Le compte sera déplacé dans la corbeille et pourra être restauré.
                 </flux:text>
             </div>
 

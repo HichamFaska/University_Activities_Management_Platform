@@ -1,0 +1,123 @@
+<div class="space-y-6">
+    {{-- Header --}}
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="space-y-1">
+            <flux:heading size="xl">Corbeille</flux:heading>
+            <flux:text>Consultez les comptes supprimés et restaurez-les si nécessaire.</flux:text>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <flux:badge size="sm" color="zinc" icon="trash">
+                {{ $users->total() }} {{ \Illuminate\Support\Str::plural('compte', $users->total()) }}
+            </flux:badge>
+
+            <flux:button
+                :href="route('users.index')"
+                variant="ghost"
+                icon="arrow-left"
+                wire:navigate
+            >
+                Retour aux utilisateurs
+            </flux:button>
+        </div>
+    </div>
+
+    {{-- Filters --}}
+    <flux:card>
+        <flux:field class="w-full">
+            <flux:label>Recherche</flux:label>
+            <flux:input
+                wire:model.live.debounce.300ms="search"
+                placeholder="Nom, e-mail ou téléphone"
+                icon="magnifying-glass"
+                autocomplete="off"
+                clearable
+            />
+        </flux:field>
+    </flux:card>
+
+    {{-- Trashed users table --}}
+    <flux:card>
+        <flux:table
+            :paginate="$users"
+            pagination:class="[&_button]:size-9 [&_button]:px-3 [&_button]:text-sm [&_[aria-current]]:h-9 [&_[aria-current]]:px-3 [&_[aria-current]]:text-sm"
+        >
+            <flux:table.columns>
+                <flux:table.column>Utilisateur</flux:table.column>
+                <flux:table.column>Contact</flux:table.column>
+                <flux:table.column>Rôle</flux:table.column>
+                <flux:table.column align="center">Supprimé le</flux:table.column>
+                <flux:table.column align="end">Actions</flux:table.column>
+            </flux:table.columns>
+
+            <flux:table.rows>
+                @forelse ($users as $user)
+                    <flux:table.row :key="$user->uuid">
+                        <flux:table.cell variant="strong">
+                            <div class="flex items-center gap-3">
+                                <flux:avatar
+                                    :src="$user->avatar_url"
+                                    :name="$user->full_name"
+                                    :alt="$user->full_name"
+                                    size="sm"
+                                    circle
+                                    class="bg-black! text-white!"
+                                />
+
+                                <div class="min-w-0">
+                                    <div class="truncate">{{ $user->full_name }}</div>
+                                </div>
+                            </div>
+                        </flux:table.cell>
+
+                        <flux:table.cell>
+                            <span class="truncate">{{ $user->email }}</span>
+                        </flux:table.cell>
+
+                        <flux:table.cell>
+                            @if ($user->role)
+                                <flux:badge size="sm" color="zinc">
+                                    {{ $user->role->name }}
+                                </flux:badge>
+                            @else
+                                <span class="text-zinc-400">—</span>
+                            @endif
+                        </flux:table.cell>
+
+                        <flux:table.cell align="center">
+                            <span class="text-sm text-zinc-500 dark:text-zinc-400">
+                                {{ $user->deleted_at?->format('d/m/Y H:i') }}
+                            </span>
+                        </flux:table.cell>
+
+                        <flux:table.cell align="end">
+                            <flux:button
+                                size="sm"
+                                variant="subtle"
+                                icon="arrow-uturn-left"
+                                tooltip="Restaurer l'utilisateur"
+                                wire:click="restore('{{ $user->uuid }}')"
+                                wire:loading.attr="disabled"
+                                wire:target="restore('{{ $user->uuid }}')"
+                            />
+                        </flux:table.cell>
+                    </flux:table.row>
+                @empty
+                    <flux:table.row>
+                        <flux:table.cell colspan="5">
+                            <div class="py-10 text-center">
+                                <flux:icon.trash class="mx-auto mb-3 size-8 text-zinc-400" />
+
+                                <flux:heading size="lg">Corbeille vide</flux:heading>
+
+                                <flux:text class="mt-1">
+                                    Aucun compte supprimé ne correspond à ces critères.
+                                </flux:text>
+                            </div>
+                        </flux:table.cell>
+                    </flux:table.row>
+                @endforelse
+            </flux:table.rows>
+        </flux:table>
+    </flux:card>
+</div>
