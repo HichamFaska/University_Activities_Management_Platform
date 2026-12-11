@@ -6,14 +6,25 @@
             <flux:text>Consultez les informations de ce compte.</flux:text>
         </div>
 
-        <flux:button
-            :href="route('users.index')"
-            variant="ghost"
-            icon="arrow-left"
-            wire:navigate
-        >
-            Retour à la liste
-        </flux:button>
+        <div class="flex flex-wrap items-center gap-2">
+            <flux:button
+                :href="route('users.edit', $user)"
+                variant="primary"
+                icon="pencil-square"
+                wire:navigate
+            >
+                Modifier
+            </flux:button>
+
+            <flux:button
+                :href="route('users.index')"
+                variant="ghost"
+                icon="arrow-left"
+                wire:navigate
+            >
+                Retour à la liste
+            </flux:button>
+        </div>
     </div>
 
     {{-- Fiche utilisateur --}}

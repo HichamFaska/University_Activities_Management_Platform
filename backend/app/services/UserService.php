@@ -23,7 +23,9 @@ class UserService {
     }
 
     public function update(User $user, array $data) {
-        
+        $user->update($data);
+
+        return $user->refresh();
     }
 
     public function toggleStatus(User $user): User {

@@ -3,6 +3,8 @@
 namespace App\Livewire\Forms;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Livewire\Form;
 
 class ProfileForm extends Form {
@@ -21,7 +23,7 @@ class ProfileForm extends Form {
         return [
             'first_name' => ['required', 'string', 'max:50'],
             'last_name' => ['required', 'string', 'max:50'],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'max:30', Rule::unique('users', 'phone')->ignore(Auth::id())],
         ];
     }
 
@@ -38,6 +40,7 @@ class ProfileForm extends Form {
             'required' => 'Le champ :attribute est obligatoire.',
             'string' => 'Le champ :attribute doit être une chaîne de caractères.',
             'max' => 'Le champ :attribute ne peut pas dépasser :max caractères.',
+            'phone.unique' => 'Ce numéro de téléphone est déjà utilisé.',
         ];
     }
 }
