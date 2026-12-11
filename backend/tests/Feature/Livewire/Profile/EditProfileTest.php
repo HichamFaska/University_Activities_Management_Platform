@@ -72,6 +72,31 @@ class EditProfileTest extends AuthTestCase
         $this->assertSame('+33123456789', $user->phone);
     }
 
+    public function test_profile_update_rejects_a_phone_already_used(): void
+    {
+        $user = $this->createUser(['phone' => '+33111111111']);
+        $other = $this->createUser(['phone' => '+33222222222']);
+
+        $this->actingAs($user);
+
+        Livewire::test(EditProfile::class)
+            ->set('form.phone', $other->phone)
+            ->call('save')
+            ->assertHasErrors(['form.phone' => 'unique']);
+    }
+
+    public function test_profile_update_keeps_the_current_phone(): void
+    {
+        $user = $this->createUser(['phone' => '+33111111111']);
+
+        $this->actingAs($user);
+
+        Livewire::test(EditProfile::class)
+            ->set('form.phone', '+33111111111')
+            ->call('save')
+            ->assertHasNoErrors();
+    }
+
     public function test_profile_update_validates_required_fields(): void
     {
         $this->actingAs($this->createUser());
