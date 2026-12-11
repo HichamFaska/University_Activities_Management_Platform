@@ -156,6 +156,22 @@ class EditUserTest extends TestCase
             ->assertHasNoErrors();
     }
 
+    public function test_an_empty_phone_is_stored_as_null(): void
+    {
+        $administrator = $this->createAdministrator();
+        $user = User::factory()->create(['phone' => '+33123456789']);
+
+        User::factory()->create(['phone' => '']);
+
+        Livewire::actingAs($administrator)
+            ->test(EditUser::class, ['user' => $user])
+            ->set('form.phone', '')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertNull($user->refresh()->phone);
+    }
+
     private function createAdministrator(): User
     {
         return User::factory()->admin()->create();

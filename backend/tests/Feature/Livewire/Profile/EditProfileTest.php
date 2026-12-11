@@ -97,6 +97,20 @@ class EditProfileTest extends AuthTestCase
             ->assertHasNoErrors();
     }
 
+    public function test_profile_update_stores_an_empty_phone_as_null(): void
+    {
+        $user = $this->createUser(['phone' => '+33111111111']);
+
+        $this->actingAs($user);
+
+        Livewire::test(EditProfile::class)
+            ->set('form.phone', '')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertNull($user->refresh()->phone);
+    }
+
     public function test_profile_update_validates_required_fields(): void
     {
         $this->actingAs($this->createUser());
