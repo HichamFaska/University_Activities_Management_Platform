@@ -5,6 +5,7 @@ namespace Tests\Feature\Livewire\Users;
 use App\Livewire\Users\TrashedUsers;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -119,6 +120,38 @@ class TrashedUsersTest extends TestCase
         $this->get(route('users.index'))
             ->assertOk()
             ->assertSee('Grace Hopper');
+    }
+
+    public function test_an_administrator_can_permanently_delete_a_trashed_user(): void
+    {
+        Storage::fake('public');
+
+        $administrator = $this->createAdministrator();
+
+        Storage::disk('public')->put('avatars/ada.jpg', 'avatar');
+
+        $user = User::factory()->create([
+            'first_name' => 'Ada',
+            'last_name' => 'Lovelace',
+            'avatar' => 'avatars/ada.jpg',
+        ]);
+
+        $user->delete();
+
+        Livewire::actingAs($administrator)
+            ->test(TrashedUsers::class)
+            ->call('forceDelete', $user->uuid)
+            ->assertDispatched('user-restored')
+            ->assertDispatched('user-updated')
+            ->assertDispatched(
+                'toast-show',
+                fn (string $name, array $params): bool => $params['slots']['heading'] === 'Utilisateur supprimé définitivement'
+                    && $params['dataset']['variant'] === 'success'
+            )
+            ->assertDontSee('Ada Lovelace');
+
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+        Storage::disk('public')->assertMissing('avatars/ada.jpg');
     }
 
     private function createAdministrator(): User
