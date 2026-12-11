@@ -16,7 +16,7 @@ return new class extends Migration {
             $table->string('email')->unique();
             $table->string('password');
             $table->boolean('is_active')->default(true);
-            $table->string('phone', 30)->nullable();
+            $table->string('phone', 30)->nullable()->unique();
             $table->string('avatar')->nullable();
             $table->timestamp('email_verified_at')->nullable();
 
