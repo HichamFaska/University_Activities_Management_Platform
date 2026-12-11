@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Club extends Model {
@@ -31,5 +32,12 @@ class Club extends Model {
 
     public function getRouteKeyName(): string {
         return 'slug';
+    }
+
+    public function users(): BelongsToMany {
+        return $this->belongsToMany(User::class, 'memberships')
+            ->using(Membership::class)
+            ->withPivot(['join_at', 'status'])
+            ->withTimestamps();
     }
 }
