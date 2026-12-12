@@ -26,4 +26,9 @@ class Position extends Model {
             ->withPivot(['start_at', 'end_at'])
             ->withTimestamps();
     }
+
+    public function permissions(): BelongsToMany {
+        return $this->belongsToMany(Permission::class)
+            ->withTimestamps();
+    }
 }

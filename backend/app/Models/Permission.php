@@ -19,4 +19,9 @@ class Permission extends Model {
         return $this->belongsToMany(Role::class)
             ->withTimestamps();
     }
+
+    public function positions(): BelongsToMany {
+        return $this->belongsToMany(Position::class)
+            ->withTimestamps();
+    }
 }
