@@ -7,6 +7,10 @@ use App\Livewire\Auth\PasswordUpdated;
 use App\Livewire\Auth\Register;
 use App\Livewire\Auth\VerifyEmail;
 use App\Livewire\Dashboard;
+use App\Livewire\Positions\CreatePosition;
+use App\Livewire\Positions\EditPosition;
+use App\Livewire\Positions\IndexPosition;
+use App\Livewire\Positions\ManagePositionPermissions;
 use App\Livewire\Profile\EditProfile;
 use App\Livewire\Roles\CreateRole;
 use App\Livewire\Roles\EditRole;
@@ -60,6 +64,11 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/users/trash', TrashedUsers::class)->name('users.trash');
     Route::get('/users/{user}', ShowUser::class)->name('users.show');
     Route::get('/users/{user}/edit', EditUser::class)->name('users.edit');
+
+    Route::get('/positions', IndexPosition::class)->name('positions.index');
+    Route::get('/positions/create', CreatePosition::class)->name('positions.create');
+    Route::get('/positions/{position}/edit', EditPosition::class)->name('positions.edit');
+    Route::get('/positions/{position}/permissions', ManagePositionPermissions::class)->name('positions.permissions');
 
     Route::get('/roles', IndexRole::class)->name('roles.index');
     Route::get('/roles/create', CreateRole::class)->name('roles.create');
