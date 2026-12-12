@@ -9,7 +9,7 @@ return new class extends Migration {
     public function up(): void {
         Schema::create('positions', function (Blueprint $table) {
             $table->id();
-            $table->string('name', 256);
+            $table->string('name', 256)->unique();
             $table->text('description')->nullable();
             $table->timestamps();
         });
