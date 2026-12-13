@@ -12,7 +12,7 @@ return new class extends Migration {
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('club_id')->constrained()->cascadeOnDelete();
             $table->date('join_at')->nullable();
-            $table->string('status', 256)->default('active');
+            $table->string('status', 256)->default('pending');
             $table->timestamps();
 
             $table->unique(['user_id', 'club_id']);

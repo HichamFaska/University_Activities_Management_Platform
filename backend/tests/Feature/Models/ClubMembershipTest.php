@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Models;
 
+use App\Enums\MembershipStatus;
 use App\Models\Club;
 use App\Models\Mandate;
 use App\Models\Membership;
@@ -34,7 +35,7 @@ class ClubMembershipTest extends TestCase
         $membership = $user->clubs()->first()->pivot;
 
         $this->assertInstanceOf(Membership::class, $membership);
-        $this->assertSame('active', $membership->status);
+        $this->assertSame(MembershipStatus::ACTIVE, $membership->status);
 
         $this->assertDatabaseHas('memberships', [
             'user_id' => $user->id,
