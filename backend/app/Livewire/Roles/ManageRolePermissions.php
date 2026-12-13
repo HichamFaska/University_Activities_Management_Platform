@@ -5,7 +5,7 @@ namespace App\Livewire\Roles;
 use App\Livewire\Forms\AssignRolePermissionsForm;
 use App\Models\Permission;
 use App\Models\Role;
-use App\Services\Authorization\RolePermissionService;
+use App\Services\Authorization\Role\RolePermissionService;
 use Flux\Flux;
 use Livewire\Attributes\Layout;
 use Livewire\Component;

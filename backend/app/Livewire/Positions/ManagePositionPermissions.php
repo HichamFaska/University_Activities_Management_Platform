@@ -5,7 +5,7 @@ namespace App\Livewire\Positions;
 use App\Livewire\Forms\AssignPositionPermissionsForm;
 use App\Models\Permission;
 use App\Models\Position;
-use App\Services\Authorization\PositionPermissionService;
+use App\Services\Authorization\Position\PositionPermissionService;
 use Flux\Flux;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
