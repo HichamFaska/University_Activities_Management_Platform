@@ -4,7 +4,6 @@ namespace App\Services\Authorization\Role;
 
 use App\Models\Permission;
 use App\Models\Role;
-use App\Services\Authorization\Role\RolePermissionCacheService;
 
 class RolePermissionService {
 
@@ -14,6 +13,12 @@ class RolePermissionService {
 
     public function sync(Role $role, array $permissionIds): void {
         $role->permissions()->sync($permissionIds);
+
+        $this->permissionCache->forget($role);
+    }
+
+    public function syncWithoutDetaching(Role $role, array $permissionIds): void {
+        $role->permissions()->syncWithoutDetaching($permissionIds);
 
         $this->permissionCache->forget($role);
     }
