@@ -3,9 +3,14 @@
 namespace App\Services;
 
 use App\Models\Position;
+use App\Services\Authorization\Position\PositionPermissionCacheService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class PositionService {
+
+    public function __construct(
+        private readonly PositionPermissionCacheService $positionPermissionCache
+    ) {}
 
     public function paginate(int $perPage = 10): LengthAwarePaginator {
         return Position::query()
@@ -25,9 +30,12 @@ class PositionService {
     }
 
     public function delete(Position $position): bool {
-        $position->permissions()->detach();
-        $position->memberships()->detach();
+        $deleted = (bool) $position->delete();
 
-        return (bool) $position->delete();
+        if ($deleted) {
+            $this->positionPermissionCache->forget($position);
+        }
+
+        return $deleted;
     }
 }

@@ -3,9 +3,14 @@
 namespace App\Services;
 
 use App\Models\Role;
+use App\Services\Authorization\Role\RolePermissionCacheService;
 use Illuminate\Database\Eloquent\Collection;
 
 class RoleService {
+
+    public function __construct(
+        private readonly RolePermissionCacheService $rolePermissionCache
+    ) {}
 
     public function index(): Collection {
         return Role::withCount(["permissions", "users"])
@@ -23,10 +28,16 @@ class RoleService {
 
     public function delete(Role $role): bool {
         
-        if ($role->users()->exists()) {
+        if ($role->users()->withTrashed()->exists()) {
             return false;
         }
-        
-        return (bool) $role->delete();
+
+        $deleted = (bool) $role->delete();
+
+        if ($deleted) {
+            $this->rolePermissionCache->forget($role);
+        }
+
+        return $deleted;
     }
 }
