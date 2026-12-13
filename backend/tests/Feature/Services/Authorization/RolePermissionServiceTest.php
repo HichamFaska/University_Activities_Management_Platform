@@ -86,6 +86,24 @@ class RolePermissionServiceTest extends TestCase
         $this->assertSame(['users.create'], $this->cache->get($role));
     }
 
+    public function test_sync_without_detaching_adds_permissions_and_keeps_the_existing_ones(): void
+    {
+        $role = $this->role();
+        $view = $this->permission('users.view');
+        $create = $this->permission('users.create');
+
+        $this->service->sync($role, [$view->id]);
+
+        $this->assertSame(['users.view'], $this->cache->get($role));
+
+        $this->service->syncWithoutDetaching($role, [$create->id]);
+
+        $this->assertEqualsCanonicalizing(
+            ['users.view', 'users.create'],
+            $this->cache->get($role),
+        );
+    }
+
     private function role(): Role
     {
         return Role::create(['name' => 'admin']);

@@ -64,4 +64,20 @@ class DeleteRoleTest extends TestCase
 
         $this->assertDatabaseHas('roles', ['id' => $role->id]);
     }
+
+    public function test_role_with_trashed_users_is_not_deleted_and_a_warning_is_shown(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $role = Role::create(['name' => 'moderator']);
+        $trashedUser = User::factory()->create(['role_id' => $role->id]);
+        $trashedUser->delete();
+
+        Livewire::test(DeleteRole::class, ['role' => $role])
+            ->call('delete')
+            ->assertDispatched('toast-show', fn (string $name, array $params): bool => $params['slots']['heading'] === 'Suppression impossible' && $params['slots']['text'] === 'Le rôle moderator est attribué à des utilisateurs.' && $params['dataset']['variant'] === 'warning')
+            ->assertNotDispatched('role-deleted');
+
+        $this->assertDatabaseHas('roles', ['id' => $role->id]);
+    }
 }
