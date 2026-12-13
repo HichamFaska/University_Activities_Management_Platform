@@ -6,9 +6,14 @@ use App\Enums\RolePermission;
 use App\Enums\UserRole;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Services\Authorization\Role\RolePermissionService;
 use Illuminate\Database\Seeder;
 
 class RolePermissionSeeder extends Seeder {
+
+    public function __construct(
+        private readonly RolePermissionService $rolePermissionService
+    ) {}
 
     public function run(): void {
 
@@ -27,9 +32,10 @@ class RolePermissionSeeder extends Seeder {
             $role = Role::where('name', $roleName)->firstOrFail();
 
             $permissionIds = Permission::whereIn('name', $permissionNames)
-                ->pluck('id');
+                ->pluck('id')
+                ->all();
 
-            $role->permissions()->syncWithoutDetaching($permissionIds);
+            $this->rolePermissionService->syncWithoutDetaching($role, $permissionIds);
         }
     }
 }
