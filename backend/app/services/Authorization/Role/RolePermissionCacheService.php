@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Services\Authorization;
+namespace App\Services\Authorization\Role;
 
 use App\Models\Role;
 use Illuminate\Support\Facades\Cache;
 
-class PermissionCacheService {
+class RolePermissionCacheService {
 
     public function getCacheKey(int $roleId): string {
         return "permissions:role:{$roleId}";

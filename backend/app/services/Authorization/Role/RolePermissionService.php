@@ -1,14 +1,15 @@
 <?php
 
-namespace App\Services\Authorization;
+namespace App\Services\Authorization\Role;
 
 use App\Models\Permission;
 use App\Models\Role;
+use App\Services\Authorization\Role\RolePermissionCacheService;
 
 class RolePermissionService {
 
     public function __construct(
-        private readonly PermissionCacheService $permissionCache
+        private readonly RolePermissionCacheService $permissionCache
     ) {}
 
     public function sync(Role $role, array $permissionIds): void {
