@@ -6,7 +6,7 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Authorization\PermissionService;
-use App\Services\Authorization\RolePermissionService;
+use App\Services\Authorization\Role\RolePermissionService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;

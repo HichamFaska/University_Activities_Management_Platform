@@ -4,7 +4,7 @@ namespace Tests\Feature\Services\Authorization;
 
 use App\Models\Permission;
 use App\Models\Role;
-use App\Services\Authorization\PermissionCacheService;
+use App\Services\Authorization\Role\RolePermissionCacheService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
@@ -13,7 +13,7 @@ class PermissionCacheServiceTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    private PermissionCacheService $cache;
+    private RolePermissionCacheService $cache;
 
     protected function setUp(): void
     {
@@ -21,7 +21,7 @@ class PermissionCacheServiceTest extends TestCase
 
         Cache::flush();
 
-        $this->cache = app(PermissionCacheService::class);
+        $this->cache = app(RolePermissionCacheService::class);
     }
 
     public function test_get_returns_the_permissions_of_the_role(): void

@@ -6,7 +6,7 @@ use App\Enums\RolePermission;
 use App\Livewire\Roles\ManageRolePermissions;
 use App\Models\Permission;
 use App\Models\Role;
-use App\Services\Authorization\PermissionCacheService;
+use App\Services\Authorization\Role\RolePermissionCacheService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
@@ -138,7 +138,7 @@ class ManageRolePermissionsTest extends TestCase
     {
         $role = Role::create(['name' => 'admin']);
         $view = Permission::create(['name' => 'users.view']);
-        $cache = app(PermissionCacheService::class);
+        $cache = app(RolePermissionCacheService::class);
 
         $this->assertSame([], $cache->get($role));
 
