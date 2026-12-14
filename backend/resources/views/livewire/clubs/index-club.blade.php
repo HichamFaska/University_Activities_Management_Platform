@@ -12,7 +12,7 @@
             </flux:badge>
 
             <flux:button
-                href=""
+                :href="route('clubs.create')"
                 variant="primary"
                 icon="plus"
                 wire:navigate
