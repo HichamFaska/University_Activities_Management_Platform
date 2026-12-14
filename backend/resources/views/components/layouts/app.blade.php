@@ -53,7 +53,13 @@
                 heading="Gestion"
                 class="in-data-flux-sidebar-collapsed-desktop:flex! [&>div:first-child]:in-data-flux-sidebar-collapsed-desktop:hidden"
             >
-                <flux:sidebar.item icon="building-office-2" href="#">
+                <flux:sidebar.item
+                    icon="building-office-2"
+                    href="{{ route('clubs.index') }}"
+                    :current="request()->routeIs('clubs.*')"
+                    class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                    wire:navigate
+                >
                     Clubs
                 </flux:sidebar.item>
 
