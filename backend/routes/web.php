@@ -7,6 +7,7 @@ use App\Livewire\Auth\PasswordUpdated;
 use App\Livewire\Auth\Register;
 use App\Livewire\Auth\VerifyEmail;
 use App\Livewire\Clubs\IndexClub;
+use App\Livewire\Clubs\ShowClub;
 use App\Livewire\Dashboard;
 use App\Livewire\Positions\CreatePosition;
 use App\Livewire\Positions\EditPosition;
@@ -62,6 +63,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/profile', EditProfile::class)->name('profile');
 
     Route::get('/clubs', IndexClub::class)->name('clubs.index');
+    Route::get('/clubs/{club}', ShowClub::class)->name('clubs.show');
 
     Route::get('/users', UserIndex::class)->name('users.index');
     Route::get('/users/trash', TrashedUsers::class)->name('users.trash');

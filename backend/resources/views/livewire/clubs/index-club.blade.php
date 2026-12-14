@@ -88,7 +88,7 @@
                         <flux:table.cell align="end">
                             <div class="flex items-center justify-end gap-2">
                                 <flux:button
-                                    href=""
+                                    :href="route('clubs.show', $club)"
                                     size="sm"
                                     variant="subtle"
                                     icon="eye"

@@ -1,0 +1,164 @@
+<div class="space-y-6">
+    {{-- Bannière --}}
+    <flux:card class="overflow-hidden p-0!">
+        @if ($club->cover_image_url)
+            <img
+                src="{{ $club->cover_image_url }}"
+                alt="Couverture de {{ $club->name }}"
+                class="h-40 w-full object-cover sm:h-56 lg:h-64"
+            >
+        @else
+            <div class="h-40 w-full bg-gradient-to-br from-zinc-800 via-zinc-700 to-zinc-500 sm:h-56 lg:h-64"></div>
+        @endif
+    </flux:card>
+
+    {{-- En-tête de la chaîne --}}
+    <div class="flex flex-col gap-6 px-1 sm:flex-row sm:items-start">
+        <div class="-mt-16 shrink-0 sm:-mt-20">
+            <flux:avatar
+                :src="$club->logo_url"
+                :name="$club->name"
+                :alt="$club->name"
+                class="size-32! text-3xl! ring-4 ring-white dark:ring-zinc-900 sm:size-40!"
+            />
+        </div>
+
+        <div class="min-w-0 flex-1 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <flux:heading size="xl">{{ $club->name }}</flux:heading>
+
+                @if ($club->acronym)
+                    <flux:badge size="sm" color="zinc">{{ $club->acronym }}</flux:badge>
+                @endif
+            </div>
+
+            <flux:text class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <flux:text inline variant="strong">{{ '@'.$club->slug }}</flux:text>
+
+                <span aria-hidden="true">•</span>
+
+                <span>
+                    {{ $club->users_count }}
+                    {{ \Illuminate\Support\Str::plural('membre', $club->users_count) }}
+                </span>
+
+                @if ($club->founded_at)
+                    <span aria-hidden="true">•</span>
+                    <span>Fondé le {{ $club->founded_at->format('d/m/Y') }}</span>
+                @endif
+            </flux:text>
+
+            @if ($club->description)
+                <flux:text class="max-w-3xl leading-6" size="lg">
+                    {{ $club->description }}
+                </flux:text>
+            @endif
+
+            @if ($club->website || $socials->isNotEmpty())
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    @if ($club->website)
+                        <flux:link
+                            :href="$club->website"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5"
+                        >
+                            <flux:icon.globe-alt class="size-4" />
+                            {{ parse_url($club->website, PHP_URL_HOST) ?: $club->website }}
+                        </flux:link>
+                    @endif
+
+                    @foreach ($socials as $key => $social)
+                        <flux:link
+                            :href="$club->social_links[$key]"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5"
+                        >
+                            <flux:icon.link class="size-4" />
+                            {{ $social['label'] }}
+                        </flux:link>
+                    @endforeach
+                </div>
+            @endif
+
+            <div class="flex flex-wrap items-center gap-2 pt-2">
+                <flux:button
+                    href=""
+                    variant="primary"
+                    icon="pencil-square"
+                    class="rounded-full!"
+                >
+                    Modifier le club
+                </flux:button>
+
+                <flux:button
+                    icon="user-plus"
+                    class="rounded-full!"
+                >
+                    Adhérer
+                </flux:button>
+            </div>
+        </div>
+    </div>
+
+    {{-- Informations --}}
+    <div class="grid gap-6 lg:grid-cols-5">
+        <flux:card class="space-y-5 lg:col-span-3">
+            <flux:heading size="lg">À propos</flux:heading>
+
+            @if ($club->description)
+                <flux:text class="whitespace-pre-line">{{ $club->description }}</flux:text>
+            @else
+                <flux:text variant="subtle">Aucune description renseignée.</flux:text>
+            @endif
+
+            <flux:separator />
+
+            <dl class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <flux:description>Sigle</flux:description>
+                    <flux:text variant="strong">{{ $club->acronym ?: '—' }}</flux:text>
+                </div>
+
+                <div>
+                    <flux:description>Membres</flux:description>
+                    <flux:text variant="strong">{{ $club->users_count }}</flux:text>
+                </div>
+
+                <div>
+                    <flux:description>Date de fondation</flux:description>
+                    <flux:text variant="strong">{{ $club->founded_at?->format('d/m/Y') ?: '—' }}</flux:text>
+                </div>
+            </dl>
+        </flux:card>
+
+        <flux:card class="space-y-5 lg:col-span-2">
+            <flux:heading size="lg">Coordonnées</flux:heading>
+
+            <div class="space-y-3">
+                @if ($club->website)
+                    <div class="space-y-1">
+                        <flux:description>Site web</flux:description>
+                        <flux:link :href="$club->website" target="_blank" rel="noopener noreferrer">
+                            {{ $club->website }}
+                        </flux:link>
+                    </div>
+                @endif
+
+                @forelse ($socials as $key => $social)
+                    <div class="space-y-1">
+                        <flux:description>{{ $social['label'] }}</flux:description>
+                        <flux:link :href="$club->social_links[$key]" target="_blank" rel="noopener noreferrer">
+                            {{ $club->social_links[$key] }}
+                        </flux:link>
+                    </div>
+                @empty
+                    @unless ($club->website)
+                        <flux:text variant="subtle">Aucun lien renseigné.</flux:text>
+                    @endunless
+                @endforelse
+            </div>
+        </flux:card>
+    </div>
+</div>
