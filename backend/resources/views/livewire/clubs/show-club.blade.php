@@ -84,10 +84,11 @@
 
             <div class="flex flex-wrap items-center gap-2 pt-2">
                 <flux:button
-                    href=""
+                    :href="route('clubs.edit', $club)"
                     variant="primary"
                     icon="pencil-square"
                     class="rounded-full!"
+                    wire:navigate
                 >
                     Modifier le club
                 </flux:button>

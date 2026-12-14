@@ -97,7 +97,7 @@
                                 />
 
                                 <flux:button
-                                    href=""
+                                    :href="route('clubs.edit', $club)"
                                     size="sm"
                                     variant="subtle"
                                     icon="pencil-square"
