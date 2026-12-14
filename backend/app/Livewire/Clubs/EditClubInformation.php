@@ -45,6 +45,8 @@ class EditClubInformation extends Component {
         );
 
         $this->dispatch('club-updated');
+
+        $this->redirectRoute('clubs.edit', ['club' => $this->club], navigate: false);
     }
 
     public function render(): View {
