@@ -63,7 +63,7 @@
 
             <flux:table.rows>
                 @forelse ($members as $member)
-                    @php($status = $member->pivot->status)
+                    @php($status = \App\Enums\MemberStatus::tryFrom($member->pivot->status))
                     <flux:table.row :key="$member->id">
                         <flux:table.cell variant="strong">
                             <div class="flex items-center gap-3">
@@ -73,6 +73,7 @@
                                     :alt="$member->full_name"
                                     size="sm"
                                     circle
+                                    class="bg-black! text-white!"
                                 />
 
                                 <div class="min-w-0">
@@ -87,19 +88,22 @@
                         <flux:table.cell align="center">
                             <flux:badge
                                 size="sm"
-                                :color="match ($status) {
-                                    'active' => 'lime',
-                                    'pending' => 'amber',
-                                    'suspended' => 'red',
-                                    default => 'zinc',
-                                }"
+                                :color="$status?->color() ?? 'zinc'"
+                                :icon="$status?->icon() ?? 'question-mark-circle'"
                             >
-                                {{ \App\Enums\MemberStatus::tryFrom($status)?->name ?? $status }}
+                                {{ $status?->name ?? $member->pivot->status }}
                             </flux:badge>
                         </flux:table.cell>
 
                         <flux:table.cell>
-                            {{ $member->mandates->first()?->position?->name ?? '—' }}
+                            @php($position = $member->mandates->first()?->position?->name)
+                            @if ($position)
+                                <flux:badge size="sm" color="green">
+                                    {{ $position }}
+                                </flux:badge>
+                            @else
+                                —
+                            @endif
                         </flux:table.cell>
 
                         <flux:table.cell align="center">

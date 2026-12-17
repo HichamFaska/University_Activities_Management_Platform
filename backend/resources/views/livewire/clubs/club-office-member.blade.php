@@ -56,6 +56,7 @@
                                     :alt="$member->full_name"
                                     size="sm"
                                     circle
+                                    class="bg-black! text-white!"
                                 />
 
                                 <div class="min-w-0">
@@ -68,7 +69,14 @@
                         </flux:table.cell>
 
                         <flux:table.cell>
-                            {{ $mandate?->position?->name ?? '—' }}
+                            @php($position = $mandate?->position?->name)
+                            @if ($position)
+                                <flux:badge size="sm" color="green">
+                                    {{ $position }}
+                                </flux:badge>
+                            @else
+                                —
+                            @endif
                         </flux:table.cell>
 
                         <flux:table.cell align="center">
