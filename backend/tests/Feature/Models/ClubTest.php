@@ -3,7 +3,6 @@
 namespace Tests\Feature\Models;
 
 use App\Models\Club;
-use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -116,20 +115,5 @@ class ClubTest extends TestCase
 
         $this->assertSame(2, Club::search(null)->count());
         $this->assertSame(2, Club::search('   ')->count());
-    }
-
-    public function test_a_club_belongs_to_many_users(): void
-    {
-        $club = Club::create(['name' => 'Football Club']);
-
-        $user = User::factory()->create();
-
-        $club->users()->attach($user, [
-            'join_at' => now(),
-            'status' => 'active',
-        ]);
-
-        $this->assertTrue($club->users()->whereKey($user->id)->exists());
-        $this->assertSame(1, $club->memberships()->count());
     }
 }

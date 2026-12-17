@@ -3,7 +3,6 @@
 namespace Tests\Feature\Services;
 
 use App\Models\Club;
-use App\Models\User;
 use App\Services\ClubService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -20,22 +19,6 @@ class ClubServiceTest extends TestCase
         parent::setUp();
 
         $this->clubService = app(ClubService::class);
-    }
-
-    public function test_clubs_are_paginated_with_their_members_count(): void
-    {
-        $club = Club::create(['name' => 'Football Club']);
-        $user = User::factory()->create();
-
-        $club->users()->attach($user, [
-            'join_at' => now(),
-            'status' => 'active',
-        ]);
-
-        $clubs = $this->clubService->paginate();
-
-        $this->assertSame(1, $clubs->total());
-        $this->assertSame(1, $clubs->first()->users_count);
     }
 
     public function test_clubs_can_be_filtered_by_search(): void

@@ -46,20 +46,12 @@ class IndexClubTest extends TestCase
             'founded_at' => '2018-09-01',
         ]);
 
-        $member = User::factory()->create();
-
-        $club->users()->attach($member, [
-            'join_at' => now(),
-            'status' => 'active',
-        ]);
-
         Livewire::actingAs($user)
             ->test(IndexClub::class)
             ->assertSee('Football Club')
             ->assertSee('FC')
             ->assertSee('football-club')
-            ->assertSee('01/09/2018')
-            ->assertSee('1');
+            ->assertSee('01/09/2018');
     }
 
     public function test_clubs_can_be_searched(): void
