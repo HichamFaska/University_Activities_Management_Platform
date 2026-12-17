@@ -35,13 +35,6 @@
             <flux:text class="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <flux:text inline variant="strong">{{ '@'.$club->slug }}</flux:text>
 
-                <span aria-hidden="true">•</span>
-
-                <span>
-                    {{ $club->users_count }}
-                    {{ \Illuminate\Support\Str::plural('membre', $club->users_count) }}
-                </span>
-
                 @if ($club->founded_at)
                     <span aria-hidden="true">•</span>
                     <span>Fondé le {{ $club->founded_at->format('d/m/Y') }}</span>
@@ -112,6 +105,20 @@
             >
                 Présentation
             </span>
+            <flux:link
+                :href="route('clubs.members', $club)"
+                class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
+                wire:navigate
+            >
+                Membres
+            </flux:link>
+            <flux:link
+                :href="route('clubs.office', $club)"
+                class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
+                wire:navigate
+            >
+                Bureau
+            </flux:link>
         </nav>
     </div>
 
@@ -132,11 +139,6 @@
                 <div>
                     <flux:description>Sigle</flux:description>
                     <flux:text variant="strong">{{ $club->acronym ?: '—' }}</flux:text>
-                </div>
-
-                <div>
-                    <flux:description>Membres</flux:description>
-                    <flux:text variant="strong">{{ $club->users_count }}</flux:text>
                 </div>
 
                 <div>
