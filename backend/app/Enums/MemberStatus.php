@@ -13,6 +13,15 @@ enum MemberStatus: string {
         return self::PENDING;
     }
 
+    public function label(): string {
+        return match ($this) {
+            self::ACTIVE => 'Actif',
+            self::INACTIVE => 'Inactif',
+            self::PENDING => 'En attente',
+            self::SUSPENDED => 'Suspendu',
+        };
+    }
+
     public function color(): string {
         return match ($this) {
             self::ACTIVE => 'green',

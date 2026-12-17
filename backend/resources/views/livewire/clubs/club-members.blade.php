@@ -91,7 +91,7 @@
                                 :color="$status?->color() ?? 'zinc'"
                                 :icon="$status?->icon() ?? 'question-mark-circle'"
                             >
-                                {{ $status?->name ?? $member->pivot->status }}
+                                {{ $status?->label() ?? $member->pivot->status }}
                             </flux:badge>
                         </flux:table.cell>
 
