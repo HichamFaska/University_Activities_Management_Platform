@@ -6,6 +6,8 @@ use App\Livewire\Auth\NewPassword;
 use App\Livewire\Auth\PasswordUpdated;
 use App\Livewire\Auth\Register;
 use App\Livewire\Auth\VerifyEmail;
+use App\Livewire\Clubs\ClubMembers;
+use App\Livewire\Clubs\ClubOfficeMember;
 use App\Livewire\Clubs\CreateClub;
 use App\Livewire\Clubs\EditClub;
 use App\Livewire\Clubs\IndexClub;
@@ -66,6 +68,8 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
     Route::get('/clubs', IndexClub::class)->name('clubs.index');
     Route::get('/clubs/create', CreateClub::class)->name('clubs.create');
+    Route::get('/clubs/{club}/members', ClubMembers::class)->name('clubs.members');
+    Route::get('/clubs/{club}/office', ClubOfficeMember::class)->name('clubs.office');
     Route::get('/clubs/{club}', ShowClub::class)->name('clubs.show');
     Route::get('/clubs/{club}/edit', EditClub::class)->name('clubs.edit');
 
