@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\MemberStatus;
 use App\Models\Club;
+use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -35,5 +36,31 @@ class MemberService {
             )
             ->get()
             ->values();
+    }
+
+    public function add(Club $club, User $user): void {
+        $club->users()->syncWithoutDetaching([
+            $user->id => [
+                'join_at' => null,
+                'left_at' => null,
+            ],
+        ]);
+    }
+
+    public function changeStatus(Club $club, User $user, MemberStatus $status): bool {
+        return (bool) $club->users()->updateExistingPivot($user->id, [
+            'status' => $status->value,
+        ]);
+    }
+
+    public function leave(Club $club, User $user): bool {
+        return (bool) $club->users()->updateExistingPivot($user->id, [
+            'left_at' => today()->toDateString(),
+            'status' => MemberStatus::INACTIVE->value,
+        ]);
+    }
+
+    public function delete(Club $club, User $user): bool {
+        return (bool) $club->users()->detach($user->id);
     }
 }

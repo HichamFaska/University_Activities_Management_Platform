@@ -6,6 +6,7 @@ use App\Models\Club;
 use App\Services\MemberService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -24,6 +25,9 @@ class ClubMembers extends Component {
     public function updatedSearch(): void {
         $this->resetPage();
     }
+
+    #[On('member-deleted')]
+    public function refreshMembers(): void {}
 
     public function render(MemberService $memberService): View {
         return view('livewire.clubs.club-members', [
