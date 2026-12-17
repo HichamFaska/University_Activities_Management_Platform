@@ -2,8 +2,8 @@
 
 namespace App\Enums;
 
-enum MembershipStatus: string {
-    
+enum MemberStatus: string {
+
     case ACTIVE = 'active';
     case INACTIVE = 'inactive';
     case PENDING = 'pending';

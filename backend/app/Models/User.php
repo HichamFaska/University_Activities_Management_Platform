@@ -65,9 +65,8 @@ class User extends Authenticatable implements MustVerifyEmail {
     }
 
     public function clubs(): BelongsToMany {
-        return $this->belongsToMany(Club::class, 'memberships')
-            ->using(Membership::class)
-            ->withPivot(['join_at', 'status'])
+        return $this->belongsToMany(Club::class)
+            ->withPivot(['join_at', 'status', 'left_at'])
             ->withTimestamps();
     }
 
