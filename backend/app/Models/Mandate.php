@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 class Mandate extends Model {
 
@@ -25,6 +27,12 @@ class Mandate extends Model {
         ];
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Relationships
+    |--------------------------------------------------------------------------
+    */
+
     public function user(): BelongsTo {
         return $this->belongsTo(User::class);
     }
@@ -35,5 +43,20 @@ class Mandate extends Model {
 
     public function position(): BelongsTo {
         return $this->belongsTo(Position::class);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Scopes
+    |--------------------------------------------------------------------------
+    */
+
+    public function scopeActive(Builder $query, Carbon $date): Builder {
+        return $query
+            ->where('start_at', '<=', $date->toDateString())
+            ->where(function (Builder $query) use ($date) {
+                $query->whereNull('end_at')
+                    ->orWhere('end_at', '>=', $date->toDateString());
+            });
     }
 }

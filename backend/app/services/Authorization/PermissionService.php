@@ -2,7 +2,7 @@
 
 namespace App\Services\Authorization;
 
-use App\Enums\MembershipStatus;
+use App\Enums\MemberStatus;
 use App\Models\Mandate;
 use App\Models\User;
 use App\Services\Authorization\Role\RolePermissionCacheService;
@@ -53,15 +53,12 @@ class PermissionService {
         }
 
         $mandates = Mandate::query()
-            ->whereHas('membership', function ($query) use ($user) {
-                $query->where('user_id', $user->id)
-                    ->where('status', MembershipStatus::ACTIVE->value);
+            ->where('user_id', $user->id)
+            ->whereHas('club.users', function ($query) use ($user) {
+                $query->where('users.id', $user->id)
+                    ->where('club_user.status', MemberStatus::ACTIVE->value);
             })
-            ->where('start_at', '<=', now())
-            ->where(function ($query) {
-                $query->whereNull('end_at')
-                    ->orWhereDate('end_at', '>=', today());
-            })
+            ->active(today())
             ->with('position')
             ->get();
 

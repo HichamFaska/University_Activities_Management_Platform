@@ -13,7 +13,6 @@ class ClubService {
 
     public function paginate(array $filters = [], int $perPage = 15): LengthAwarePaginator {
         return Club::query()
-            ->withCount('users')
             ->search($filters['search'] ?? null)
             ->latest()
             ->paginate($perPage);
