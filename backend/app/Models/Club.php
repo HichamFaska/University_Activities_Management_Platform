@@ -91,6 +91,11 @@ class Club extends Model {
         return $this->hasMany(Mandate::class);
     }
 
+    public function activities(): BelongsToMany {
+        return $this->belongsToMany(Activity::class)
+            ->withTimestamps();
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Scopes
