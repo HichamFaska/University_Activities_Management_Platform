@@ -1,0 +1,274 @@
+<div class="mx-auto max-w-7xl space-y-8">
+    {{-- Breadcrumbs --}}
+    <flux:breadcrumbs>
+        <flux:breadcrumbs.item :href="route('dashboard')" wire:navigate>
+            Tableau de bord
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item :href="route('activities.index')" wire:navigate>
+            Activités
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item>
+            {{ $activity->title }}
+        </flux:breadcrumbs.item>
+    </flux:breadcrumbs>
+
+    {{-- Hero --}}
+    <flux:card class="overflow-hidden p-0!">
+        <div class="grid lg:grid-cols-5">
+            {{-- Image --}}
+            <div class="flex min-h-72 items-center justify-center border-b border-zinc-200 bg-zinc-50 p-5 sm:min-h-96 sm:p-8 lg:col-span-3 lg:border-b-0 lg:border-r dark:border-zinc-700 dark:bg-zinc-900/50">
+                @if ($activity->cover_url)
+                    <a
+                        href="{{ $activity->cover_url }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="block max-w-full cursor-zoom-in"
+                        title="Ouvrir l'image dans un nouvel onglet"
+                    >
+                        <img
+                            src="{{ $activity->cover_url }}"
+                            alt="Couverture de {{ $activity->title }}"
+                            class="mx-auto block max-h-[28rem] w-auto max-w-full object-contain"
+                        >
+                    </a>
+                @else
+                    <div class="flex flex-col items-center gap-3 text-zinc-400 dark:text-zinc-500">
+                        <flux:icon.photo class="size-14" />
+                        <flux:text>Aucune image de couverture</flux:text>
+                    </div>
+                @endif
+            </div>
+
+            {{-- Summary --}}
+            <div class="flex flex-col gap-5 p-6 sm:p-8 lg:col-span-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <flux:badge
+                            size="sm"
+                            :color="$activity->status->color()"
+                            :icon="$activity->status->icon()"
+                        >
+                            {{ $activity->status->label() }}
+                        </flux:badge>
+
+                        @if ($activity->capacity)
+                            <flux:badge size="sm" color="zinc" icon="users">
+                                {{ $activity->capacity }} places
+                            </flux:badge>
+                        @endif
+                    </div>
+
+                    <flux:dropdown position="bottom" align="end">
+                        <flux:button
+                            size="sm"
+                            variant="subtle"
+                            icon="ellipsis-horizontal"
+                            square
+                            tooltip="Actions"
+                        />
+
+                        <flux:menu>
+                            <flux:menu.item
+                                :href="route('activities.edit', $activity)"
+                                icon="pencil-square"
+                                wire:navigate
+                            >
+                                Modifier
+                            </flux:menu.item>
+
+                            <flux:menu.separator />
+
+                            <livewire:activities.delete-activity
+                                :activity="$activity"
+                                redirect-to="activities.index"
+                                :in-menu="true"
+                                :key="'delete-activity-show-'.$activity->id"
+                            />
+                        </flux:menu>
+                    </flux:dropdown>
+                </div>
+
+                <div class="space-y-2">
+                    <flux:heading size="xl">{{ $activity->title }}</flux:heading>
+
+                    <div class="flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
+                        <flux:icon.calendar-days class="size-4" />
+                        <span>Proposée le {{ $activity->created_at->format('d/m/Y') }}</span>
+                    </div>
+                </div>
+
+                <flux:separator />
+
+                {{-- Creator --}}
+                <div class="flex items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50/60 p-3 dark:border-zinc-700 dark:bg-zinc-800/40">
+                    <flux:avatar
+                        :src="$activity->user?->avatar_url"
+                        :name="$activity->user?->full_name ?? 'Organisation'"
+                        :alt="$activity->user?->full_name ?? 'Organisation'"
+                        :href="$activity->user ? route('users.show', $activity->user) : null"
+                        wire:navigate
+                        size="lg"
+                        circle
+                        class="shrink-0"
+                    />
+
+                    <div class="min-w-0">
+                        <flux:description>Créée par</flux:description>
+                        <flux:text variant="strong" class="truncate">
+                            {{ $activity->user?->full_name ?? 'Organisation' }}
+                        </flux:text>
+                    </div>
+                </div>
+
+                {{-- Clubs --}}
+                <div class="space-y-2 rounded-xl border border-zinc-200 bg-zinc-50/60 p-3 dark:border-zinc-700 dark:bg-zinc-800/40">
+                    <flux:description>Clubs organisateurs</flux:description>
+
+                    <div class="flex items-center gap-3">
+                        @if ($activity->clubs->isNotEmpty())
+                            <flux:avatar.group>
+                                @forelse ($activity->clubs as $club)
+                                    <flux:avatar
+                                        :src="$club->logo_url"
+                                        :name="$club->name"
+                                        :alt="$club->name"
+                                        :tooltip="$club->name"
+                                        :href="route('clubs.show', $club)"
+                                        wire:navigate
+                                        size="sm"
+                                        circle
+                                    />
+                                @empty
+                                @endforelse
+                            </flux:avatar.group>
+
+                            @if ($activity->clubs->count() === 1)
+                                <flux:text class="min-w-0 text-sm">
+                                    {{ $activity->clubs->pluck('name')->join(', ') }}
+                                </flux:text>
+                            @endif
+                        @else
+                            <flux:text variant="subtle">Aucun club organisateur.</flux:text>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+    </flux:card>
+
+    {{-- Content --}}
+    <div class="grid gap-6 lg:grid-cols-5">
+        {{-- Description --}}
+        <flux:card class="space-y-4 lg:col-span-3">
+            <div class="flex items-center gap-2">
+                <span class="flex size-9 items-center justify-center rounded-lg bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                    <flux:icon.document-text class="size-5" />
+                </span>
+                <flux:heading size="lg">À propos de l'activité</flux:heading>
+            </div>
+
+            @if ($activity->description)
+                <flux:text class="whitespace-pre-line leading-7">
+                    {{ $activity->description }}
+                </flux:text>
+            @else
+                <flux:text variant="subtle">Aucune description renseignée pour le moment.</flux:text>
+            @endif
+        </flux:card>
+
+        {{-- Details --}}
+        <flux:card class="space-y-5 lg:col-span-2">
+            <div class="flex items-center gap-2">
+                <span class="flex size-9 items-center justify-center rounded-lg bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                    <flux:icon.information-circle class="size-5" />
+                </span>
+                <flux:heading size="lg">Détails</flux:heading>
+            </div>
+
+            <dl class="space-y-4">
+                <div class="flex items-start gap-3">
+                    <flux:icon.calendar-days class="mt-0.5 size-4 text-zinc-400" />
+                    <div>
+                        <flux:description>Début</flux:description>
+                        <flux:text variant="strong">{{ $activity->start_at->format('d/m/Y à H:i') }}</flux:text>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3">
+                    <flux:icon.clock class="mt-0.5 size-4 text-zinc-400" />
+                    <div>
+                        <flux:description>Fin</flux:description>
+                        <flux:text variant="strong">
+                            {{ $activity->end_at?->format('d/m/Y à H:i') ?? '—' }}
+                        </flux:text>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3">
+                    <flux:icon.ticket class="mt-0.5 size-4 text-zinc-400" />
+                    <div>
+                        <flux:description>Inscriptions</flux:description>
+                        <flux:text variant="strong">
+                            @if ($activity->registration_starts_at || $activity->registration_ends_at)
+                                {{ $activity->registration_starts_at?->format('d/m/Y H:i') ?? '—' }}
+                                →
+                                {{ $activity->registration_ends_at?->format('d/m/Y H:i') ?? '—' }}
+                            @else
+                                —
+                            @endif
+                        </flux:text>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3">
+                    <flux:icon.users class="mt-0.5 size-4 text-zinc-400" />
+                    <div>
+                        <flux:description>Capacité</flux:description>
+                        <flux:text variant="strong">
+                            {{ $activity->capacity ? $activity->capacity.' places' : 'Illimitée' }}
+                        </flux:text>
+                    </div>
+                </div>
+            </dl>
+
+            {{-- Workflow actions --}}
+            @if ($activity->status->canBeSubmitted() || $activity->status->canBeArchived())
+                <flux:separator />
+
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
+                        <flux:icon.bolt class="size-4" />
+                        <flux:description>Actions</flux:description>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        @if ($activity->status->canBeSubmitted())
+                            <flux:button
+                                size="sm"
+                                variant="primary"
+                                icon="paper-airplane"
+                                wire:click="submit"
+                                wire:loading.attr="disabled"
+                                wire:target="submit"
+                            >
+                                Soumettre
+                            </flux:button>
+                        @endif
+
+                        @if ($activity->status->canBeArchived())
+                            <flux:button
+                                size="sm"
+                                icon="archive-box"
+                                wire:click="archive"
+                                wire:loading.attr="disabled"
+                                wire:target="archive"
+                            >
+                                Archiver
+                            </flux:button>
+                        @endif
+                    </div>
+                </div>
+            @endif
+        </flux:card>
+    </div>
+</div>
