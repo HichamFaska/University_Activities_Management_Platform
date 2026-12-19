@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder {
             RolePermissionSeeder::class,
             UserSeeder::class,
             ClubSeeder::class,
+            ValidationStepSeeder::class,
         ]);
     }
 }
