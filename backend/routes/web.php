@@ -1,5 +1,9 @@
 <?php
 
+use App\Livewire\Activities\CreateActivity;
+use App\Livewire\Activities\EditActivity;
+use App\Livewire\Activities\IndexActivity;
+use App\Livewire\Activities\ShowActivity;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\NewPassword;
@@ -72,6 +76,11 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/clubs/{club}/office', ClubOfficeMember::class)->name('clubs.office');
     Route::get('/clubs/{club}', ShowClub::class)->name('clubs.show');
     Route::get('/clubs/{club}/edit', EditClub::class)->name('clubs.edit');
+
+    Route::get('/activities', IndexActivity::class)->name('activities.index');
+    Route::get('/activities/create', CreateActivity::class)->name('activities.create');
+    Route::get('/activities/{activity}', ShowActivity::class)->name('activities.show');
+    Route::get('/activities/{activity}/edit', EditActivity::class)->name('activities.edit');
 
     Route::get('/users', UserIndex::class)->name('users.index');
     Route::get('/users/trash', TrashedUsers::class)->name('users.trash');
