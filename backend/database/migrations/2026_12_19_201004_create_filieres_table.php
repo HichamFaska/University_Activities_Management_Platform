@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('filieres', function (Blueprint $table) {
             $table->id();
-            $table->string('code', 20)->unique();
-            $table->string('name', 100);
+            $table->string('code')->unique();
+            $table->string('name');
             $table->text('description')->nullable();
             $table->timestamps();
         });
