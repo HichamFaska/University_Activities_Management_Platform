@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\ActivityStatus;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -86,5 +88,35 @@ class Activity extends Model {
         return $this->cover_path
             ? $storage->url($this->cover_path)
             : null;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Scopes
+    |--------------------------------------------------------------------------
+    */
+
+    #[Scope]
+    protected function search(Builder $query, ?string $search): void {
+        $search = trim($search ?? '');
+
+        if ($search === '') {
+            return;
+        }
+
+        $query->where(function (Builder $query) use ($search) {
+            $query->whereLike('title', "%{$search}%")
+                ->orWhereLike('slug', "%{$search}%")
+                ->orWhereLike('description', "%{$search}%");
+        });
+    }
+
+    #[Scope]
+    protected function ofStatus(Builder $query, ActivityStatus|string|null $status): void {
+        if ($status === null || $status === '') {
+            return;
+        }
+
+        $query->where('status', $status instanceof ActivityStatus ? $status->value : $status);
     }
 }
