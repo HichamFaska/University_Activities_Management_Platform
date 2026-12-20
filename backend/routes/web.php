@@ -30,6 +30,7 @@ use App\Livewire\Users\EditUser;
 use App\Livewire\Users\ShowUser;
 use App\Livewire\Users\TrashedUsers;
 use App\Livewire\Users\UserIndex;
+use App\Livewire\Filieres\IndexFiliere;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -81,6 +82,10 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/activities/create', CreateActivity::class)->name('activities.create');
     Route::get('/activities/{activity}', ShowActivity::class)->name('activities.show');
     Route::get('/activities/{activity}/edit', EditActivity::class)->name('activities.edit');
+
+    Route::get('/activities/{activity}/edit', EditActivity::class)->name('activities.edit');
+    Route::get('/filieres', IndexFiliere::class)->name('filieres.index');
+    Route::get('/users', UserIndex::class)->name('users.index');
 
     Route::get('/users', UserIndex::class)->name('users.index');
     Route::get('/users/trash', TrashedUsers::class)->name('users.trash');
