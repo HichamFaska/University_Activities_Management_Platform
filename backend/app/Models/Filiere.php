@@ -33,12 +33,13 @@ class Filiere extends Model {
     | Scopes
     |--------------------------------------------------------------------------
     */  
-    public function scopeSearch(Builder $query, ?string $term): Builder {
-    return $query->when($term, function (Builder $q) use ($term) {
-        $q->where(function (Builder $q) use ($term) {
-            $q->where('code', 'ilike', "%{$term}%")
-                ->orWhere('name', 'ilike', "%{$term}%");
+    public function scopeSearch(Builder $query, ?string $search): Builder {
+    return $query->when($search, function (Builder $query) use ($search) {
+        $query->where(function (Builder $query) use ($search) {
+            $query->where('code', 'ilike', "%{$search}%")
+                ->orWhere('name', 'ilike', "%{$search}%");
         });
     });
 }
 }
+
