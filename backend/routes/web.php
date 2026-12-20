@@ -83,9 +83,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/activities/{activity}', ShowActivity::class)->name('activities.show');
     Route::get('/activities/{activity}/edit', EditActivity::class)->name('activities.edit');
 
-    Route::get('/activities/{activity}/edit', EditActivity::class)->name('activities.edit');
     Route::get('/filieres', IndexFiliere::class)->name('filieres.index');
-    Route::get('/users', UserIndex::class)->name('users.index');
 
     Route::get('/users', UserIndex::class)->name('users.index');
     Route::get('/users/trash', TrashedUsers::class)->name('users.trash');

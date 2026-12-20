@@ -36,8 +36,8 @@ class Filiere extends Model {
     public function scopeSearch(Builder $query, ?string $search): Builder {
     return $query->when($search, function (Builder $query) use ($search) {
         $query->where(function (Builder $query) use ($search) {
-            $query->where('code', 'ilike', "%{$search}%")
-                ->orWhere('name', 'ilike', "%{$search}%");
+            $query->where('code', 'like', "%{$search}%")
+                ->orWhere('name', 'like', "%{$search}%");
         });
     });
 }
