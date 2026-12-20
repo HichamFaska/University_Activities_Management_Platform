@@ -1,13 +1,11 @@
 <div>
-        <flux:modal.trigger name="create-filiere">
-
-           <flux:button
-               variant="primary"
-               icon="plus"
+    <flux:modal.trigger name="create-filiere">
+        <flux:button
+            variant="primary"
+            icon="plus"
         >
-               Ajouter une filière
+            Créer une filière
         </flux:button>
-
     </flux:modal.trigger>
 
     <flux:modal name="create-filiere" class="md:w-[500px]">
@@ -27,7 +25,7 @@
             <flux:input
                 wire:model="form.name"
                 label="Nom de la filière"
-                placeholder=""Saisissez le nom de la filière
+                placeholder="Saisissez le nom de la filière"
                 required
             />
 

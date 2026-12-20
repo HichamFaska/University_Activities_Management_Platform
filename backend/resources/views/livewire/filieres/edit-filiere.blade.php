@@ -23,7 +23,7 @@
             <flux:input
                 wire:model="form.code"
                 label="Code de la filière"
-                placeholder=""Saisissez le code de la filière
+                placeholder="Saisissez le code de la filière"
                 required
             />
 
