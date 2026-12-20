@@ -11,7 +11,8 @@
                 {{ $filieres->total() }} {{ \Illuminate\Support\Str::plural('filière', $filieres->total()) }}
             </flux:badge>
 
-            {{-- Sofia: add the "Créer une filière" button here --}}
+         {{-- Création d'une filière --}}
+         <livewire:filieres.create-filiere />  
         </div>
     </div>
 
@@ -38,17 +39,27 @@
             <flux:table.columns>
                 <flux:table.column>Code</flux:table.column>
                 <flux:table.column>Nom</flux:table.column>
-                <flux:table.column align="center">Étudiants</flux:table.column>
-                <flux:table.column align="end">Actions</flux:table.column>
+                <flux:table.column align="center">
+                    Étudiants
+                </flux:table.column>
+                <flux:table.column align="end">
+                    Actions
+                </flux:table.column>
             </flux:table.columns>
 
             <flux:table.rows>
                 @forelse ($filieres as $filiere)
                     <flux:table.row :key="$filiere->id">
-                        <flux:table.cell variant="strong">{{ $filiere->code }}</flux:table.cell>
+
+                        <flux:table.cell variant="strong">
+                            {{ $filiere->code }}
+                        </flux:table.cell>
 
                         <flux:table.cell>
-                            <div class="truncate">{{ $filiere->name }}</div>
+                            <div class="truncate">
+                                {{ $filiere->name }}
+                            </div>
+
                             @if ($filiere->description)
                                 <div class="truncate text-xs text-zinc-500 dark:text-zinc-400">
                                     {{ $filiere->description }}
@@ -57,22 +68,41 @@
                         </flux:table.cell>
 
                         <flux:table.cell align="center">
-                            <flux:badge size="sm">{{ $filiere->students_count }}</flux:badge>
+                            <flux:badge size="sm">
+                                {{ $filiere->students_count }}
+                            </flux:badge>
                         </flux:table.cell>
 
                         <flux:table.cell align="end">
                             <div class="flex items-center justify-end gap-2">
-                                {{-- Sofia: add the edit button here --}}
+
+                                {{-- Modification d'une filière --}}
+                                <flux:button
+                                    size="sm"
+                                    variant="ghost"
+                                    icon="pencil-square"
+                                    wire:click="$dispatch('edit-filiere', { filiereId: {{ $filiere->id }} })"
+                                >
+                                    Modifier
+                                </flux:button>
+
                             </div>
                         </flux:table.cell>
                     </flux:table.row>
+
                 @empty
                     <flux:table.row>
                         <flux:table.cell colspan="4">
                             <div class="py-10 text-center">
-                                <flux:icon.academic-cap class="mx-auto mb-3 size-8 text-zinc-400" />
-                                <flux:heading size="lg">Aucune filière</flux:heading>
-                                <flux:text class="mt-1">Aucune filière ne correspond à votre recherche.</flux:text>
+                                <flux:icon.academic-cap
+                                    class="mx-auto mb-3 size-8 text-zinc-400"
+                                />
+                                <flux:heading size="lg">
+                                    Aucune filière
+                                </flux:heading>
+                                <flux:text class="mt-1">
+                                    Aucune filière ne correspond à votre recherche.
+                                </flux:text>
                             </div>
                         </flux:table.cell>
                     </flux:table.row>
@@ -80,4 +110,8 @@
             </flux:table.rows>
         </flux:table>
     </flux:card>
+
+    {{-- Modification d'une filière --}}
+    <livewire:filieres.edit-filiere />
+
 </div>

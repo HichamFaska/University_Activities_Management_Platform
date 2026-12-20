@@ -17,13 +17,13 @@ class IndexFiliere extends Component {
     public string $search = '';
     public int $perPage = 10;
 
+    #[On('filiere-created')]
     #[On('filiere-updated')]
     public function refreshFilieres(): void {}
 
     public function updatedSearch(): void {
         $this->resetPage();
     }
-
     public function resetFilters(): void {
         $this->reset('search');
         $this->resetPage();
