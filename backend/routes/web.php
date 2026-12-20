@@ -1,11 +1,21 @@
 <?php
 
+use App\Livewire\Activities\CreateActivity;
+use App\Livewire\Activities\EditActivity;
+use App\Livewire\Activities\IndexActivity;
+use App\Livewire\Activities\ShowActivity;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\NewPassword;
 use App\Livewire\Auth\PasswordUpdated;
 use App\Livewire\Auth\Register;
 use App\Livewire\Auth\VerifyEmail;
+use App\Livewire\Clubs\ClubMembers;
+use App\Livewire\Clubs\ClubOfficeMember;
+use App\Livewire\Clubs\CreateClub;
+use App\Livewire\Clubs\EditClub;
+use App\Livewire\Clubs\IndexClub;
+use App\Livewire\Clubs\ShowClub;
 use App\Livewire\Dashboard;
 use App\Livewire\Positions\CreatePosition;
 use App\Livewire\Positions\EditPosition;
@@ -20,6 +30,7 @@ use App\Livewire\Users\EditUser;
 use App\Livewire\Users\ShowUser;
 use App\Livewire\Users\TrashedUsers;
 use App\Livewire\Users\UserIndex;
+use App\Livewire\Filieres\IndexFiliere;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -59,6 +70,20 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
     Route::get('/profile', EditProfile::class)->name('profile');
+
+    Route::get('/clubs', IndexClub::class)->name('clubs.index');
+    Route::get('/clubs/create', CreateClub::class)->name('clubs.create');
+    Route::get('/clubs/{club}/members', ClubMembers::class)->name('clubs.members');
+    Route::get('/clubs/{club}/office', ClubOfficeMember::class)->name('clubs.office');
+    Route::get('/clubs/{club}', ShowClub::class)->name('clubs.show');
+    Route::get('/clubs/{club}/edit', EditClub::class)->name('clubs.edit');
+
+    Route::get('/activities', IndexActivity::class)->name('activities.index');
+    Route::get('/activities/create', CreateActivity::class)->name('activities.create');
+    Route::get('/activities/{activity}', ShowActivity::class)->name('activities.show');
+    Route::get('/activities/{activity}/edit', EditActivity::class)->name('activities.edit');
+
+    Route::get('/filieres', IndexFiliere::class)->name('filieres.index');
 
     Route::get('/users', UserIndex::class)->name('users.index');
     Route::get('/users/trash', TrashedUsers::class)->name('users.trash');

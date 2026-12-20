@@ -2,12 +2,10 @@
 
 namespace App\Enums;
 
-enum MembershipStatus: string {
-    
-    case ACTIVE = 'active';
-    case INACTIVE = 'inactive';
+enum ValidationStatus: string {
     case PENDING = 'pending';
-    case SUSPENDED = 'suspended';
+    case APPROVED = 'approved';
+    case REJECTED = 'rejected';
 
     public static function default(): self {
         return self::PENDING;

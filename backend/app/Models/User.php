@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -65,10 +67,25 @@ class User extends Authenticatable implements MustVerifyEmail {
     }
 
     public function clubs(): BelongsToMany {
-        return $this->belongsToMany(Club::class, 'memberships')
-            ->using(Membership::class)
-            ->withPivot(['join_at', 'status'])
+        return $this->belongsToMany(Club::class)
+            ->withPivot(['join_at', 'status', 'left_at'])
             ->withTimestamps();
+    }
+
+    public function mandates(): HasMany {
+        return $this->hasMany(Mandate::class);
+    }
+
+    public function activities(): HasMany {
+        return $this->hasMany(Activity::class);
+    }
+
+    public function validations(): HasMany {
+        return $this->hasMany(ActivityValidation::class, 'validator_id');
+    }
+
+    public function student(): HasOne {
+        return $this->hasOne(Student::class);
     }
 
     /*

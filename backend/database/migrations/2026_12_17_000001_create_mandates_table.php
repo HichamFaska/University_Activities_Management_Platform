@@ -8,13 +8,13 @@ return new class extends Migration {
 
     public function up(): void {
         Schema::create('mandates', function (Blueprint $table) {
-            $table->foreignId('membership_id')->constrained()->cascadeOnDelete();
+            $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('club_id')->constrained()->cascadeOnDelete();
             $table->foreignId('position_id')->constrained()->cascadeOnDelete();
-            $table->dateTime('start_at');
-            $table->date('end_at')->nullable();
+            $table->date('start_at');
+            $table->date('end_at');
             $table->timestamps();
-
-            $table->primary(['membership_id', 'position_id']);
         });
     }
 

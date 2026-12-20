@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Position extends Model {
 
@@ -15,16 +16,8 @@ class Position extends Model {
         'description',
     ];
 
-    public function memberships(): BelongsToMany {
-        return $this->belongsToMany(
-            Membership::class,
-            'mandates',
-            'position_id',
-            'membership_id'
-        )
-            ->using(Mandate::class)
-            ->withPivot(['start_at', 'end_at'])
-            ->withTimestamps();
+    public function mandates(): HasMany {
+        return $this->hasMany(Mandate::class);
     }
 
     public function permissions(): BelongsToMany {

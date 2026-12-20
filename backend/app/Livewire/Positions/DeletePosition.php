@@ -16,7 +16,17 @@ class DeletePosition extends Component {
     }
 
     public function delete(PositionService $positionService): void {
-        $positionService->delete($this->position);
+        if (! $positionService->delete($this->position)) {
+            $this->modal('delete-position-'.$this->position->id)->close();
+
+            Flux::toast(
+                heading: 'Suppression impossible',
+                text: 'Le poste '.$this->position->name.' est occupé dans un mandat.',
+                variant: 'danger'
+            );
+
+            return;
+        }
 
         $this->modal('delete-position-'.$this->position->id)->close();
 

@@ -2,18 +2,19 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Support\Carbon;
 
-class Mandate extends Pivot {
+class Mandate extends Model {
 
     use HasFactory;
 
-    protected $table = 'mandates';
-
     protected $fillable = [
-        'membership_id',
+        'user_id',
+        'club_id',
         'position_id',
         'start_at',
         'end_at',
@@ -21,16 +22,41 @@ class Mandate extends Pivot {
 
     protected function casts(): array {
         return [
-            'start_at' => 'datetime',
+            'start_at' => 'date',
             'end_at' => 'date',
         ];
     }
 
-    public function membership(): BelongsTo {
-        return $this->belongsTo(Membership::class);
+    /*
+    |--------------------------------------------------------------------------
+    | Relationships
+    |--------------------------------------------------------------------------
+    */
+
+    public function user(): BelongsTo {
+        return $this->belongsTo(User::class);
+    }
+
+    public function club(): BelongsTo {
+        return $this->belongsTo(Club::class);
     }
 
     public function position(): BelongsTo {
         return $this->belongsTo(Position::class);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Scopes
+    |--------------------------------------------------------------------------
+    */
+
+    public function scopeActive(Builder $query, Carbon $date): Builder {
+        return $query
+            ->where('start_at', '<=', $date->toDateString())
+            ->where(function (Builder $query) use ($date) {
+                $query->whereNull('end_at')
+                    ->orWhere('end_at', '>=', $date->toDateString());
+            });
     }
 }

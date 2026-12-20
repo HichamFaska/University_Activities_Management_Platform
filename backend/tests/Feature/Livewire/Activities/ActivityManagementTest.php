@@ -1,0 +1,205 @@
+<?php
+
+namespace Tests\Feature\Livewire\Activities;
+
+use App\Enums\ActivityStatus;
+use App\Livewire\Activities\CreateActivity;
+use App\Livewire\Activities\DeleteActivity;
+use App\Livewire\Activities\EditActivity;
+use App\Livewire\Activities\IndexActivity;
+use App\Livewire\Activities\ShowActivity;
+use App\Models\Activity;
+use App\Models\Club;
+use App\Models\User;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class ActivityManagementTest extends TestCase
+{
+    use LazilyRefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+    }
+
+    public function test_guests_are_redirected_to_login(): void
+    {
+        $this->get(route('activities.index'))->assertRedirect(route('login'));
+    }
+
+    public function test_authenticated_users_can_see_the_activities_feed(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('activities.index'))
+            ->assertOk()
+            ->assertSee('Activités');
+    }
+
+    public function test_activities_are_displayed_as_posts_with_their_information(): void
+    {
+        $user = User::factory()->create(['first_name' => 'Jane', 'last_name' => 'Doe']);
+        $club = Club::create(['name' => 'Football Club']);
+
+        $activity = Activity::create([
+            'title' => 'Tournoi inter-clubs',
+            'description' => 'Un tournoi convivial.',
+            'start_at' => '2026-12-20 10:00:00',
+            'status' => ActivityStatus::PENDING->value,
+            'user_id' => $user->id,
+            'capacity' => 50,
+        ]);
+
+        $activity->clubs()->attach($club);
+
+        Livewire::actingAs($user)
+            ->test(IndexActivity::class)
+            ->assertSee('Tournoi inter-clubs')
+            ->assertSee('Un tournoi convivial.')
+            ->assertDontSee('Jane Doe')
+            ->assertSee('Football Club')
+            ->assertSee('Il y a')
+            ->assertSeeHtml('href="'.route('clubs.show', $club).'"');
+    }
+
+    public function test_activities_can_be_searched_and_filtered_by_status(): void
+    {
+        $user = User::factory()->create();
+
+        Activity::create([
+            'title' => 'Tournoi de football',
+            'start_at' => '2026-12-20 10:00:00',
+            'status' => ActivityStatus::PENDING->value,
+        ]);
+
+        Activity::create([
+            'title' => 'Soirée culturelle',
+            'start_at' => '2026-12-21 18:00:00',
+            'status' => ActivityStatus::VALIDATED->value,
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(IndexActivity::class)
+            ->set('search', 'football')
+            ->assertSee('Tournoi de football')
+            ->assertDontSee('Soirée culturelle')
+            ->call('resetFilters')
+            ->set('status', 'validated')
+            ->assertSee('Soirée culturelle')
+            ->assertDontSee('Tournoi de football');
+    }
+
+    public function test_an_activity_can_be_created_with_clubs(): void
+    {
+        $user = User::factory()->create();
+        $club = Club::create(['name' => 'Football Club']);
+
+        Livewire::actingAs($user)
+            ->test(CreateActivity::class)
+            ->set('form.title', 'Tournoi inter-clubs')
+            ->set('form.description', 'Un tournoi convivial.')
+            ->set('form.start_at', '2026-12-20T10:00')
+            ->set('form.end_at', '2026-12-20T18:00')
+            ->set('form.capacity', '50')
+            ->set('form.club_ids', [$club->id])
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('activities.index'));
+
+        $activity = Activity::query()->where('title', 'Tournoi inter-clubs')->firstOrFail();
+
+        $this->assertSame('tournoi-inter-clubs', $activity->slug);
+        $this->assertSame(ActivityStatus::DRAFT, $activity->status);
+        $this->assertSame($user->id, $activity->user_id);
+        $this->assertSame(50, $activity->capacity);
+        $this->assertTrue($activity->clubs->contains($club));
+    }
+
+    public function test_an_activity_can_be_updated(): void
+    {
+        $user = User::factory()->create();
+        $club = Club::create(['name' => 'Football Club']);
+
+        $activity = Activity::create([
+            'title' => 'Tournoi',
+            'start_at' => '2026-12-20 10:00:00',
+            'status' => ActivityStatus::DRAFT->value,
+            'user_id' => $user->id,
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(EditActivity::class, ['activity' => $activity])
+            ->set('form.title', 'Grand tournoi')
+            ->set('form.club_ids', [$club->id])
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('activities.show', ['activity' => 'grand-tournoi']));
+
+        $activity->refresh();
+
+        $this->assertSame('Grand tournoi', $activity->title);
+        $this->assertSame('grand-tournoi', $activity->slug);
+        $this->assertSame(ActivityStatus::DRAFT, $activity->status);
+        $this->assertTrue($activity->clubs->contains($club));
+    }
+
+    public function test_an_activity_can_be_deleted_from_the_feed(): void
+    {
+        $user = User::factory()->create();
+
+        $activity = Activity::create([
+            'title' => 'Tournoi',
+            'start_at' => '2026-12-20 10:00:00',
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(DeleteActivity::class, ['activity' => $activity])
+            ->call('delete')
+            ->assertDispatched('activity-updated');
+
+        $this->assertSoftDeleted('activities', ['id' => $activity->id]);
+    }
+
+    public function test_only_a_validated_activity_can_be_archived_from_the_show_page(): void
+    {
+        $user = User::factory()->create();
+
+        $activity = Activity::create([
+            'title' => 'Tournoi',
+            'start_at' => '2026-12-20 10:00:00',
+            'status' => ActivityStatus::PENDING->value,
+            'user_id' => $user->id,
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(ShowActivity::class, ['activity' => $activity])
+            ->call('archive')
+            ->assertSet('activity.status', ActivityStatus::PENDING);
+
+        $this->assertSame(ActivityStatus::PENDING, $activity->fresh()->status);
+    }
+
+    public function test_activity_status_actions_are_available_on_the_show_page(): void
+    {
+        $user = User::factory()->create();
+
+        $activity = Activity::create([
+            'title' => 'Tournoi',
+            'start_at' => '2026-12-20 10:00:00',
+            'status' => ActivityStatus::DRAFT->value,
+            'user_id' => $user->id,
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(ShowActivity::class, ['activity' => $activity])
+            ->assertSee('Tournoi')
+            ->assertSeeHtml('href="'.route('users.show', $user).'"')
+            ->call('submit')
+            ->assertSet('activity.status', ActivityStatus::PENDING);
+    }
+}

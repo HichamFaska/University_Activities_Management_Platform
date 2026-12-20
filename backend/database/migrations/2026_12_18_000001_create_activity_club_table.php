@@ -7,19 +7,17 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
 
     public function up(): void {
-        Schema::create('memberships', function (Blueprint $table) {
+        Schema::create('activity_club', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('activity_id')->constrained()->cascadeOnDelete();
             $table->foreignId('club_id')->constrained()->cascadeOnDelete();
-            $table->date('join_at')->nullable();
-            $table->string('status', 256)->default('pending');
             $table->timestamps();
 
-            $table->unique(['user_id', 'club_id']);
+            $table->unique(['activity_id', 'club_id']);
         });
     }
 
     public function down(): void {
-        Schema::dropIfExists('memberships');
+        Schema::dropIfExists('activity_club');
     }
 };

@@ -19,7 +19,7 @@
                 <flux:text>
                     Êtes-vous sûr de vouloir supprimer le poste
                     <strong>{{ $position->name }}</strong> ?
-                    <br> Les mandats et permissions associés seront également supprimés.
+                    <br> Les permissions associées seront également supprimées. Un poste occupé dans un mandat ne peut pas être supprimé.
                 </flux:text>
             </div>
 

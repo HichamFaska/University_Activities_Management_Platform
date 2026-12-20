@@ -24,4 +24,8 @@ class Role extends Model {
         return $this->belongsToMany(Permission::class)
             ->withTimestamps();
     }
+
+    public function validationSteps(): HasMany {
+        return $this->hasMany(ValidationStep::class);
+    }
 }

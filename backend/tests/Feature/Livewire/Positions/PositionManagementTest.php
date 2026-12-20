@@ -6,8 +6,6 @@ use App\Livewire\Positions\CreatePosition;
 use App\Livewire\Positions\DeletePosition;
 use App\Livewire\Positions\EditPosition;
 use App\Livewire\Positions\IndexPosition;
-use App\Models\Club;
-use App\Models\Membership;
 use App\Models\Permission;
 use App\Models\Position;
 use App\Models\User;
@@ -109,25 +107,13 @@ class PositionManagementTest extends TestCase {
         $this->assertSame('Nouvelle description.', $position->description);
     }
 
-    public function test_deleting_a_position_removes_its_permissions_and_mandates(): void {
+    public function test_deleting_an_unused_position_removes_its_permissions(): void {
         $administrator = $this->createAdministrator();
 
         $position = Position::create(['name' => 'Président']);
         $permission = Permission::create(['name' => 'clubs.view']);
-        $club = Club::create(['name' => 'Football Club', 'slug' => 'football-club']);
-        $user = User::factory()->create();
-
-        $membership = Membership::create([
-            'user_id' => $user->id,
-            'club_id' => $club->id,
-            'join_at' => now(),
-            'status' => 'active',
-        ]);
 
         $position->permissions()->attach($permission);
-        $membership->positions()->attach($position, [
-            'start_at' => now(),
-        ]);
 
         Livewire::actingAs($administrator)
             ->test(DeletePosition::class, ['position' => $position])
@@ -136,9 +122,6 @@ class PositionManagementTest extends TestCase {
 
         $this->assertDatabaseMissing('positions', ['id' => $position->id]);
         $this->assertDatabaseMissing('permission_position', [
-            'position_id' => $position->id,
-        ]);
-        $this->assertDatabaseMissing('mandates', [
             'position_id' => $position->id,
         ]);
     }
