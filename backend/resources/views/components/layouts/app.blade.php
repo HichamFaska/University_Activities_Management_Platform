@@ -76,6 +76,15 @@
                 >
                     Activités
                 </flux:sidebar.item>
+                                <flux:sidebar.item
+                    icon="academic-cap"
+                    href="{{ route('filieres.index') }}"
+                    :current="request()->routeIs('filieres.*')"
+                    class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                    wire:navigate
+                >
+                    Filières
+                </flux:sidebar.item>
 
                 <flux:sidebar.item icon="calendar-days" href="#">
                     Réservations
