@@ -36,11 +36,10 @@ enum RolePermission: string {
     case ACTIVITIES_VIEW = 'activities.view';
     case ACTIVITIES_CREATE = 'activities.create';
     case ACTIVITIES_UPDATE = 'activities.update';
+    case ACTIVITIES_DELETE = 'activities.delete';
     case ACTIVITIES_SUBMIT = 'activities.submit';
     case ACTIVITIES_VALIDATE = 'activities.validate';
     case ACTIVITIES_REJECT = 'activities.reject';
-    case ACTIVITIES_TRACK = 'activities.track';
-    case ACTIVITIES_REPORT = 'activities.report';
     case ACTIVITIES_ARCHIVE = 'activities.archive';
 
     // Reservations management
@@ -48,5 +47,4 @@ enum RolePermission: string {
     case RESERVATIONS_CREATE = 'reservations.create';
     case RESERVATIONS_UPDATE = 'reservations.update';
     case RESERVATIONS_CANCEL = 'reservations.cancel';
-    case RESERVATIONS_PROCESS = 'reservations.process';
 }

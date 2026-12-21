@@ -47,11 +47,10 @@ return [
         'view' => 'Voir une activité',
         'create' => 'Créer une activité',
         'update' => 'Modifier une activité',
+        'delete' => 'Supprimer une activité',
         'submit' => 'Soumettre une activité',
         'validate' => 'Valider une activité',
         'reject' => 'Rejeter une activité',
-        'track' => 'Suivre une activité',
-        'report' => 'Consulter les rapports d\'activité',
         'archive' => 'Archiver une activité',
     ],
 
@@ -60,7 +59,6 @@ return [
         'create' => 'Créer une réservation',
         'update' => 'Modifier une réservation',
         'cancel' => 'Annuler une réservation',
-        'process' => 'Traiter une réservation',
     ],
 
 ];

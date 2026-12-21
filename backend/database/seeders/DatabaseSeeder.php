@@ -11,6 +11,8 @@ class DatabaseSeeder extends Seeder {
             RoleSeeder::class,
             PermissionSeeder::class,
             RolePermissionSeeder::class,
+            PositionSeeder::class,
+            PositionPermissionSeeder::class,
             FiliereSeeder::class,
             UserSeeder::class,
             ClubSeeder::class,
