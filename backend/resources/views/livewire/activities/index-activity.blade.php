@@ -11,14 +11,16 @@
                 {{ $activities->total() }} {{ \Illuminate\Support\Str::plural('activité', $activities->total()) }}
             </flux:badge>
 
-            <flux:button
-                :href="route('activities.create')"
-                variant="primary"
-                icon="plus"
-                wire:navigate
-            >
-                Créer une activité
-            </flux:button>
+            @can('create', \App\Models\Activity::class)
+                <flux:button
+                    :href="route('activities.create')"
+                    variant="primary"
+                    icon="plus"
+                    wire:navigate
+                >
+                    Créer une activité
+                </flux:button>
+            @endcan
         </div>
     </div>
 

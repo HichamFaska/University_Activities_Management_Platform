@@ -3,6 +3,7 @@
 namespace Tests\Feature\Livewire\Activities;
 
 use App\Enums\ActivityStatus;
+use App\Enums\RolePermission;
 use App\Livewire\Activities\CreateActivity;
 use App\Livewire\Activities\DeleteActivity;
 use App\Livewire\Activities\EditActivity;
@@ -10,7 +11,10 @@ use App\Livewire\Activities\IndexActivity;
 use App\Livewire\Activities\ShowActivity;
 use App\Models\Activity;
 use App\Models\Club;
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\User;
+use App\Services\Authorization\Role\RolePermissionCacheService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -33,7 +37,7 @@ class ActivityManagementTest extends TestCase
 
     public function test_authenticated_users_can_see_the_activities_feed(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(RolePermission::ACTIVITIES_VIEW);
 
         $this->actingAs($user)
             ->get(route('activities.index'))
@@ -96,7 +100,7 @@ class ActivityManagementTest extends TestCase
 
     public function test_an_activity_can_be_created_with_clubs(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(RolePermission::ACTIVITIES_CREATE);
         $club = Club::create(['name' => 'Football Club']);
 
         Livewire::actingAs($user)
@@ -155,6 +159,7 @@ class ActivityManagementTest extends TestCase
         $activity = Activity::create([
             'title' => 'Tournoi',
             'start_at' => '2026-12-20 10:00:00',
+            'user_id' => $user->id,
         ]);
 
         Livewire::actingAs($user)
@@ -200,6 +205,65 @@ class ActivityManagementTest extends TestCase
             ->assertSee('Tournoi')
             ->assertSeeHtml('href="'.route('users.show', $user).'"')
             ->call('submit')
+            ->assertSet('activity.status', ActivityStatus::PENDING);
+    }
+
+    public function test_viewing_an_activity_respects_the_view_policy(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $viewer = $this->userWithPermissions(RolePermission::ACTIVITIES_VIEW);
+
+        $activity = Activity::create([
+            'title' => 'Tournoi',
+            'start_at' => '2026-12-20 10:00:00',
+            'status' => ActivityStatus::DRAFT->value,
+            'user_id' => $owner->id,
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('activities.show', $activity))
+            ->assertOk();
+
+        $this->actingAs($other)
+            ->get(route('activities.show', $activity))
+            ->assertForbidden();
+
+        $this->actingAs($viewer)
+            ->get(route('activities.show', $activity))
+            ->assertOk();
+    }
+
+    private function userWithPermissions(RolePermission ...$permissions): User
+    {
+        $role = Role::create(['name' => 'Rôle '.uniqid()]);
+
+        foreach ($permissions as $permission) {
+            $model = Permission::firstOrCreate(['name' => $permission->value]);
+            $role->permissions()->attach($model);
+        }
+
+        app(RolePermissionCacheService::class)->forget($role);
+
+        return User::factory()->create(['role_id' => $role->id]);
+    }
+
+    public function test_a_rejected_activity_can_be_resubmitted_from_the_show_page(): void
+    {
+        $user = User::factory()->create();
+
+        $activity = Activity::create([
+            'title' => 'Tournoi',
+            'start_at' => '2026-12-20 10:00:00',
+            'status' => ActivityStatus::REJECTED->value,
+            'user_id' => $user->id,
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(ShowActivity::class, ['activity' => $activity])
+            ->assertDontSee('Soumettre')
+            ->assertSee('Resoumettre')
+            ->call('resubmit')
             ->assertSet('activity.status', ActivityStatus::PENDING);
     }
 }

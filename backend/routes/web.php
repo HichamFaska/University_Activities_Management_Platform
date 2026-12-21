@@ -31,6 +31,7 @@ use App\Livewire\Users\ShowUser;
 use App\Livewire\Users\TrashedUsers;
 use App\Livewire\Users\UserIndex;
 use App\Livewire\Filieres\IndexFiliere;
+use App\Models\Activity;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -78,10 +79,18 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/clubs/{club}', ShowClub::class)->name('clubs.show');
     Route::get('/clubs/{club}/edit', EditClub::class)->name('clubs.edit');
 
-    Route::get('/activities', IndexActivity::class)->name('activities.index');
-    Route::get('/activities/create', CreateActivity::class)->name('activities.create');
-    Route::get('/activities/{activity}', ShowActivity::class)->name('activities.show');
-    Route::get('/activities/{activity}/edit', EditActivity::class)->name('activities.edit');
+    Route::get('/activities', IndexActivity::class)
+        ->middleware('can:viewAny,'.Activity::class)
+        ->name('activities.index');
+    Route::get('/activities/create', CreateActivity::class)
+        ->middleware('can:create,'.Activity::class)
+        ->name('activities.create');
+    Route::get('/activities/{activity}', ShowActivity::class)
+        ->middleware('can:view,activity')
+        ->name('activities.show');
+    Route::get('/activities/{activity}/edit', EditActivity::class)
+        ->middleware('can:update,activity')
+        ->name('activities.edit');
 
     Route::get('/filieres', IndexFiliere::class)->name('filieres.index');
 

@@ -3,6 +3,7 @@
 namespace App\Livewire\Activities;
 
 use App\Livewire\Forms\CreateActivityForm;
+use App\Models\Activity;
 use App\Models\Club;
 use App\Services\ActivityService;
 use App\Services\FileStorageService;
@@ -21,6 +22,8 @@ class CreateActivity extends Component {
     public CreateActivityForm $form;
 
     public function save(ActivityService $activityService, FileStorageService $fileStorageService): void {
+        $this->authorize('create', Activity::class);
+
         $validated = $this->form->validate();
 
         $clubIds = $validated['club_ids'];
