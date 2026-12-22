@@ -20,16 +20,18 @@
     <form wire:submit="save" class="space-y-6">
         @include('livewire.roles.partials.permissions-fields', ['permissions' => $permissions])
 
-        <div class="flex justify-end gap-2">
-            <flux:button
-                type="submit"
-                variant="primary"
-                icon="check"
-                wire:loading.attr="disabled"
-                wire:target="save"
-            >
-                Enregistrer les permissions
-            </flux:button>
-        </div>
+        @can('assignPermissions', $role)
+            <div class="flex justify-end gap-2">
+                <flux:button
+                    type="submit"
+                    variant="primary"
+                    icon="check"
+                    wire:loading.attr="disabled"
+                    wire:target="save"
+                >
+                    Enregistrer les permissions
+                </flux:button>
+            </div>
+        @endcan
     </form>
 </div>

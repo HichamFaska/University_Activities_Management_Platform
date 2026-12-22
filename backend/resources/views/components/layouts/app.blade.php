@@ -117,15 +117,17 @@
                     Postes
                 </flux:sidebar.item>
 
-                <flux:sidebar.item
-                    icon="shield-check"
-                    href="{{ route('roles.index') }}"
-                    :current="request()->routeIs('roles.*')"
-                    class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
-                    wire:navigate
-                >
-                    Rôles et permissions
-                </flux:sidebar.item>
+                @can('viewAny', \App\Models\Role::class)
+                    <flux:sidebar.item
+                        icon="shield-check"
+                        href="{{ route('roles.index') }}"
+                        :current="request()->routeIs('roles.*')"
+                        class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                        wire:navigate
+                    >
+                        Rôles et permissions
+                    </flux:sidebar.item>
+                @endcan
             </flux:sidebar.group>
         </flux:sidebar.nav>
 

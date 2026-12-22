@@ -6,6 +6,7 @@ use App\Enums\RolePermission;
 use App\Livewire\Roles\ManageRolePermissions;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Models\User;
 use App\Services\Authorization\Role\RolePermissionCacheService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -23,6 +24,8 @@ class ManageRolePermissionsTest extends TestCase
         Cache::flush();
 
         $this->withoutVite();
+
+        $this->actingAs($this->createAuthorizedUser());
     }
 
     public function test_available_permissions_are_displayed_with_their_translations(): void
@@ -131,7 +134,7 @@ class ManageRolePermissionsTest extends TestCase
             'permission_id' => $view->id,
         ]);
 
-        $this->assertDatabaseCount('permission_role', 1);
+        $this->assertSame(1, $role->permissions()->count());
     }
 
     public function test_permission_cache_is_invalidated_after_saving(): void
@@ -148,5 +151,46 @@ class ManageRolePermissionsTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertSame(['users.view'], $cache->get($role));
+    }
+
+    public function test_a_user_without_permission_cannot_manage_role_permissions(): void
+    {
+        $role = Role::create(['name' => 'moderator']);
+        $view = Permission::create(['name' => 'users.view']);
+
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(ManageRolePermissions::class, ['role' => $role])
+            ->assertForbidden();
+
+        $this->actingAs($this->createAuthorizedUser(RolePermission::ROLES_VIEW));
+
+        Livewire::test(ManageRolePermissions::class, ['role' => $role])
+            ->set('form.permissions', [(string) $view->id])
+            ->call('save')
+            ->assertForbidden();
+
+        $this->assertSame(0, $role->permissions()->count());
+    }
+
+    private function createAuthorizedUser(RolePermission ...$permissions): User
+    {
+        if ($permissions === []) {
+            $permissions = [
+                RolePermission::ROLES_VIEW,
+                RolePermission::ROLES_ASSIGN_PERMISSIONS,
+            ];
+        }
+
+        $role = Role::create(['name' => 'Role '.uniqid()]);
+
+        foreach ($permissions as $permission) {
+            $model = Permission::firstOrCreate(['name' => $permission->value]);
+            $role->permissions()->attach($model);
+        }
+
+        app(RolePermissionCacheService::class)->forget($role);
+
+        return User::factory()->create(['role_id' => $role->id]);
     }
 }
