@@ -20,10 +20,14 @@ class EditClubMedia extends Component {
     public UpdateClubMediaForm $mediaForm;
 
     public function mount(Club $club): void {
+        $this->authorize('update', $club);
+
         $this->club = $club;
     }
 
     public function saveMedia(ClubService $clubService, FileStorageService $fileStorage): void {
+        $this->authorize('update', $this->club);
+
         $this->mediaForm->validate();
 
         $data = [];
@@ -63,6 +67,8 @@ class EditClubMedia extends Component {
     }
 
     public function removeLogo(ClubService $clubService, FileStorageService $fileStorage): void {
+        $this->authorize('update', $this->club);
+
         $path = $this->club->logo_path;
 
         if (! $path) {
@@ -86,6 +92,8 @@ class EditClubMedia extends Component {
     }
 
     public function removeCover(ClubService $clubService, FileStorageService $fileStorage): void {
+        $this->authorize('update', $this->club);
+
         $path = $this->club->cover_image_path;
 
         if (! $path) {

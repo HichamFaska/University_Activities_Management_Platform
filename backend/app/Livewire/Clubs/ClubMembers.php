@@ -19,6 +19,8 @@ class ClubMembers extends Component {
     public string $search = '';
 
     public function mount(Club $club): void {
+        $this->authorize('viewMembers', $club);
+
         $this->club = $club;
     }
 

@@ -20,6 +20,8 @@ class DeleteMember extends Component {
     }
 
     public function delete(MemberService $memberService): void {
+        $this->authorize('deleteMember', $this->club);
+
         if (! $memberService->delete($this->club, $this->user)) {
             $this->modal('delete-member-'.$this->club->id.'-'.$this->user->id)->close();
 

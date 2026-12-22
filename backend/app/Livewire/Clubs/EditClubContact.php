@@ -16,6 +16,8 @@ class EditClubContact extends Component {
     public UpdateClubContactForm $contactForm;
 
     public function mount(Club $club): void {
+        $this->authorize('update', $club);
+
         $this->club = $club;
 
         $this->contactForm->fill([
@@ -24,6 +26,8 @@ class EditClubContact extends Component {
     }
 
     public function saveContact(ClubService $clubService): void {
+        $this->authorize('update', $this->club);
+
         $validated = $this->contactForm->validate();
 
         $this->club = $clubService->update($this->club, [

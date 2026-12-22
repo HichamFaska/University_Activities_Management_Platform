@@ -2,10 +2,14 @@
 
 namespace Tests\Feature\Livewire\Clubs;
 
+use App\Enums\RolePermission;
 use App\Livewire\Clubs\DeleteClub;
 use App\Livewire\Clubs\IndexClub;
 use App\Models\Club;
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\User;
+use App\Services\Authorization\Role\RolePermissionCacheService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -28,7 +32,7 @@ class IndexClubTest extends TestCase
 
     public function test_authenticated_users_can_see_the_clubs_page(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(RolePermission::CLUBS_VIEW);
 
         $this->actingAs($user)
             ->get(route('clubs.index'))
@@ -38,7 +42,7 @@ class IndexClubTest extends TestCase
 
     public function test_clubs_are_displayed_with_their_information(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(RolePermission::CLUBS_VIEW);
 
         $club = Club::create([
             'name' => 'Football Club',
@@ -56,7 +60,7 @@ class IndexClubTest extends TestCase
 
     public function test_clubs_can_be_searched(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(RolePermission::CLUBS_VIEW);
 
         Club::create(['name' => 'Football Club']);
         Club::create(['name' => 'Basketball Club']);
@@ -70,7 +74,7 @@ class IndexClubTest extends TestCase
 
     public function test_the_search_can_be_reset(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(RolePermission::CLUBS_VIEW);
 
         Club::create(['name' => 'Football Club']);
         Club::create(['name' => 'Basketball Club']);
@@ -87,7 +91,7 @@ class IndexClubTest extends TestCase
 
     public function test_clubs_are_paginated_ten_per_page(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(RolePermission::CLUBS_VIEW);
 
         foreach (range(1, 12) as $index) {
             Club::create(['name' => 'Club '.$index]);
@@ -103,7 +107,7 @@ class IndexClubTest extends TestCase
 
     public function test_the_list_refreshes_when_a_club_is_updated(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(RolePermission::CLUBS_VIEW);
 
         Livewire::actingAs($user)
             ->test(IndexClub::class)
@@ -113,7 +117,10 @@ class IndexClubTest extends TestCase
 
     public function test_a_club_can_be_deleted_from_the_list(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(
+            RolePermission::CLUBS_VIEW,
+            RolePermission::CLUBS_DELETE,
+        );
 
         $club = Club::create(['name' => 'Football Club']);
 
@@ -123,5 +130,19 @@ class IndexClubTest extends TestCase
             ->assertDispatched('club-updated');
 
         $this->assertSoftDeleted('clubs', ['id' => $club->id]);
+    }
+
+    private function userWithPermissions(RolePermission ...$permissions): User
+    {
+        $role = Role::create(['name' => 'Role '.uniqid()]);
+
+        foreach ($permissions as $permission) {
+            $model = Permission::firstOrCreate(['name' => $permission->value]);
+            $role->permissions()->attach($model);
+        }
+
+        app(RolePermissionCacheService::class)->forget($role);
+
+        return User::factory()->create(['role_id' => $role->id]);
     }
 }

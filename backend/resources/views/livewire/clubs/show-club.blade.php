@@ -83,15 +83,17 @@
             @endif
 
             <div class="flex flex-wrap items-center gap-2 pt-2">
-                <flux:button
-                    :href="route('clubs.edit', $club)"
-                    variant="primary"
-                    icon="pencil-square"
-                    class="rounded-full!"
-                    wire:navigate
-                >
-                    Modifier le club
-                </flux:button>
+                @can('update', $club)
+                    <flux:button
+                        :href="route('clubs.edit', $club)"
+                        variant="primary"
+                        icon="pencil-square"
+                        class="rounded-full!"
+                        wire:navigate
+                    >
+                        Modifier le club
+                    </flux:button>
+                @endcan
 
                 <flux:button
                     icon="user-plus"
@@ -112,20 +114,22 @@
             >
                 Présentation
             </span>
-            <flux:link
-                :href="route('clubs.members', $club)"
-                class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
-                wire:navigate
-            >
-                Membres
-            </flux:link>
-            <flux:link
-                :href="route('clubs.office', $club)"
-                class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
-                wire:navigate
-            >
-                Bureau
-            </flux:link>
+            @can('viewMembers', $club)
+                <flux:link
+                    :href="route('clubs.members', $club)"
+                    class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
+                    wire:navigate
+                >
+                    Membres
+                </flux:link>
+                <flux:link
+                    :href="route('clubs.office', $club)"
+                    class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
+                    wire:navigate
+                >
+                    Bureau
+                </flux:link>
+            @endcan
         </nav>
     </div>
 

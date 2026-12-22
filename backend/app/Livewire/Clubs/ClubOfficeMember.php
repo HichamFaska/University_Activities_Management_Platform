@@ -14,6 +14,8 @@ class ClubOfficeMember extends Component {
     public Club $club;
 
     public function mount(Club $club): void {
+        $this->authorize('viewMembers', $club);
+
         $this->club = $club;
     }
 

@@ -20,6 +20,8 @@ class ShowClub extends Component {
     public Club $club;
 
     public function mount(Club $club): void {
+        $this->authorize('view', $club);
+
         $this->club = $club->loadCount('users');
     }
 

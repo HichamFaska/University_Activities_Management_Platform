@@ -32,6 +32,7 @@ use App\Livewire\Users\TrashedUsers;
 use App\Livewire\Users\UserIndex;
 use App\Livewire\Filieres\IndexFiliere;
 use App\Models\Activity;
+use App\Models\Club;
 use App\Models\Position;
 use App\Models\Role;
 use App\Models\User;
@@ -75,12 +76,24 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
     Route::get('/profile', EditProfile::class)->name('profile');
 
-    Route::get('/clubs', IndexClub::class)->name('clubs.index');
-    Route::get('/clubs/create', CreateClub::class)->name('clubs.create');
-    Route::get('/clubs/{club}/members', ClubMembers::class)->name('clubs.members');
-    Route::get('/clubs/{club}/office', ClubOfficeMember::class)->name('clubs.office');
-    Route::get('/clubs/{club}', ShowClub::class)->name('clubs.show');
-    Route::get('/clubs/{club}/edit', EditClub::class)->name('clubs.edit');
+    Route::get('/clubs', IndexClub::class)
+        ->middleware('can:viewAny,'.Club::class)
+        ->name('clubs.index');
+    Route::get('/clubs/create', CreateClub::class)
+        ->middleware('can:create,'.Club::class)
+        ->name('clubs.create');
+    Route::get('/clubs/{club}/members', ClubMembers::class)
+        ->middleware('can:viewMembers,club')
+        ->name('clubs.members');
+    Route::get('/clubs/{club}/office', ClubOfficeMember::class)
+        ->middleware('can:viewMembers,club')
+        ->name('clubs.office');
+    Route::get('/clubs/{club}', ShowClub::class)
+        ->middleware('can:view,club')
+        ->name('clubs.show');
+    Route::get('/clubs/{club}/edit', EditClub::class)
+        ->middleware('can:update,club')
+        ->name('clubs.edit');
 
     Route::get('/activities', IndexActivity::class)
         ->middleware('can:viewAny,'.Activity::class)
