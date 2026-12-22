@@ -92,7 +92,6 @@
             </flux:sidebar.group>
 
             <flux:sidebar.group
-                heading="Administration"
                 class="in-data-flux-sidebar-collapsed-desktop:flex! [&>div:first-child]:in-data-flux-sidebar-collapsed-desktop:hidden"
             >
                 @can('viewAny', \App\Models\User::class)
