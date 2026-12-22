@@ -36,7 +36,7 @@ class ManageRolePermissionsTest extends TestCase
             ->assertSee('Permissions du rôle')
             ->assertSee('admin')
             ->assertSee('Utilisateurs')
-            ->assertSee('Voir les utilisateurs')
+            ->assertSee('Voir le profil')
             ->assertSee('Créer un utilisateur')
             ->assertDontSee('users.view')
             ->assertDontSee('users.create');
@@ -65,7 +65,7 @@ class ManageRolePermissionsTest extends TestCase
 
         Livewire::test(ManageRolePermissions::class, ['role' => $role])
             ->assertSet('form.permissions', [(string) $view->id])
-            ->assertSee('Voir les utilisateurs')
+            ->assertSee('Voir le profil')
             ->assertSee('Créer un utilisateur');
     }
 

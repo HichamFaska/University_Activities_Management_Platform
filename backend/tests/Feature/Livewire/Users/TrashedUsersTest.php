@@ -2,8 +2,13 @@
 
 namespace Tests\Feature\Livewire\Users;
 
+use App\Enums\RolePermission;
+use App\Enums\UserRole;
 use App\Livewire\Users\TrashedUsers;
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\User;
+use App\Services\Authorization\Role\RolePermissionCacheService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -156,6 +161,20 @@ class TrashedUsersTest extends TestCase
 
     private function createAdministrator(): User
     {
+        $role = Role::firstOrCreate(['name' => UserRole::ADMIN->value]);
+
+        foreach ([
+            RolePermission::USERS_VIEW,
+            RolePermission::USERS_VIEW_ALL,
+            RolePermission::USERS_DELETE,
+        ] as $permission) {
+            $role->permissions()->syncWithoutDetaching([
+                Permission::firstOrCreate(['name' => $permission->value])->id,
+            ]);
+        }
+
+        app(RolePermissionCacheService::class)->forget($role);
+
         return User::factory()->admin()->create();
     }
 }

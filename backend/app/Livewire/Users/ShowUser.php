@@ -12,6 +12,8 @@ class ShowUser extends Component {
     public User $user;
 
     public function mount(User $user): void {
+        $this->authorize('view', $user);
+
         $this->user = $user->load('role');
     }
 

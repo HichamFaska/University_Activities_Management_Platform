@@ -23,6 +23,10 @@ class UserIndex extends Component {
     public ?bool $isVerified = null;
     public int $perPage = 10;
 
+    public function mount(): void {
+        $this->authorize('viewAny', User::class);
+    }
+
     #[On('user-updated')]
     public function refreshUsers(): void {}
 
@@ -46,6 +50,8 @@ class UserIndex extends Component {
             return;
         }
 
+        $this->authorize($user->isActive() ? 'block' : 'unblock', $user);
+
         $user = $userService->toggleStatus($user);
 
         Flux::toast(
@@ -66,6 +72,8 @@ class UserIndex extends Component {
 
             return;
         }
+
+        $this->authorize('delete', $user);
 
         $userService->delete($user);
 

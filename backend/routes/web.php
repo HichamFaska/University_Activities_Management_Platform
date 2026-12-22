@@ -32,6 +32,7 @@ use App\Livewire\Users\TrashedUsers;
 use App\Livewire\Users\UserIndex;
 use App\Livewire\Filieres\IndexFiliere;
 use App\Models\Activity;
+use App\Models\User;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -94,10 +95,18 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
     Route::get('/filieres', IndexFiliere::class)->name('filieres.index');
 
-    Route::get('/users', UserIndex::class)->name('users.index');
-    Route::get('/users/trash', TrashedUsers::class)->name('users.trash');
-    Route::get('/users/{user}', ShowUser::class)->name('users.show');
-    Route::get('/users/{user}/edit', EditUser::class)->name('users.edit');
+    Route::get('/users', UserIndex::class)
+        ->middleware('can:viewAny,'.User::class)
+        ->name('users.index');
+    Route::get('/users/trash', TrashedUsers::class)
+        ->middleware('can:viewAny,'.User::class)
+        ->name('users.trash');
+    Route::get('/users/{user}', ShowUser::class)
+        ->middleware('can:view,user')
+        ->name('users.show');
+    Route::get('/users/{user}/edit', EditUser::class)
+        ->middleware('can:update,user')
+        ->name('users.edit');
 
     Route::get('/positions', IndexPosition::class)->name('positions.index');
     Route::get('/positions/create', CreatePosition::class)->name('positions.create');

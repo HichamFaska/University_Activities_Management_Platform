@@ -6,6 +6,7 @@ enum RolePermission: string {
 
     // Users management
     case USERS_VIEW = 'users.view';
+    case USERS_VIEW_ALL = 'users.view_all';
     case USERS_CREATE = 'users.create';
     case USERS_BLOCK = 'users.block';
     case USERS_UNBLOCK = 'users.unblock';

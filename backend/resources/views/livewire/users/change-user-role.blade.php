@@ -1,4 +1,5 @@
 <div>
+@can('assignRoles', $user)
     <flux:modal.trigger name="change-user-role-{{ $user->uuid }}">
         <flux:button
             size="sm"
@@ -104,4 +105,5 @@
             </div>
         </div>
     </flux:modal>
+@endcan
 </div>

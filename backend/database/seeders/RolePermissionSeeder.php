@@ -22,6 +22,7 @@ class RolePermissionSeeder extends Seeder {
             UserRole::ADMIN->value => [
                 
                 RolePermission::USERS_VIEW->value,
+                RolePermission::USERS_VIEW_ALL->value,
                 RolePermission::USERS_CREATE->value,
                 RolePermission::USERS_BLOCK->value,
                 RolePermission::USERS_UNBLOCK->value,
@@ -48,6 +49,8 @@ class RolePermissionSeeder extends Seeder {
             ],
 
             UserRole::USER->value => [
+                RolePermission::USERS_VIEW->value,
+
                 RolePermission::CLUBS_VIEW->value,
 
                 RolePermission::MEMBERS_VIEW->value,
@@ -58,6 +61,8 @@ class RolePermissionSeeder extends Seeder {
             ],
 
             UserRole::SPONSOR->value => [
+                RolePermission::USERS_VIEW->value,
+
                 RolePermission::CLUBS_VIEW->value,
 
                 RolePermission::MEMBERS_VIEW->value,
@@ -68,6 +73,8 @@ class RolePermissionSeeder extends Seeder {
             ],
 
             UserRole::ADE->value => [
+                RolePermission::USERS_VIEW->value,
+
                 RolePermission::CLUBS_VIEW->value,
                 RolePermission::MEMBERS_VIEW->value,
 
@@ -77,6 +84,8 @@ class RolePermissionSeeder extends Seeder {
             ],
 
             UserRole::EXTRACURRICULAR_MANAGER->value => [
+                RolePermission::USERS_VIEW->value,
+
                 RolePermission::CLUBS_VIEW->value,
 
                 RolePermission::MEMBERS_VIEW->value,
@@ -87,6 +96,8 @@ class RolePermissionSeeder extends Seeder {
             ],
 
             UserRole::VICE_DIRECTOR->value => [
+                RolePermission::USERS_VIEW->value,
+
                 RolePermission::CLUBS_VIEW->value,
 
                 RolePermission::MEMBERS_VIEW->value,
@@ -97,6 +108,8 @@ class RolePermissionSeeder extends Seeder {
             ],
 
             UserRole::GENERAL_SECRETARY->value => [
+                RolePermission::USERS_VIEW->value,
+
                 RolePermission::CLUBS_VIEW->value,
 
                 RolePermission::MEMBERS_VIEW->value,

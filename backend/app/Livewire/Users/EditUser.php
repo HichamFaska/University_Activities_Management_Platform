@@ -22,6 +22,8 @@ class EditUser extends Component {
     }
 
     public function save(UserService $userService): void {
+        $this->authorize('update', $this->user);
+
         $validated = $this->form->validate();
 
         $this->user = $userService->update($this->user, $validated);

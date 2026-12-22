@@ -1,4 +1,19 @@
 <div class="space-y-6">
+    {{-- Breadcrumbs --}}
+    <flux:breadcrumbs>
+        <flux:breadcrumbs.item :href="route('dashboard')" wire:navigate>
+            Tableau de bord
+        </flux:breadcrumbs.item>
+        @can('viewAny', \App\Models\User::class)
+            <flux:breadcrumbs.item :href="route('users.index')" wire:navigate>
+                Utilisateurs
+            </flux:breadcrumbs.item>
+        @endcan
+        <flux:breadcrumbs.item>
+            {{ $user->full_name }}
+        </flux:breadcrumbs.item>
+    </flux:breadcrumbs>
+
     {{-- Header --}}
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="space-y-1">
@@ -7,23 +22,16 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <flux:button
-                :href="route('users.edit', $user)"
-                variant="primary"
-                icon="pencil-square"
-                wire:navigate
-            >
-                Modifier
-            </flux:button>
-
-            <flux:button
-                :href="route('users.index')"
-                variant="ghost"
-                icon="arrow-left"
-                wire:navigate
-            >
-                Retour à la liste
-            </flux:button>
+            @can('update', $user)
+                <flux:button
+                    :href="route('users.edit', $user)"
+                    variant="primary"
+                    icon="pencil-square"
+                    wire:navigate
+                >
+                    Modifier
+                </flux:button>
+            @endcan
         </div>
     </div>
 
@@ -80,19 +88,21 @@
                 </dd>
             </div>
 
-            <div class="space-y-1">
-                <dt class="text-sm text-zinc-500 dark:text-zinc-400">Adresse e-mail</dt>
-                <dd class="break-all text-sm font-medium text-zinc-900 dark:text-white">
-                    {{ $user->email }}
-                </dd>
-            </div>
+            @can('viewAny', \App\Models\User::class)
+                <div class="space-y-1">
+                    <dt class="text-sm text-zinc-500 dark:text-zinc-400">Adresse e-mail</dt>
+                    <dd class="break-all text-sm font-medium text-zinc-900 dark:text-white">
+                        {{ $user->email }}
+                    </dd>
+                </div>
 
-            <div class="space-y-1">
-                <dt class="text-sm text-zinc-500 dark:text-zinc-400">Téléphone</dt>
-                <dd class="text-sm font-medium text-zinc-900 dark:text-white">
-                    {{ $user->phone ?: '—' }}
-                </dd>
-            </div>
+                <div class="space-y-1">
+                    <dt class="text-sm text-zinc-500 dark:text-zinc-400">Téléphone</dt>
+                    <dd class="text-sm font-medium text-zinc-900 dark:text-white">
+                        {{ $user->phone ?: '—' }}
+                    </dd>
+                </div>
+            @endcan
 
             <div class="space-y-1">
                 <dt class="text-sm text-zinc-500 dark:text-zinc-400">Rôle</dt>
@@ -101,34 +111,36 @@
                 </dd>
             </div>
 
-            <div class="space-y-1">
-                <dt class="text-sm text-zinc-500 dark:text-zinc-400">Statut</dt>
-                <dd>
-                    @if ($user->is_active)
-                        <flux:badge size="sm" color="green" icon="check-circle">Actif</flux:badge>
-                    @else
-                        <flux:badge size="sm" color="red" icon="x-circle">Inactif</flux:badge>
-                    @endif
-                </dd>
-            </div>
+            @can('viewAny', \App\Models\User::class)
+                <div class="space-y-1">
+                    <dt class="text-sm text-zinc-500 dark:text-zinc-400">Statut</dt>
+                    <dd>
+                        @if ($user->is_active)
+                            <flux:badge size="sm" color="green" icon="check-circle">Actif</flux:badge>
+                        @else
+                            <flux:badge size="sm" color="red" icon="x-circle">Inactif</flux:badge>
+                        @endif
+                    </dd>
+                </div>
 
-            <div class="space-y-1">
-                <dt class="text-sm text-zinc-500 dark:text-zinc-400">Vérification e-mail</dt>
-                <dd>
-                    @if ($user->email_verified_at)
-                        <flux:badge size="sm" color="green" icon="check-badge">Vérifié</flux:badge>
-                    @else
-                        <flux:badge size="sm" color="amber" icon="clock">Non vérifié</flux:badge>
-                    @endif
-                </dd>
-            </div>
+                <div class="space-y-1">
+                    <dt class="text-sm text-zinc-500 dark:text-zinc-400">Vérification e-mail</dt>
+                    <dd>
+                        @if ($user->email_verified_at)
+                            <flux:badge size="sm" color="green" icon="check-badge">Vérifié</flux:badge>
+                        @else
+                            <flux:badge size="sm" color="amber" icon="clock">Non vérifié</flux:badge>
+                        @endif
+                    </dd>
+                </div>
 
-            <div class="space-y-1">
-                <dt class="text-sm text-zinc-500 dark:text-zinc-400">Compte créé le</dt>
-                <dd class="text-sm font-medium text-zinc-900 dark:text-white">
-                    {{ $user->created_at?->format('d/m/Y à H:i') ?? '—' }}
-                </dd>
-            </div>
+                <div class="space-y-1">
+                    <dt class="text-sm text-zinc-500 dark:text-zinc-400">Compte créé le</dt>
+                    <dd class="text-sm font-medium text-zinc-900 dark:text-white">
+                        {{ $user->created_at?->format('d/m/Y à H:i') ?? '—' }}
+                    </dd>
+                </div>
+            @endcan
         </dl>
     </flux:card>
 </div>

@@ -34,7 +34,7 @@ class ManagePositionPermissionsTest extends TestCase {
         Livewire::test(ManagePositionPermissions::class, ['position' => $position])
             ->assertSee('Permissions du poste')
             ->assertSee('Président')
-            ->assertSee('Voir les utilisateurs')
+            ->assertSee('Voir le profil')
             ->assertSee('Créer un utilisateur');
     }
 

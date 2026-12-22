@@ -12,7 +12,8 @@ return [
     ],
 
     'users' => [
-        'view' => 'Voir les utilisateurs',
+        'view' => 'Voir le profil d\'un utilisateur',
+        'view_all' => 'Voir la liste des utilisateurs',
         'create' => 'Créer un utilisateur',
         'block' => 'Bloquer un utilisateur',
         'unblock' => 'Débloquer un utilisateur',
