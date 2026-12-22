@@ -1,4 +1,14 @@
 <div class="space-y-6">
+    {{-- Breadcrumbs --}}
+    <flux:breadcrumbs>
+        <flux:breadcrumbs.item :href="route('dashboard')" wire:navigate>
+            Tableau de bord
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item>
+            Rôles et permissions
+        </flux:breadcrumbs.item>
+    </flux:breadcrumbs>
+
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="space-y-1">
             <flux:heading size="xl">Rôles et permissions</flux:heading>

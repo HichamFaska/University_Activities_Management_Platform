@@ -1,4 +1,17 @@
 <div class="space-y-6">
+    {{-- Breadcrumbs --}}
+    <flux:breadcrumbs>
+        <flux:breadcrumbs.item :href="route('dashboard')" wire:navigate>
+            Tableau de bord
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item :href="route('roles.index')" wire:navigate>
+            Rôles et permissions
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item>
+            {{ $role->name }}
+        </flux:breadcrumbs.item>
+    </flux:breadcrumbs>
+
     <div class="space-y-1">
         <flux:heading size="xl">Modifier le rôle</flux:heading>
         <flux:text>Mettez à jour le nom et la description de {{ $role->name }}.</flux:text>
