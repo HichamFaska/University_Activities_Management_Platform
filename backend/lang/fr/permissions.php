@@ -5,6 +5,7 @@ return [
     'groups' => [
         'users' => 'Utilisateurs',
         'roles' => 'Rôles',
+        'positions' => 'Postes',
         'clubs' => 'Clubs',
         'members' => 'Membres',
         'activities' => 'Activités',
@@ -28,6 +29,14 @@ return [
         'update' => 'Modifier un rôle',
         'delete' => 'Supprimer un rôle',
         'assign_permissions' => 'Attribuer des permissions aux rôles',
+    ],
+
+    'positions' => [
+        'view' => 'Voir les postes',
+        'create' => 'Créer un poste',
+        'update' => 'Modifier un poste',
+        'delete' => 'Supprimer un poste',
+        'assign_permissions' => 'Attribuer des permissions aux postes',
     ],
 
     'clubs' => [

@@ -21,6 +21,13 @@ enum RolePermission: string {
     case ROLES_DELETE = 'roles.delete';
     case ROLES_ASSIGN_PERMISSIONS = 'roles.assign_permissions';
 
+    // Positions management
+    case POSITIONS_VIEW = 'positions.view';
+    case POSITIONS_CREATE = 'positions.create';
+    case POSITIONS_UPDATE = 'positions.update';
+    case POSITIONS_DELETE = 'positions.delete';
+    case POSITIONS_ASSIGN_PERMISSIONS = 'positions.assign_permissions';
+
     // Clubs management
     case CLUBS_VIEW = 'clubs.view';
     case CLUBS_CREATE = 'clubs.create';
