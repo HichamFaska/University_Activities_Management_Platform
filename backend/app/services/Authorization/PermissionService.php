@@ -3,6 +3,7 @@
 namespace App\Services\Authorization;
 
 use App\Enums\MemberStatus;
+use App\Models\Club;
 use App\Models\Mandate;
 use App\Models\User;
 use App\Services\Authorization\Role\RolePermissionCacheService;
@@ -15,14 +16,14 @@ class PermissionService {
         private readonly PositionPermissionCacheService $positionPermissionCache
     ) {}
 
-    public function hasPermission(User $user, string $permission): bool {
-        $permissions = $this->getUserPermissions($user);
+    public function hasPermission(User $user, string $permission, ?Club $club = null): bool {
+        $permissions = $this->getUserPermissions($user, $club);
 
         return isset($permissions[$permission]);
     }
 
-    public function hasAnyPermission(User $user, array $permissions): bool {
-        $userPermissions = $this->getUserPermissions($user);
+    public function hasAnyPermission(User $user, array $permissions, ?Club $club = null): bool {
+        $userPermissions = $this->getUserPermissions($user, $club);
 
         foreach ($permissions as $permission) {
             if (isset($userPermissions[$permission])) {
@@ -33,8 +34,8 @@ class PermissionService {
         return false;
     }
 
-    public function hasAllPermissions(User $user, array $permissions): bool {
-        $userPermissions = $this->getUserPermissions($user);
+    public function hasAllPermissions(User $user, array $permissions, ?Club $club = null): bool {
+        $userPermissions = $this->getUserPermissions($user, $club);
 
         foreach ($permissions as $permission) {
             if (! isset($userPermissions[$permission])) {
@@ -45,7 +46,7 @@ class PermissionService {
         return true;
     }
 
-    private function getUserPermissions(User $user): array {
+    private function getUserPermissions(User $user, ?Club $club = null): array {
         $permissions = [];
 
         if ($user->role) {
@@ -54,6 +55,7 @@ class PermissionService {
 
         $mandates = Mandate::query()
             ->where('user_id', $user->id)
+            ->when($club, fn ($query) => $query->where('club_id', $club->id))
             ->whereHas('club.users', function ($query) use ($user) {
                 $query->where('users.id', $user->id)
                     ->where('club_user.status', MemberStatus::ACTIVE->value);
