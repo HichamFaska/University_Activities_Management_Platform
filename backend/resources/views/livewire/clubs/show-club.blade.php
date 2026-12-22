@@ -1,4 +1,19 @@
 <div class="space-y-6">
+    {{-- Breadcrumbs --}}
+    <flux:breadcrumbs>
+        <flux:breadcrumbs.item :href="route('dashboard')" wire:navigate>
+            Tableau de bord
+        </flux:breadcrumbs.item>
+        @can('viewAny', \App\Models\Club::class)
+            <flux:breadcrumbs.item :href="route('clubs.index')" wire:navigate>
+                Clubs
+            </flux:breadcrumbs.item>
+        @endcan
+        <flux:breadcrumbs.item>
+            {{ $club->name }}
+        </flux:breadcrumbs.item>
+    </flux:breadcrumbs>
+
     {{-- Bannière --}}
     <flux:card class="overflow-hidden p-0!">
         @if ($club->cover_image_url)

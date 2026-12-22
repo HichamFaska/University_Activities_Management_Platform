@@ -1,4 +1,17 @@
 <div class="space-y-6">
+    {{-- Breadcrumbs --}}
+    <flux:breadcrumbs>
+        <flux:breadcrumbs.item :href="route('dashboard')" wire:navigate>
+            Tableau de bord
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item :href="route('clubs.index')" wire:navigate>
+            Clubs
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item>
+            Créer un club
+        </flux:breadcrumbs.item>
+    </flux:breadcrumbs>
+
     <div class="space-y-1">
         <flux:heading size="xl">Créer un club</flux:heading>
         <flux:text>Renseignez les informations du nouveau club et importez ses visuels.</flux:text>
