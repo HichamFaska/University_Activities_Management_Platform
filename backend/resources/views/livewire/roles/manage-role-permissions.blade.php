@@ -1,4 +1,17 @@
 <div class="space-y-6">
+    {{-- Breadcrumbs --}}
+    <flux:breadcrumbs>
+        <flux:breadcrumbs.item :href="route('dashboard')" wire:navigate>
+            Tableau de bord
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item :href="route('roles.index')" wire:navigate>
+            Rôles et permissions
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item>
+            {{ $role->name }}
+        </flux:breadcrumbs.item>
+    </flux:breadcrumbs>
+
     <div class="space-y-1">
         <flux:heading size="xl">Permissions du rôle</flux:heading>
         <flux:text>Gérez les permissions attribuées au rôle {{ $role->name }}.</flux:text>
@@ -8,14 +21,6 @@
         @include('livewire.roles.partials.permissions-fields', ['permissions' => $permissions])
 
         <div class="flex justify-end gap-2">
-            <flux:button
-                :href="route('roles.index')"
-                variant="ghost"
-                wire:navigate
-            >
-                Retour à la liste
-            </flux:button>
-
             <flux:button
                 type="submit"
                 variant="primary"
