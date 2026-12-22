@@ -1,4 +1,17 @@
 <div class="space-y-6">
+    {{-- Breadcrumbs --}}
+    <flux:breadcrumbs>
+        <flux:breadcrumbs.item :href="route('dashboard')" wire:navigate>
+            Tableau de bord
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item :href="route('positions.index')" wire:navigate>
+            Postes
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item>
+            {{ $position->name }}
+        </flux:breadcrumbs.item>
+    </flux:breadcrumbs>
+
     <div class="space-y-1">
         <flux:heading size="xl">Modifier le poste</flux:heading>
         <flux:text>Mettez à jour le nom et la description de {{ $position->name }}.</flux:text>
