@@ -32,6 +32,7 @@ use App\Livewire\Users\TrashedUsers;
 use App\Livewire\Users\UserIndex;
 use App\Livewire\Filieres\IndexFiliere;
 use App\Models\Activity;
+use App\Models\Position;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
@@ -109,10 +110,18 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         ->middleware('can:update,user')
         ->name('users.edit');
 
-    Route::get('/positions', IndexPosition::class)->name('positions.index');
-    Route::get('/positions/create', CreatePosition::class)->name('positions.create');
-    Route::get('/positions/{position}/edit', EditPosition::class)->name('positions.edit');
-    Route::get('/positions/{position}/permissions', ManagePositionPermissions::class)->name('positions.permissions');
+    Route::get('/positions', IndexPosition::class)
+        ->middleware('can:viewAny,'.Position::class)
+        ->name('positions.index');
+    Route::get('/positions/create', CreatePosition::class)
+        ->middleware('can:create,'.Position::class)
+        ->name('positions.create');
+    Route::get('/positions/{position}/edit', EditPosition::class)
+        ->middleware('can:update,position')
+        ->name('positions.edit');
+    Route::get('/positions/{position}/permissions', ManagePositionPermissions::class)
+        ->middleware('can:view,position')
+        ->name('positions.permissions');
 
     Route::get('/roles', IndexRole::class)
         ->middleware('can:viewAny,'.Role::class)

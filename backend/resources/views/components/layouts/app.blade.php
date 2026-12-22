@@ -107,15 +107,17 @@
                     </flux:sidebar.item>
                 @endcan
 
-                <flux:sidebar.item
-                    icon="briefcase"
-                    href="{{ route('positions.index') }}"
-                    :current="request()->routeIs('positions.*')"
-                    class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
-                    wire:navigate
-                >
-                    Postes
-                </flux:sidebar.item>
+                @can('viewAny', \App\Models\Position::class)
+                    <flux:sidebar.item
+                        icon="briefcase"
+                        href="{{ route('positions.index') }}"
+                        :current="request()->routeIs('positions.*')"
+                        class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                        wire:navigate
+                    >
+                        Postes
+                    </flux:sidebar.item>
+                @endcan
 
                 @can('viewAny', \App\Models\Role::class)
                     <flux:sidebar.item
