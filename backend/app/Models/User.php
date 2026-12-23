@@ -98,6 +98,13 @@ class User extends Authenticatable implements MustVerifyEmail {
         return (bool) $this->is_active;
     }
 
+    public function hasMembershipStatusIn(Club $club, array $statuses): bool {
+        return $this->clubs()
+            ->where('clubs.id', $club->id)
+            ->wherePivotIn('status', $statuses)
+            ->exists();
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Accessors

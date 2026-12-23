@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\MemberStatus;
 use App\Models\Club;
 use App\Models\User;
 use App\Services\Authorization\PermissionService;
@@ -46,5 +47,24 @@ class ClubPolicy {
 
     public function deleteMember(User $user, Club $club): bool {
         return $this->permissionService->hasPermission($user, 'members.delete', $club);
+    }
+
+    public function requestMembership(User $user, Club $club): bool {
+        if (! $user->can('memberships.request')) {
+            return false;
+        }
+
+        return ! $user->hasMembershipStatusIn($club, [
+            MemberStatus::ACTIVE->value,
+            MemberStatus::PENDING->value,
+        ]);
+    }
+
+    public function approveMembership(User $user, Club $club): bool {
+        return $this->permissionService->hasPermission($user, 'members.update', $club);
+    }
+
+    public function rejectMembership(User $user, Club $club): bool {
+        return $this->permissionService->hasPermission($user, 'members.update', $club);
     }
 }

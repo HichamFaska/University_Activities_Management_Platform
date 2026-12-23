@@ -8,6 +8,7 @@ return [
         'positions' => 'Postes',
         'clubs' => 'Clubs',
         'members' => 'Membres',
+        'memberships' => 'Adhésions',
         'activities' => 'Activités',
         'reservations' => 'Réservations',
     ],
@@ -51,6 +52,10 @@ return [
         'create' => 'Ajouter un membre',
         'update' => 'Modifier un membre',
         'delete' => 'Supprimer un membre',
+    ],
+
+    'memberships' => [
+        'request' => 'Demander à adhérer à un club',
     ],
 
     'activities' => [

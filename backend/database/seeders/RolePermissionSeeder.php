@@ -60,6 +60,7 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::CLUBS_VIEW->value,
 
                 RolePermission::MEMBERS_VIEW->value,
+                RolePermission::MEMBERSHIPS_REQUEST->value,
 
                 RolePermission::ACTIVITIES_VIEW->value,
 

@@ -116,6 +116,76 @@ class ClubPolicyTest extends TestCase {
         }
     }
 
+    public function test_utilisateur_avec_permission_peut_demander_a_adherer_sauf_si_deja_membre_ou_en_attente(): void
+    {
+        $club = $this->createClub('Football Club');
+        $applicant = $this->userWithPermissions([
+            RolePermission::MEMBERSHIPS_REQUEST,
+        ]);
+
+        $this->assertTrue($this->policy->requestMembership($applicant, $club));
+
+        $club->users()->attach($applicant->id, [
+            'join_at' => null,
+            'status' => MemberStatus::PENDING->value,
+        ]);
+
+        $this->assertFalse($this->policy->requestMembership($applicant, $club));
+
+        $club->users()->updateExistingPivot($applicant->id, [
+            'status' => MemberStatus::ACTIVE->value,
+            'join_at' => today()->toDateString(),
+        ]);
+
+        $this->assertFalse($this->policy->requestMembership($applicant, $club));
+
+        $club->users()->updateExistingPivot($applicant->id, [
+            'status' => MemberStatus::INACTIVE->value,
+            'left_at' => today()->toDateString(),
+        ]);
+
+        $this->assertTrue($this->policy->requestMembership($applicant, $club));
+    }
+
+    public function test_utilisateur_sans_permission_ne_peut_pas_demander_a_adherer(): void
+    {
+        $club = $this->createClub('Football Club');
+        $user = $this->userWithPermissions([
+            RolePermission::CLUBS_VIEW,
+            RolePermission::MEMBERS_VIEW,
+        ]);
+
+        $this->assertFalse($this->policy->requestMembership($user, $club));
+    }
+
+    public function test_approbation_et_refus_des_demandes_suivent_la_portee_du_club(): void
+    {
+        $football = $this->createClub('Football Club');
+        $basketball = $this->createClub('Basketball Club');
+        $president = $this->createPresident($football);
+        $manager = $this->userWithPermissions([
+            RolePermission::CLUBS_VIEW,
+            RolePermission::MEMBERS_VIEW,
+            RolePermission::MEMBERS_UPDATE,
+        ]);
+        $admin = $this->userWithPermissions([
+            RolePermission::CLUBS_VIEW,
+            RolePermission::MEMBERS_VIEW,
+        ]);
+
+        $this->assertTrue($this->policy->approveMembership($president, $football));
+        $this->assertTrue($this->policy->rejectMembership($president, $football));
+        $this->assertFalse($this->policy->approveMembership($president, $basketball));
+        $this->assertFalse($this->policy->rejectMembership($president, $basketball));
+
+        foreach ([$football, $basketball] as $club) {
+            $this->assertTrue($this->policy->approveMembership($manager, $club));
+            $this->assertTrue($this->policy->rejectMembership($manager, $club));
+            $this->assertFalse($this->policy->approveMembership($admin, $club));
+            $this->assertFalse($this->policy->rejectMembership($admin, $club));
+        }
+    }
+
     private function createClub(string $name): Club
     {
         return Club::create(['name' => $name]);
