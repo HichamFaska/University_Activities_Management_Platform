@@ -55,6 +55,7 @@ return [
     ],
 
     'memberships' => [
+        'view' => 'Voir les demandes d\'adhésion',
         'request' => 'Demander à adhérer à un club',
     ],
 

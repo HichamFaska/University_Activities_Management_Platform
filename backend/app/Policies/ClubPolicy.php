@@ -60,6 +60,10 @@ class ClubPolicy {
         ]);
     }
 
+    public function viewMembershipRequests(User $user, Club $club): bool {
+        return $this->permissionService->hasPermission($user, 'memberships.view', $club);
+    }
+
     public function approveMembership(User $user, Club $club): bool {
         return $this->permissionService->hasPermission($user, 'members.update', $club);
     }

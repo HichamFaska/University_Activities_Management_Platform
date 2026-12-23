@@ -34,11 +34,13 @@ class ClubPolicyTest extends TestCase {
         $admin = $this->userWithPermissions([
             RolePermission::CLUBS_VIEW,
             RolePermission::MEMBERS_VIEW,
+            RolePermission::MEMBERSHIPS_VIEW,
         ]);
 
         $this->assertTrue($this->policy->viewAny($admin));
         $this->assertTrue($this->policy->view($admin, $club));
         $this->assertTrue($this->policy->viewMembers($admin, $club));
+        $this->assertTrue($this->policy->viewMembershipRequests($admin, $club));
 
         $this->assertFalse($this->policy->create($admin));
         $this->assertFalse($this->policy->update($admin, $club));
@@ -61,6 +63,7 @@ class ClubPolicyTest extends TestCase {
             RolePermission::MEMBERS_CREATE,
             RolePermission::MEMBERS_UPDATE,
             RolePermission::MEMBERS_DELETE,
+            RolePermission::MEMBERSHIPS_VIEW,
         ]);
 
         foreach ([$football, $basketball] as $club) {
@@ -68,6 +71,7 @@ class ClubPolicyTest extends TestCase {
             $this->assertTrue($this->policy->update($manager, $club));
             $this->assertTrue($this->policy->delete($manager, $club));
             $this->assertTrue($this->policy->viewMembers($manager, $club));
+            $this->assertTrue($this->policy->viewMembershipRequests($manager, $club));
             $this->assertTrue($this->policy->addMember($manager, $club));
             $this->assertTrue($this->policy->updateMember($manager, $club));
             $this->assertTrue($this->policy->deleteMember($manager, $club));
@@ -86,6 +90,7 @@ class ClubPolicyTest extends TestCase {
         $this->assertTrue($this->policy->view($president, $basketball));
         $this->assertTrue($this->policy->update($president, $football));
         $this->assertTrue($this->policy->viewMembers($president, $football));
+        $this->assertTrue($this->policy->viewMembershipRequests($president, $football));
         $this->assertTrue($this->policy->addMember($president, $football));
         $this->assertTrue($this->policy->updateMember($president, $football));
         $this->assertTrue($this->policy->deleteMember($president, $football));
@@ -94,6 +99,7 @@ class ClubPolicyTest extends TestCase {
         $this->assertFalse($this->policy->delete($president, $football));
         $this->assertFalse($this->policy->update($president, $basketball));
         $this->assertFalse($this->policy->viewMembers($president, $basketball));
+        $this->assertFalse($this->policy->viewMembershipRequests($president, $basketball));
         $this->assertFalse($this->policy->addMember($president, $basketball));
         $this->assertFalse($this->policy->updateMember($president, $basketball));
         $this->assertFalse($this->policy->deleteMember($president, $basketball));
@@ -110,6 +116,7 @@ class ClubPolicyTest extends TestCase {
         foreach ([$expired, $suspended, $pending] as $user) {
             $this->assertFalse($this->policy->update($user, $club));
             $this->assertFalse($this->policy->viewMembers($user, $club));
+            $this->assertFalse($this->policy->viewMembershipRequests($user, $club));
             $this->assertFalse($this->policy->addMember($user, $club));
             $this->assertFalse($this->policy->updateMember($user, $club));
             $this->assertFalse($this->policy->deleteMember($user, $club));
@@ -206,6 +213,7 @@ class ClubPolicyTest extends TestCase {
             RolePermission::MEMBERS_CREATE,
             RolePermission::MEMBERS_UPDATE,
             RolePermission::MEMBERS_DELETE,
+            RolePermission::MEMBERSHIPS_VIEW,
         ] as $permission) {
             $model = Permission::firstOrCreate(['name' => $permission->value]);
             $position->permissions()->syncWithoutDetaching($model->id);
