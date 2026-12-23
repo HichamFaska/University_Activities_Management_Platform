@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\UserRole;
+use Illuminate\Support\Facades\Gate;
 use App\Models\Filiere;
 use App\Services\FiliereService;
 use Flux\Flux;
@@ -18,13 +18,10 @@ new class extends Component {
     public function clearErrors(): void {
     $this->resetValidation();
     }
-    
+
     public function delete(FiliereService $filiereService): void {
 
-        abort_unless(
-            auth()->user()?->role?->name === UserRole::ADMIN->value,
-            403
-        );
+        Gate::authorize('delete', $this->filiere);
 
         $this->resetValidation();
 
@@ -69,7 +66,7 @@ new class extends Component {
 ?>
 
 <div>
-    @if (auth()->user()?->role?->name === UserRole::ADMIN->value)
+    @can('delete', $filiere)
 
         <flux:modal.trigger name="delete-filiere-{{ $filiere->id }}">
 
@@ -135,5 +132,5 @@ new class extends Component {
 
         </flux:modal>
 
-    @endif
+   @endcan
 </div>
