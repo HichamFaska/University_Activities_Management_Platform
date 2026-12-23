@@ -13,10 +13,16 @@ class EditFiliereForm extends Form {
     public string $name = '';
     public string $code = '';
 
+    // AJOUT 1 : description
+    public ?string $description = null;
+
     public function setFiliere(Filiere $filiere): void {
         $this->filiere = $filiere;
         $this->name = $filiere->name;
         $this->code = $filiere->code;
+
+        // AJOUT 2 : récupérer la description existante
+        $this->description = $filiere->description;
     }
 
     protected function rules(): array {
@@ -36,6 +42,12 @@ class EditFiliereForm extends Form {
                 Rule::unique('filieres', 'code')
                     ->ignore($this->filiere),
             ],
+
+            // AJOUT 3 : validation de la description
+            'description' => [
+                'nullable',
+                'string',
+            ],
         ];
     }
 
@@ -48,6 +60,9 @@ class EditFiliereForm extends Form {
             'code.required' => 'Le code de la filière est obligatoire.',
             'code.unique' => 'Ce code existe déjà.',
             'code.max' => 'Le code ne doit pas dépasser 20 caractères.',
+
+            // AJOUT 4 : message de validation
+            'description.string' => 'La description doit être un texte.',
         ];
     }
 }

@@ -10,6 +10,9 @@ class CreateFiliereForm extends Form {
     public string $name = '';
     public string $code = '';
 
+    // AJOUT 1 : description de la filière
+    public ?string $description = null;
+
     protected function rules(): array {
         return [
             'name' => [
@@ -25,6 +28,12 @@ class CreateFiliereForm extends Form {
                 'max:20',
                 Rule::unique('filieres', 'code'),
             ],
+
+            // AJOUT 2 : validation de la description
+            'description' => [
+                'nullable',
+                'string',
+            ],
         ];
     }
 
@@ -37,6 +46,9 @@ class CreateFiliereForm extends Form {
             'code.required' => 'Le code de la filière est obligatoire.',
             'code.unique' => 'Ce code existe déjà.',
             'code.max' => 'Le code ne doit pas dépasser 20 caractères.',
+
+            // AJOUT 3 : message de validation
+            'description.string' => 'La description doit être un texte.',
         ];
     }
 }

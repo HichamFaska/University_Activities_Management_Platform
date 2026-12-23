@@ -21,9 +21,15 @@ class IndexFiliere extends Component {
     #[On('filiere-updated')]
     public function refreshFilieres(): void {}
 
+    #[On('filiere-deleted')]
+    public function refreshAfterDelete(): void {
+        $this->resetPage();
+    }
+
     public function updatedSearch(): void {
         $this->resetPage();
     }
+
     public function resetFilters(): void {
         $this->reset('search');
         $this->resetPage();
