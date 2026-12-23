@@ -53,7 +53,6 @@
                 max="100000"
                 label="Capacité (places)"
                 placeholder="Ex. 120"
-                required
             />
             <flux:error name="form.capacity" />
         </div>

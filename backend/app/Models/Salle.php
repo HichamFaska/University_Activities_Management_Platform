@@ -53,6 +53,12 @@ class Salle extends Model {
     |--------------------------------------------------------------------------
     */
 
+    protected function capacity(): Attribute {
+        return Attribute::make(
+            set: fn ($value): ?int => filled($value) ? (int) $value : null,
+        );
+    }
+
     protected function code(): Attribute {
         return $this->nullableTrimmedAttribute();
     }
@@ -94,20 +100,20 @@ class Salle extends Model {
     }
 
     #[Scope]
-    protected function ofType(Builder $query, SalleType|string|null $type): void {
+    protected function ofType(Builder $query, ?string $type): void {
         if ($type === null || $type === '') {
             return;
         }
 
-        $query->where('type', $type instanceof SalleType ? $type->value : $type);
+        $query->where('type', $type);
     }
 
     #[Scope]
-    protected function filterByAvailability(Builder $query, bool|string|null $isAvailable): void {
-        if ($isAvailable === null || $isAvailable === '') {
+    protected function filterByAvailability(Builder $query, ?bool $isAvailable): void {
+        if ($isAvailable === null) {
             return;
         }
 
-        $query->where('is_available', filter_var($isAvailable, FILTER_VALIDATE_BOOLEAN));
+        $query->where('is_available', $isAvailable);
     }
 }

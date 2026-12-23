@@ -19,11 +19,15 @@ class EditSalle extends Component {
     public EditSalleForm $form;
 
     public function mount(Salle $salle): void {
+        $this->authorize('update', $salle);
+
         $this->salle = $salle;
         $this->form->setSalle($salle);
     }
 
     public function save(SalleService $salleService): void {
+        $this->authorize('update', $this->salle);
+
         $validated = $this->form->validate();
 
         $this->salle = $salleService->update($this->salle, $validated);
@@ -35,8 +39,6 @@ class EditSalle extends Component {
         );
 
         $this->dispatch('salle-updated', salleId: $this->salle->id);
-
-        $this->redirect(route('salles.show', $this->salle), navigate: true);
     }
 
     public function render(): View {

@@ -4,6 +4,7 @@ namespace App\Livewire\Salles;
 
 use App\Enums\SalleType;
 use App\Livewire\Forms\CreateSalleForm;
+use App\Models\Salle;
 use App\Services\SalleService;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
@@ -15,7 +16,13 @@ class CreateSalle extends Component {
 
     public CreateSalleForm $form;
 
+    public function mount(): void {
+        $this->form->type = SalleType::default()->value;
+    }
+
     public function save(SalleService $salleService): void {
+        $this->authorize('create', Salle::class);
+
         $validated = $this->form->validate();
 
         $salle = $salleService->create($validated);

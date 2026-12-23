@@ -14,7 +14,7 @@ return new class extends Migration {
             $table->string('code', 50)->nullable()->unique();
             $table->enum('type', array_column(SalleType::cases(), 'value'))
                 ->default(SalleType::default()->value);
-            $table->unsignedInteger('capacity');
+            $table->unsignedInteger('capacity')->nullable();
             $table->string('location')->nullable();
             $table->text('description')->nullable();
             $table->boolean('is_available')->default(true);
