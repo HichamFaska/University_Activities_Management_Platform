@@ -18,6 +18,8 @@ class EditFiliere extends Component {
 
         $filiere = Filiere::findOrFail($filiereId);
 
+        $this->authorize('update', $filiere);
+
         $this->resetValidation();
 
         $this->form->setFiliere($filiere);
@@ -26,10 +28,7 @@ class EditFiliere extends Component {
     }
 
     public function save(FiliereService $filiereService): void {
-
-        if (!isset($this->form->filiere)) {
-            return;
-        }
+        $this->authorize('update', $this->form->filiere);
 
         $validated = $this->form->validate();
 

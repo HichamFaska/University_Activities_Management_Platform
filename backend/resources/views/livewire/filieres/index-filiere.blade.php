@@ -77,20 +77,18 @@
                             <div class="flex items-center justify-end gap-2">
 
                                 {{-- Modification d'une filière --}}
-                                <flux:button
-                                   size="sm"
-                                   variant="ghost"
-                                   icon="pencil-square"
-                                   wire:click="$dispatch('edit-filiere', { filiereId: {{ $filiere->id }} })"
-                                >
-                                   Modifier
-                                </flux:button>
+                                @can('update', $filiere)
+                                    <flux:button
+                                        size="sm"
+                                        variant="subtle"
+                                        icon="pencil-square"
+                                        tooltip="Modifier la filière"
+                                        wire:click="$dispatch('edit-filiere', { filiereId: {{ $filiere->id }} })"
+                                    />
+                                @endcan
 
                                 {{-- Suppression d'une filière --}}
-                                <livewire:filieres.delete-filiere
-                                    :filiere="$filiere"
-                                    :key="'delete-filiere-'.$filiere->id"
-                                />
+                                <livewire:filieres.delete-filiere :filiere="$filiere" :key="'delete-filiere-'.$filiere->id" />
 
                             </div>
                         </flux:table.cell>

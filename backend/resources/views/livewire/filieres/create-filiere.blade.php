@@ -1,12 +1,14 @@
 <div>
-    <flux:modal.trigger name="create-filiere">
-        <flux:button
-            variant="primary"
-            icon="plus"
-        >
-            Créer une filière
-        </flux:button>
-    </flux:modal.trigger>
+    @can('create', \App\Models\Filiere::class)
+        <flux:modal.trigger name="create-filiere">
+            <flux:button
+                variant="primary"
+                icon="plus"
+            >
+                Créer une filière
+            </flux:button>
+        </flux:modal.trigger>
+    @endcan
 
     <flux:modal name="create-filiere" class="md:w-[500px]">
 
@@ -23,41 +25,40 @@
             </div>
 
             <flux:field>
-               <flux:label>Nom de la filière</flux:label>
+                <flux:label>Nom de la filière</flux:label>
 
-               <flux:input
-                  wire:model="form.name"
-                  placeholder="Saisissez le nom de la filière"
-                 required
+                <flux:input
+                    wire:model="form.name"
+                    placeholder="Saisissez le nom de la filière"
+                    required
                 />
 
                 <flux:error name="form.name" />
             </flux:field>
 
             <flux:field>
-               <flux:label>Code de la filière</flux:label>
+                <flux:label>Code de la filière</flux:label>
 
-               <flux:input
-                  wire:model="form.code"
-                  placeholder="Saisissez le code de la filière"
-                  required
+                <flux:input
+                    wire:model="form.code"
+                    placeholder="Saisissez le code de la filière"
+                    required
                 />
 
                 <flux:error name="form.code" />
             </flux:field>
 
             <flux:field>
-               <flux:label>Description de la filière</flux:label>
+                <flux:label>Description de la filière</flux:label>
 
-               <flux:textarea
-                  wire:model="form.description"
-                  placeholder="Saisissez la description de la filière"
-                  rows="4"
+                <flux:textarea
+                    wire:model="form.description"
+                    placeholder="Saisissez la description de la filière"
+                    rows="4"
                 />
 
-                 <flux:error name="form.description" />
+                <flux:error name="form.description" />
             </flux:field>
-            />
 
             <div class="flex justify-end gap-3">
 

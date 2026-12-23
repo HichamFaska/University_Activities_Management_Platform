@@ -3,6 +3,7 @@
 namespace App\Livewire\Filieres;
 
 use App\Livewire\Forms\CreateFiliereForm;
+use App\Models\Filiere;
 use App\Services\FiliereService;
 use Flux\Flux;
 use Livewire\Component;
@@ -12,6 +13,7 @@ class CreateFiliere extends Component {
     public CreateFiliereForm $form;
 
     public function save(FiliereService $filiereService): void {
+        $this->authorize('create', Filiere::class);
 
         $validated = $this->form->validate();
 

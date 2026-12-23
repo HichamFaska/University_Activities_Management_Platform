@@ -12,17 +12,13 @@ class EditFiliereForm extends Form {
 
     public string $name = '';
     public string $code = '';
-
-    // AJOUT 1 : description
-    public ?string $description = null;
+    public string $description = '';
 
     public function setFiliere(Filiere $filiere): void {
         $this->filiere = $filiere;
         $this->name = $filiere->name;
         $this->code = $filiere->code;
-
-        // AJOUT 2 : récupérer la description existante
-        $this->description = $filiere->description;
+        $this->description = $filiere->description ?? '';
     }
 
     protected function rules(): array {
@@ -43,10 +39,10 @@ class EditFiliereForm extends Form {
                     ->ignore($this->filiere),
             ],
 
-            // AJOUT 3 : validation de la description
             'description' => [
                 'nullable',
                 'string',
+                'max:1000',
             ],
         ];
     }
@@ -61,8 +57,7 @@ class EditFiliereForm extends Form {
             'code.unique' => 'Ce code existe déjà.',
             'code.max' => 'Le code ne doit pas dépasser 20 caractères.',
 
-            // AJOUT 4 : message de validation
-            'description.string' => 'La description doit être un texte.',
+            'description.max' => 'La description ne doit pas dépasser 1000 caractères.',
         ];
     }
 }

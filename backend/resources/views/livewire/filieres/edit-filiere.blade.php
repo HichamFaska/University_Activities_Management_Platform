@@ -1,7 +1,7 @@
 <div>
     <flux:modal name="edit-filiere" class="md:w-[500px]">
 
-        <form wire:submit="save" class="space-y-6" novalidate>
+        <form wire:submit="save" class="space-y-6">
 
             <div>
                 <flux:heading size="lg">
@@ -13,44 +13,35 @@
                 </flux:text>
             </div>
 
-            {{-- Nom de la filière --}}
-            <flux:field>
-                <flux:label>Nom de la filière</flux:label>
-
+            <div>
                 <flux:input
                     wire:model="form.name"
+                    label="Nom de la filière"
                     placeholder="Saisissez le nom de la filière"
                     required
                 />
-
                 <flux:error name="form.name" />
-            </flux:field>
+            </div>
 
-            {{-- Code de la filière --}}
-            <flux:field>
-                <flux:label>Code de la filière</flux:label>
-
+            <div>
                 <flux:input
                     wire:model="form.code"
+                    label="Code de la filière"
                     placeholder="Saisissez le code de la filière"
                     required
                 />
-
                 <flux:error name="form.code" />
-            </flux:field>
+            </div>
 
-            {{-- Description de la filière --}}
-            <flux:field>
-                <flux:label>Description de la filière</flux:label>
-
+            <div>
                 <flux:textarea
                     wire:model="form.description"
-                    placeholder="Saisissez la description de la filière"
+                    label="Description"
+                    placeholder="Décrivez la filière..."
                     rows="4"
                 />
-
                 <flux:error name="form.description" />
-            </flux:field>
+            </div>
 
             <div class="flex justify-end gap-3">
 

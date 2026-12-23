@@ -34,6 +34,7 @@ use App\Livewire\Users\UserIndex;
 use App\Livewire\Filieres\IndexFiliere;
 use App\Models\Activity;
 use App\Models\Club;
+use App\Models\Filiere;
 use App\Models\Position;
 use App\Models\Role;
 use App\Models\User;
@@ -112,7 +113,9 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         ->middleware('can:update,activity')
         ->name('activities.edit');
 
-    Route::get('/filieres', IndexFiliere::class)->name('filieres.index');
+    Route::get('/filieres', IndexFiliere::class)
+        ->middleware('can:viewAny,'.Filiere::class)
+        ->name('filieres.index');
 
     Route::get('/users', UserIndex::class)
         ->middleware('can:viewAny,'.User::class)
