@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder {
             PositionSeeder::class,
             PositionPermissionSeeder::class,
             FiliereSeeder::class,
+            SalleSeeder::class,
             UserSeeder::class,
             ClubSeeder::class,
             ValidationStepSeeder::class,
