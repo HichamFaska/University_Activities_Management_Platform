@@ -45,9 +45,19 @@ class ActivityManagementTest extends TestCase
             ->assertSee('Activités');
     }
 
+    public function test_index_activity_requires_the_activities_view_permission(): void
+    {
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(IndexActivity::class)
+            ->assertForbidden();
+    }
+
     public function test_activities_are_displayed_as_posts_with_their_information(): void
     {
-        $user = User::factory()->create(['first_name' => 'Jane', 'last_name' => 'Doe']);
+        $user = $this->userWithPermissions(RolePermission::ACTIVITIES_VIEW);
+        $user->update(['first_name' => 'Jane', 'last_name' => 'Doe']);
         $club = Club::create(['name' => 'Football Club']);
 
         $activity = Activity::create([
@@ -73,7 +83,7 @@ class ActivityManagementTest extends TestCase
 
     public function test_activities_can_be_searched_and_filtered_by_status(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(RolePermission::ACTIVITIES_VIEW);
 
         Activity::create([
             'title' => 'Tournoi de football',

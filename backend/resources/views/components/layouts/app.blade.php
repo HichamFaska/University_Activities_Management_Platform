@@ -69,15 +69,17 @@
                     Membres
                 </flux:sidebar.item>
 
-                <flux:sidebar.item
-                    icon="calendar-days"
-                    href="{{ route('activities.index') }}"
-                    :current="request()->routeIs('activities.*')"
-                    class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
-                    wire:navigate
-                >
-                    Activités
-                </flux:sidebar.item>
+                @can('viewAny', \App\Models\Activity::class)
+                    <flux:sidebar.item
+                        icon="calendar-days"
+                        href="{{ route('activities.index') }}"
+                        :current="request()->routeIs('activities.*')"
+                        class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                        wire:navigate
+                    >
+                        Activités
+                    </flux:sidebar.item>
+                @endcan
                                 <flux:sidebar.item
                     icon="academic-cap"
                     href="{{ route('filieres.index') }}"
