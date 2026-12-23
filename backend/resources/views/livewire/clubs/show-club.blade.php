@@ -110,12 +110,10 @@
                     </flux:button>
                 @endcan
 
-                <flux:button
-                    icon="user-plus"
-                    class="rounded-full!"
-                >
-                    Adhérer
-                </flux:button>
+                <livewire:clubs.request-membership
+                    :club="$club"
+                    :key="'request-membership-'.$club->id"
+                />
             </div>
         </div>
     </div>
@@ -143,6 +141,15 @@
                     wire:navigate
                 >
                     Bureau
+                </flux:link>
+            @endcan
+            @can('viewMembershipRequests', $club)
+                <flux:link
+                    :href="route('clubs.requests', $club)"
+                    class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
+                    wire:navigate
+                >
+                    Demandes
                 </flux:link>
             @endcan
         </nav>

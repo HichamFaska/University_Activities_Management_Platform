@@ -14,6 +14,7 @@ class MemberService {
         $today = today();
 
         return $club->users()
+            ->wherePivot('status', '!=', MemberStatus::PENDING->value)
             ->with(['mandates' => function ($query) use ($club, $today) {
                 $query->where('club_id', $club->id)
                     ->active($today)
@@ -21,6 +22,14 @@ class MemberService {
             }])
             ->search($filters['search'] ?? null)
             ->orderByPivot('join_at', 'desc')
+            ->paginate($perPage);
+    }
+
+    public function pendingRequests(Club $club, array $filters = [], int $perPage = 15): LengthAwarePaginator {
+        return $club->users()
+            ->wherePivot('status', MemberStatus::PENDING->value)
+            ->search($filters['search'] ?? null)
+            ->orderByPivot('created_at', 'desc')
             ->paginate($perPage);
     }
 
@@ -45,6 +54,46 @@ class MemberService {
                 'left_at' => null,
             ],
         ]);
+    }
+
+    public function request(Club $club, User $user): void {
+        $club->users()->syncWithoutDetaching([
+            $user->id => [
+                'join_at' => null,
+                'left_at' => null,
+                'status' => MemberStatus::PENDING->value,
+            ],
+        ]);
+    }
+
+    public function approve(Club $club, User $user): bool {
+        $isPending = $club->users()
+            ->where('users.id', $user->id)
+            ->wherePivot('status', MemberStatus::PENDING->value)
+            ->exists();
+
+        if (! $isPending) {
+            return false;
+        }
+
+        return (bool) $club->users()->updateExistingPivot($user->id, [
+            'status' => MemberStatus::ACTIVE->value,
+            'join_at' => today()->toDateString(),
+            'left_at' => null,
+        ]);
+    }
+
+    public function reject(Club $club, User $user): bool {
+        $isPending = $club->users()
+            ->where('users.id', $user->id)
+            ->wherePivot('status', MemberStatus::PENDING->value)
+            ->exists();
+
+        if (! $isPending) {
+            return false;
+        }
+
+        return (bool) $club->users()->detach($user->id);
     }
 
     public function changeStatus(Club $club, User $user, MemberStatus $status): bool {

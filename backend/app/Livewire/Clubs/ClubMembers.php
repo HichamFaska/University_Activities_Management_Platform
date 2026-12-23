@@ -29,6 +29,7 @@ class ClubMembers extends Component {
     }
 
     #[On('member-deleted')]
+    #[On('membership-updated')]
     public function refreshMembers(): void {}
 
     public function render(MemberService $memberService): View {

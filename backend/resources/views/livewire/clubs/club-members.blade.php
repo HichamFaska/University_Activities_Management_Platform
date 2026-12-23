@@ -58,6 +58,15 @@
                     Bureau
                 </flux:link>
             @endcan
+            @can('viewMembershipRequests', $club)
+                <flux:link
+                    :href="route('clubs.requests', $club)"
+                    class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
+                    wire:navigate
+                >
+                    Demandes
+                </flux:link>
+            @endcan
         </nav>
     </div>
 

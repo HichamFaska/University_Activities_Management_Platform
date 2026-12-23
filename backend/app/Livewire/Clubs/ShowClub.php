@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Clubs;
 
+use App\Enums\MemberStatus;
 use App\Models\Club;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -22,7 +23,8 @@ class ShowClub extends Component {
     public function mount(Club $club): void {
         $this->authorize('view', $club);
 
-        $this->club = $club->loadCount('users');
+        $this->club = $club->loadCount(['users' => fn ($query) => $query
+            ->where('club_user.status', '!=', MemberStatus::PENDING->value)]);
     }
 
     public function render(): View {

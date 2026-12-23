@@ -40,6 +40,7 @@ class ClubManagementTest extends TestCase {
         $this->get(route('clubs.edit', $club))->assertRedirect(route('login'));
         $this->get(route('clubs.members', $club))->assertRedirect(route('login'));
         $this->get(route('clubs.office', $club))->assertRedirect(route('login'));
+        $this->get(route('clubs.requests', $club))->assertRedirect(route('login'));
     }
 
     public function test_users_without_club_permissions_cannot_access_club_management(): void {
@@ -52,6 +53,7 @@ class ClubManagementTest extends TestCase {
         $this->actingAs($user)->get(route('clubs.edit', $club))->assertForbidden();
         $this->actingAs($user)->get(route('clubs.members', $club))->assertForbidden();
         $this->actingAs($user)->get(route('clubs.office', $club))->assertForbidden();
+        $this->actingAs($user)->get(route('clubs.requests', $club))->assertForbidden();
     }
 
     public function test_administrator_can_only_consult_clubs_and_members(): void {
