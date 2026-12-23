@@ -10,7 +10,7 @@
 
     <flux:modal name="create-filiere" class="md:w-[500px]">
 
-        <form wire:submit="save" class="space-y-6">
+        <form wire:submit="save" class="space-y-6" novalidate>
 
             <div>
                 <flux:heading size="lg">
@@ -22,18 +22,41 @@
                 </flux:text>
             </div>
 
-            <flux:input
-                wire:model="form.name"
-                label="Nom de la filière"
-                placeholder="Saisissez le nom de la filière"
-                required
-            />
+            <flux:field>
+               <flux:label>Nom de la filière</flux:label>
 
-            <flux:input
-                wire:model="form.code"
-                label="Code de la filière"
-                placeholder="Saisissez le code de la filière"
-                required
+               <flux:input
+                  wire:model="form.name"
+                  placeholder="Saisissez le nom de la filière"
+                 required
+                />
+
+                <flux:error name="form.name" />
+            </flux:field>
+
+            <flux:field>
+               <flux:label>Code de la filière</flux:label>
+
+               <flux:input
+                  wire:model="form.code"
+                  placeholder="Saisissez le code de la filière"
+                  required
+                />
+
+                <flux:error name="form.code" />
+            </flux:field>
+
+            <flux:field>
+               <flux:label>Description de la filière</flux:label>
+
+               <flux:textarea
+                  wire:model="form.description"
+                  placeholder="Saisissez la description de la filière"
+                  rows="4"
+                />
+
+                 <flux:error name="form.description" />
+            </flux:field>
             />
 
             <div class="flex justify-end gap-3">
