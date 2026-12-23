@@ -1,4 +1,17 @@
 <div class="space-y-6">
+    {{-- Breadcrumbs --}}
+    <flux:breadcrumbs>
+        <flux:breadcrumbs.item :href="route('dashboard')" wire:navigate>
+            Tableau de bord
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item :href="route('roles.index')" wire:navigate>
+            Rôles et permissions
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item>
+            Créer un rôle
+        </flux:breadcrumbs.item>
+    </flux:breadcrumbs>
+
     <div class="space-y-1">
         <flux:heading size="xl">Créer un rôle</flux:heading>
         <flux:text>Définissez un nouveau rôle et sa description.</flux:text>

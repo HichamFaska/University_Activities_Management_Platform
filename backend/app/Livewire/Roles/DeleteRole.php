@@ -16,6 +16,8 @@ class DeleteRole extends Component {
     }
 
     public function delete(RoleService $roleService): void {
+        $this->authorize('delete', $this->role);
+
         if (! $roleService->delete($this->role)) {
             Flux::toast(
                 heading: 'Suppression impossible',

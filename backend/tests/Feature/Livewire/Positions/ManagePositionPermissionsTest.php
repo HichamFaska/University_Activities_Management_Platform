@@ -2,9 +2,13 @@
 
 namespace Tests\Feature\Livewire\Positions;
 
+use App\Enums\RolePermission;
 use App\Livewire\Positions\ManagePositionPermissions;
 use App\Models\Permission;
 use App\Models\Position;
+use App\Models\Role;
+use App\Models\User;
+use App\Services\Authorization\Role\RolePermissionCacheService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -16,9 +20,13 @@ class ManagePositionPermissionsTest extends TestCase {
         parent::setUp();
 
         $this->withoutVite();
+
+        $this->actingAs($this->createAuthorizedUser());
     }
 
     public function test_guests_are_redirected_to_login(): void {
+        auth()->logout();
+
         $position = Position::create(['name' => 'Président']);
 
         $this->get(route('positions.permissions', $position))
@@ -34,7 +42,7 @@ class ManagePositionPermissionsTest extends TestCase {
         Livewire::test(ManagePositionPermissions::class, ['position' => $position])
             ->assertSee('Permissions du poste')
             ->assertSee('Président')
-            ->assertSee('Voir les utilisateurs')
+            ->assertSee('Voir le profil')
             ->assertSee('Créer un utilisateur');
     }
 
@@ -108,5 +116,46 @@ class ManagePositionPermissionsTest extends TestCase {
         ]);
 
         $this->assertDatabaseCount('permission_position', 1);
+    }
+
+    public function test_a_user_without_permission_cannot_manage_position_permissions(): void
+    {
+        $position = Position::create(['name' => 'Président']);
+        $view = Permission::create(['name' => 'users.view']);
+
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(ManagePositionPermissions::class, ['position' => $position])
+            ->assertForbidden();
+
+        $this->actingAs($this->createAuthorizedUser(RolePermission::POSITIONS_VIEW));
+
+        Livewire::test(ManagePositionPermissions::class, ['position' => $position])
+            ->set('form.permissions', [(string) $view->id])
+            ->call('save')
+            ->assertForbidden();
+
+        $this->assertSame(0, $position->permissions()->count());
+    }
+
+    private function createAuthorizedUser(RolePermission ...$permissions): User
+    {
+        if ($permissions === []) {
+            $permissions = [
+                RolePermission::POSITIONS_VIEW,
+                RolePermission::POSITIONS_ASSIGN_PERMISSIONS,
+            ];
+        }
+
+        $role = Role::create(['name' => 'Role '.uniqid()]);
+
+        foreach ($permissions as $permission) {
+            $model = Permission::firstOrCreate(['name' => $permission->value]);
+            $role->permissions()->attach($model);
+        }
+
+        app(RolePermissionCacheService::class)->forget($role);
+
+        return User::factory()->create(['role_id' => $role->id]);
     }
 }

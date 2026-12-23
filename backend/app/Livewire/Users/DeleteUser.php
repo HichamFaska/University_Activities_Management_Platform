@@ -26,6 +26,8 @@ class DeleteUser extends Component {
             return;
         }
 
+        $this->authorize('delete', $this->user);
+
         $userService->delete($this->user);
 
         $this->modal('delete-user-'.$this->user->uuid)->close();

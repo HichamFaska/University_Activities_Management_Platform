@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\MemberStatus;
 use App\Models\Club;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -13,7 +14,8 @@ class ClubService {
 
     public function paginate(array $filters = [], int $perPage = 15): LengthAwarePaginator {
         return Club::query()
-            ->withCount('users')
+            ->withCount(['users' => fn ($query) => $query
+                ->where('club_user.status', '!=', MemberStatus::PENDING->value)])
             ->search($filters['search'] ?? null)
             ->latest()
             ->paginate($perPage);

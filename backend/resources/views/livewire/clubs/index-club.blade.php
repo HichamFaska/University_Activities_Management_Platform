@@ -1,4 +1,14 @@
 <div class="space-y-6">
+    {{-- Breadcrumbs --}}
+    <flux:breadcrumbs>
+        <flux:breadcrumbs.item :href="route('dashboard')" wire:navigate>
+            Tableau de bord
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item>
+            Clubs
+        </flux:breadcrumbs.item>
+    </flux:breadcrumbs>
+
     {{-- Header --}}
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="space-y-1">
@@ -11,14 +21,16 @@
                 {{ $clubs->total() }} {{ \Illuminate\Support\Str::plural('club', $clubs->total()) }}
             </flux:badge>
 
-            <flux:button
-                :href="route('clubs.create')"
-                variant="primary"
-                icon="plus"
-                wire:navigate
-            >
-                Créer un club
-            </flux:button>
+            @can('create', \App\Models\Club::class)
+                <flux:button
+                    :href="route('clubs.create')"
+                    variant="primary"
+                    icon="plus"
+                    wire:navigate
+                >
+                    Créer un club
+                </flux:button>
+            @endcan
         </div>
     </div>
 
@@ -96,14 +108,16 @@
                                     wire:navigate
                                 />
 
-                                <flux:button
-                                    :href="route('clubs.edit', $club)"
-                                    size="sm"
-                                    variant="subtle"
-                                    icon="pencil-square"
-                                    tooltip="Modifier le club"
-                                    wire:navigate
-                                />
+                                @can('update', $club)
+                                    <flux:button
+                                        :href="route('clubs.edit', $club)"
+                                        size="sm"
+                                        variant="subtle"
+                                        icon="pencil-square"
+                                        tooltip="Modifier le club"
+                                        wire:navigate
+                                    />
+                                @endcan
 
                                 <livewire:clubs.delete-club
                                     :club="$club"

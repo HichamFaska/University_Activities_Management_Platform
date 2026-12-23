@@ -59,6 +59,10 @@ class ActivityService {
         return $this->changeStatus($activity, ActivityStatus::PENDING);
     }
 
+    public function resubmit(Activity $activity): Activity {
+        return $this->changeStatus($activity, ActivityStatus::PENDING);
+    }
+
     public function validate(Activity $activity): Activity {
         return $this->changeStatus($activity, ActivityStatus::VALIDATED);
     }

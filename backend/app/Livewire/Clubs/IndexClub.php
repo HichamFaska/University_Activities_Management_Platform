@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Clubs;
 
+use App\Models\Club;
 use App\Services\ClubService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -16,6 +17,10 @@ class IndexClub extends Component {
 
     public string $search = '';
     public int $perPage = 10;
+
+    public function mount(): void {
+        $this->authorize('viewAny', Club::class);
+    }
 
     #[On('club-updated')]
     public function refreshClubs(): void {}

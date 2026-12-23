@@ -1,4 +1,14 @@
 <div class="space-y-6">
+    {{-- Breadcrumbs --}}
+    <flux:breadcrumbs>
+        <flux:breadcrumbs.item :href="route('dashboard')" wire:navigate>
+            Tableau de bord
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item>
+            Postes
+        </flux:breadcrumbs.item>
+    </flux:breadcrumbs>
+
     {{-- Header --}}
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="space-y-1">
@@ -11,14 +21,16 @@
                 {{ $positions->total() }} {{ \Illuminate\Support\Str::plural('poste', $positions->total()) }}
             </flux:badge>
 
-            <flux:button
-                :href="route('positions.create')"
-                variant="primary"
-                icon="plus"
-                wire:navigate
-            >
-                Créer un poste
-            </flux:button>
+            @can('create', \App\Models\Position::class)
+                <flux:button
+                    :href="route('positions.create')"
+                    variant="primary"
+                    icon="plus"
+                    wire:navigate
+                >
+                    Créer un poste
+                </flux:button>
+            @endcan
         </div>
     </div>
 
@@ -50,23 +62,27 @@
 
                         <flux:table.cell align="end">
                             <div class="flex items-center justify-end gap-2">
-                                <flux:button
-                                    :href="route('positions.permissions', $position)"
-                                    size="sm"
-                                    variant="subtle"
-                                    icon="key"
-                                    tooltip="Gérer les permissions"
-                                    wire:navigate
-                                />
+                                @can('assignPermissions', $position)
+                                    <flux:button
+                                        :href="route('positions.permissions', $position)"
+                                        size="sm"
+                                        variant="subtle"
+                                        icon="key"
+                                        tooltip="Gérer les permissions"
+                                        wire:navigate
+                                    />
+                                @endcan
 
-                                <flux:button
-                                    :href="route('positions.edit', $position)"
-                                    size="sm"
-                                    variant="subtle"
-                                    icon="pencil-square"
-                                    tooltip="Modifier le poste"
-                                    wire:navigate
-                                />
+                                @can('update', $position)
+                                    <flux:button
+                                        :href="route('positions.edit', $position)"
+                                        size="sm"
+                                        variant="subtle"
+                                        icon="pencil-square"
+                                        tooltip="Modifier le poste"
+                                        wire:navigate
+                                    />
+                                @endcan
 
                                 <livewire:positions.delete-position
                                     :position="$position"

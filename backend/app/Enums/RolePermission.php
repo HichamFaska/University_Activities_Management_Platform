@@ -6,6 +6,7 @@ enum RolePermission: string {
 
     // Users management
     case USERS_VIEW = 'users.view';
+    case USERS_VIEW_ALL = 'users.view_all';
     case USERS_CREATE = 'users.create';
     case USERS_BLOCK = 'users.block';
     case USERS_UNBLOCK = 'users.unblock';
@@ -20,6 +21,19 @@ enum RolePermission: string {
     case ROLES_DELETE = 'roles.delete';
     case ROLES_ASSIGN_PERMISSIONS = 'roles.assign_permissions';
 
+    // Positions management
+    case POSITIONS_VIEW = 'positions.view';
+    case POSITIONS_CREATE = 'positions.create';
+    case POSITIONS_UPDATE = 'positions.update';
+    case POSITIONS_DELETE = 'positions.delete';
+    case POSITIONS_ASSIGN_PERMISSIONS = 'positions.assign_permissions';
+
+    // Filieres management
+    case FILIERES_VIEW = 'filieres.view';
+    case FILIERES_CREATE = 'filieres.create';
+    case FILIERES_UPDATE = 'filieres.update';
+    case FILIERES_DELETE = 'filieres.delete';
+
     // Clubs management
     case CLUBS_VIEW = 'clubs.view';
     case CLUBS_CREATE = 'clubs.create';
@@ -32,15 +46,18 @@ enum RolePermission: string {
     case MEMBERS_UPDATE = 'members.update';
     case MEMBERS_DELETE = 'members.delete';
 
+    // Memberships management
+    case MEMBERSHIPS_VIEW = 'memberships.view';
+    case MEMBERSHIPS_REQUEST = 'memberships.request';
+
     // Activities management
     case ACTIVITIES_VIEW = 'activities.view';
     case ACTIVITIES_CREATE = 'activities.create';
     case ACTIVITIES_UPDATE = 'activities.update';
+    case ACTIVITIES_DELETE = 'activities.delete';
     case ACTIVITIES_SUBMIT = 'activities.submit';
     case ACTIVITIES_VALIDATE = 'activities.validate';
     case ACTIVITIES_REJECT = 'activities.reject';
-    case ACTIVITIES_TRACK = 'activities.track';
-    case ACTIVITIES_REPORT = 'activities.report';
     case ACTIVITIES_ARCHIVE = 'activities.archive';
 
     // Reservations management
@@ -48,5 +65,4 @@ enum RolePermission: string {
     case RESERVATIONS_CREATE = 'reservations.create';
     case RESERVATIONS_UPDATE = 'reservations.update';
     case RESERVATIONS_CANCEL = 'reservations.cancel';
-    case RESERVATIONS_PROCESS = 'reservations.process';
 }

@@ -18,6 +18,10 @@ class TrashedUsers extends Component {
 
     public string $search = '';
 
+    public function mount(): void {
+        $this->authorize('viewAny', User::class);
+    }
+
     #[On('user-restored')]
     public function refreshUsers(): void {}
 
@@ -27,6 +31,8 @@ class TrashedUsers extends Component {
 
     public function restore(string $uuid, UserService $userService): void {
         $user = User::onlyTrashed()->where('uuid', $uuid)->firstOrFail();
+
+        $this->authorize('restore', $user);
 
         $userService->restore($uuid);
 
@@ -42,6 +48,8 @@ class TrashedUsers extends Component {
 
     public function forceDelete(string $uuid, UserService $userService): void {
         $user = User::onlyTrashed()->where('uuid', $uuid)->firstOrFail();
+
+        $this->authorize('forceDelete', $user);
 
         $userService->forceDelete($uuid);
 

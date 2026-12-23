@@ -1,18 +1,30 @@
 <div class="space-y-6">
+    {{-- Breadcrumbs --}}
+    <flux:breadcrumbs>
+        <flux:breadcrumbs.item :href="route('dashboard')" wire:navigate>
+            Tableau de bord
+        </flux:breadcrumbs.item>
+        <flux:breadcrumbs.item>
+            Rôles et permissions
+        </flux:breadcrumbs.item>
+    </flux:breadcrumbs>
+
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="space-y-1">
             <flux:heading size="xl">Rôles et permissions</flux:heading>
             <flux:text>Consultez les rôles disponibles et accédez à leur modification.</flux:text>
         </div>
 
-        <flux:button
-            :href="route('roles.create')"
-            variant="primary"
-            icon="plus"
-            wire:navigate
-        >
-            Créer un rôle
-        </flux:button>
+        @can('create', \App\Models\Role::class)
+            <flux:button
+                :href="route('roles.create')"
+                variant="primary"
+                icon="plus"
+                wire:navigate
+            >
+                Créer un rôle
+            </flux:button>
+        @endcan
     </div>
 
     <flux:card>
@@ -44,21 +56,25 @@
 
                         <flux:table.cell align="end">
                             <div class="flex items-center justify-end gap-2">
-                                <flux:button
-                                    :href="route('roles.permissions', $role)"
-                                    size="sm"
-                                    variant="subtle"
-                                    icon="key"
-                                    wire:navigate
-                                ></flux:button>
+                                @can('assignPermissions', $role)
+                                    <flux:button
+                                        :href="route('roles.permissions', $role)"
+                                        size="sm"
+                                        variant="subtle"
+                                        icon="key"
+                                        wire:navigate
+                                    ></flux:button>
+                                @endcan
 
-                                <flux:button
-                                    :href="route('roles.edit', $role)"
-                                    size="sm"
-                                    variant="subtle"
-                                    icon="pencil-square"
-                                    wire:navigate
-                                ></flux:button>
+                                @can('update', $role)
+                                    <flux:button
+                                        :href="route('roles.edit', $role)"
+                                        size="sm"
+                                        variant="subtle"
+                                        icon="pencil-square"
+                                        wire:navigate
+                                    ></flux:button>
+                                @endcan
 
                                 <livewire:roles.delete-role :role="$role" :key="'delete-role-'.$role->id" />
                             </div>

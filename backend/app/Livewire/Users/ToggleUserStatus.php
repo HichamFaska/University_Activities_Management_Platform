@@ -26,6 +26,8 @@ class ToggleUserStatus extends Component {
             return;
         }
 
+        $this->authorize($this->user->isActive() ? 'block' : 'unblock', $this->user);
+
         $this->user = $userService->toggleStatus($this->user);
 
         $this->modal('toggle-user-status-'.$this->user->uuid)->close();

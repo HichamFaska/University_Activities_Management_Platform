@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Filieres;
 
+use App\Models\Filiere;
 use App\Services\FiliereService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -17,13 +18,18 @@ class IndexFiliere extends Component {
     public string $search = '';
     public int $perPage = 10;
 
+    public function mount(): void {
+        $this->authorize('viewAny', Filiere::class);
+    }
+
+    #[On('filiere-created')]
     #[On('filiere-updated')]
+    #[On('filiere-deleted')]
     public function refreshFilieres(): void {}
 
     public function updatedSearch(): void {
         $this->resetPage();
     }
-
     public function resetFilters(): void {
         $this->reset('search');
         $this->resetPage();

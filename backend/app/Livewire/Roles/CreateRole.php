@@ -3,6 +3,7 @@
 namespace App\Livewire\Roles;
 
 use App\Livewire\Forms\CreateRoleForm;
+use App\Models\Role;
 use App\Services\RoleService;
 use Flux\Flux;
 use Livewire\Attributes\Layout;
@@ -13,7 +14,13 @@ class CreateRole extends Component {
 
     public CreateRoleForm $form;
 
+    public function mount(): void {
+        $this->authorize('create', Role::class);
+    }
+
     public function save(RoleService $roleService): void {
+        $this->authorize('create', Role::class);
+
         $validated = $this->form->validate();
 
         $role = $roleService->create($validated);

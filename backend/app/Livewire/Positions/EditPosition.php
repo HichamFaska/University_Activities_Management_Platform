@@ -17,11 +17,15 @@ class EditPosition extends Component {
     public EditPositionForm $form;
 
     public function mount(Position $position): void {
+        $this->authorize('update', $position);
+
         $this->position = $position;
         $this->form->setPosition($position);
     }
 
     public function save(PositionService $positionService): void {
+        $this->authorize('update', $this->position);
+
         $validated = $this->form->validate();
 
         $this->position = $positionService->update($this->position, $validated);

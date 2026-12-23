@@ -1,4 +1,19 @@
 <div class="space-y-6">
+    {{-- Breadcrumbs --}}
+    <flux:breadcrumbs>
+        <flux:breadcrumbs.item :href="route('dashboard')" wire:navigate>
+            Tableau de bord
+        </flux:breadcrumbs.item>
+        @can('viewAny', \App\Models\User::class)
+            <flux:breadcrumbs.item :href="route('users.index')" wire:navigate>
+                Utilisateurs
+            </flux:breadcrumbs.item>
+        @endcan
+        <flux:breadcrumbs.item>
+            Corbeille
+        </flux:breadcrumbs.item>
+    </flux:breadcrumbs>
+
     {{-- Header --}}
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="space-y-1">
@@ -10,15 +25,6 @@
             <flux:badge size="sm" color="zinc" icon="trash">
                 {{ $users->total() }} {{ \Illuminate\Support\Str::plural('compte', $users->total()) }}
             </flux:badge>
-
-            <flux:button
-                :href="route('users.index')"
-                variant="ghost"
-                icon="arrow-left"
-                wire:navigate
-            >
-                Retour aux utilisateurs
-            </flux:button>
         </div>
     </div>
 
@@ -92,6 +98,7 @@
 
                         <flux:table.cell align="end">
                             <div class="flex items-center justify-end gap-2">
+                                @can('restore', $user)
                                 <flux:button
                                     size="sm"
                                     variant="subtle"
@@ -101,7 +108,9 @@
                                     wire:loading.attr="disabled"
                                     wire:target="restore('{{ $user->uuid }}')"
                                 />
+                                @endcan
 
+                                @can('forceDelete', $user)
                                 <flux:modal.trigger name="force-delete-user-{{ $user->uuid }}">
                                     <flux:button
                                         size="sm"
@@ -148,6 +157,7 @@
                                     </div>
                                 </div>
                             </flux:modal>
+                                @endcan
                         </flux:table.cell>
                     </flux:table.row>
                 @empty

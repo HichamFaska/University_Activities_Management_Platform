@@ -17,6 +17,8 @@ class DeleteClub extends Component {
     }
 
     public function delete(ClubService $clubService): void {
+        $this->authorize('delete', $this->club);
+
         $name = $this->club->name;
 
         $clubService->delete($this->club);

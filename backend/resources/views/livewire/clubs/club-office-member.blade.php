@@ -1,4 +1,28 @@
 <div class="space-y-6">
+    {{-- Breadcrumbs --}}
+    <flux:breadcrumbs>
+        <flux:breadcrumbs.item :href="route('dashboard')" wire:navigate>
+            Tableau de bord
+        </flux:breadcrumbs.item>
+        @can('viewAny', \App\Models\Club::class)
+            <flux:breadcrumbs.item :href="route('clubs.index')" wire:navigate>
+                Clubs
+            </flux:breadcrumbs.item>
+        @endcan
+        @can('view', $club)
+            <flux:breadcrumbs.item :href="route('clubs.show', $club)" wire:navigate>
+                {{ $club->name }}
+            </flux:breadcrumbs.item>
+        @else
+            <flux:breadcrumbs.item>
+                {{ $club->name }}
+            </flux:breadcrumbs.item>
+        @endcan
+        <flux:breadcrumbs.item>
+            Bureau
+        </flux:breadcrumbs.item>
+    </flux:breadcrumbs>
+
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="space-y-1">
             <flux:heading size="xl">{{ $club->name }}</flux:heading>
@@ -19,19 +43,30 @@
             >
                 Présentation
             </flux:link>
-            <flux:link
-                :href="route('clubs.members', $club)"
-                class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
-                wire:navigate
-            >
-                Membres
-            </flux:link>
+            @can('viewMembers', $club)
+                <flux:link
+                    :href="route('clubs.members', $club)"
+                    class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
+                    wire:navigate
+                >
+                    Membres
+                </flux:link>
+            @endcan
             <span
                 class="-mb-px whitespace-nowrap border-b-2 border-zinc-900 pb-3 text-sm font-semibold text-zinc-900 dark:border-white dark:text-white"
                 aria-current="page"
             >
                 Bureau
             </span>
+            @can('viewMembershipRequests', $club)
+                <flux:link
+                    :href="route('clubs.requests', $club)"
+                    class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
+                    wire:navigate
+                >
+                    Demandes
+                </flux:link>
+            @endcan
         </nav>
     </div>
 

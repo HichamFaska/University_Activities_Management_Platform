@@ -16,6 +16,8 @@ class DeletePosition extends Component {
     }
 
     public function delete(PositionService $positionService): void {
+        $this->authorize('delete', $this->position);
+
         if (! $positionService->delete($this->position)) {
             $this->modal('delete-position-'.$this->position->id)->close();
 

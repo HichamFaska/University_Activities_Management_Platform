@@ -20,11 +20,124 @@ class RolePermissionSeeder extends Seeder {
         $permissions = [
 
             UserRole::ADMIN->value => [
+                
                 RolePermission::USERS_VIEW->value,
+                RolePermission::USERS_VIEW_ALL->value,
                 RolePermission::USERS_CREATE->value,
                 RolePermission::USERS_BLOCK->value,
                 RolePermission::USERS_UNBLOCK->value,
                 RolePermission::USERS_DELETE->value,
+                RolePermission::USERS_UPDATE->value, // ???
+                RolePermission::USERS_ASSIGN_ROLES->value,
+
+                RolePermission::ROLES_VIEW->value,
+                RolePermission::ROLES_CREATE->value,
+                RolePermission::ROLES_UPDATE->value,
+                RolePermission::ROLES_DELETE->value,
+                RolePermission::ROLES_ASSIGN_PERMISSIONS->value, // ??
+
+                RolePermission::POSITIONS_VIEW->value,
+                RolePermission::POSITIONS_CREATE->value,
+                RolePermission::POSITIONS_UPDATE->value,
+                RolePermission::POSITIONS_DELETE->value,
+                RolePermission::POSITIONS_ASSIGN_PERMISSIONS->value,
+
+                RolePermission::FILIERES_VIEW->value,
+                RolePermission::FILIERES_CREATE->value,
+                RolePermission::FILIERES_UPDATE->value,
+                RolePermission::FILIERES_DELETE->value,
+
+                RolePermission::CLUBS_VIEW->value,
+                
+                RolePermission::MEMBERS_VIEW->value,
+                RolePermission::MEMBERSHIPS_VIEW->value,
+                
+                RolePermission::ACTIVITIES_VIEW->value,
+                
+                RolePermission::RESERVATIONS_VIEW->value,
+                RolePermission::RESERVATIONS_CREATE->value,
+                RolePermission::RESERVATIONS_UPDATE->value,
+                RolePermission::RESERVATIONS_CANCEL->value,
+            ],
+
+            UserRole::USER->value => [
+                RolePermission::USERS_VIEW->value,
+
+                RolePermission::CLUBS_VIEW->value,
+
+                RolePermission::MEMBERS_VIEW->value,
+                RolePermission::MEMBERSHIPS_REQUEST->value,
+
+                RolePermission::ACTIVITIES_VIEW->value,
+
+                RolePermission::RESERVATIONS_VIEW->value,
+            ],
+
+            UserRole::SPONSOR->value => [
+                RolePermission::USERS_VIEW->value,
+
+                RolePermission::CLUBS_VIEW->value,
+
+                RolePermission::MEMBERS_VIEW->value,
+
+                RolePermission::ACTIVITIES_VIEW->value,
+                RolePermission::ACTIVITIES_VALIDATE->value,
+                RolePermission::ACTIVITIES_REJECT->value,
+            ],
+
+            UserRole::ADE->value => [
+                RolePermission::USERS_VIEW->value,
+
+                RolePermission::CLUBS_VIEW->value,
+                RolePermission::MEMBERS_VIEW->value,
+
+                RolePermission::ACTIVITIES_VIEW->value,
+                RolePermission::ACTIVITIES_VALIDATE->value,
+                RolePermission::ACTIVITIES_REJECT->value,
+            ],
+
+            UserRole::EXTRACURRICULAR_MANAGER->value => [
+                RolePermission::USERS_VIEW->value,
+
+                RolePermission::CLUBS_VIEW->value,
+                RolePermission::CLUBS_CREATE->value,
+                RolePermission::CLUBS_UPDATE->value,
+                RolePermission::CLUBS_DELETE->value,
+
+                RolePermission::MEMBERS_VIEW->value,
+                RolePermission::MEMBERS_CREATE->value,
+                RolePermission::MEMBERS_UPDATE->value,
+                RolePermission::MEMBERS_DELETE->value,
+                RolePermission::MEMBERSHIPS_VIEW->value,
+
+                RolePermission::ACTIVITIES_VIEW->value,
+                RolePermission::ACTIVITIES_VALIDATE->value,
+                RolePermission::ACTIVITIES_REJECT->value,
+            ],
+
+            UserRole::VICE_DIRECTOR->value => [
+                RolePermission::USERS_VIEW->value,
+
+                RolePermission::CLUBS_VIEW->value,
+
+                RolePermission::MEMBERS_VIEW->value,
+
+                RolePermission::ACTIVITIES_VIEW->value,
+                RolePermission::ACTIVITIES_VALIDATE->value,
+                RolePermission::ACTIVITIES_REJECT->value,
+            ],
+
+            UserRole::GENERAL_SECRETARY->value => [
+                RolePermission::USERS_VIEW->value,
+
+                RolePermission::CLUBS_VIEW->value,
+
+                RolePermission::MEMBERS_VIEW->value,
+                
+                RolePermission::ACTIVITIES_VIEW->value,
+                RolePermission::ACTIVITIES_VALIDATE->value,
+                RolePermission::ACTIVITIES_REJECT->value,
+                RolePermission::ACTIVITIES_ARCHIVE->value,
             ],
         ];
 
@@ -35,7 +148,7 @@ class RolePermissionSeeder extends Seeder {
                 ->pluck('id')
                 ->all();
 
-            $this->rolePermissionService->syncWithoutDetaching($role, $permissionIds);
+            $this->rolePermissionService->sync($role, $permissionIds);
         }
     }
 }

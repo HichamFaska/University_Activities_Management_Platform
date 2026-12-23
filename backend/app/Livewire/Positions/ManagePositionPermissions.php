@@ -18,6 +18,8 @@ class ManagePositionPermissions extends Component {
     public AssignPositionPermissionsForm $form;
 
     public function mount(Position $position): void {
+        $this->authorize('view', $position);
+
         $this->position = $position;
         $this->form->permissions = $position->permissions()
             ->pluck('permissions.id')
@@ -26,6 +28,8 @@ class ManagePositionPermissions extends Component {
     }
 
     public function save(PositionPermissionService $positionPermissionService): void {
+        $this->authorize('assignPermissions', $this->position);
+
         $validated = $this->form->validate();
 
         $positionPermissionService->sync($this->position, $validated['permissions']);

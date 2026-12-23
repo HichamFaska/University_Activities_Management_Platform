@@ -26,6 +26,8 @@ class DeleteActivity extends Component {
     }
 
     public function delete(ActivityService $activityService): void {
+        $this->authorize('delete', $this->activity);
+
         $title = $this->activity->title;
 
         $activityService->delete($this->activity);

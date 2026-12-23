@@ -21,6 +21,18 @@ class ChangeUserRole extends Component {
     }
 
     public function confirm(): void {
+        if ($this->user->is(auth()->user())) {
+            Flux::toast(
+                heading: 'Action impossible',
+                text: 'Vous ne pouvez pas modifier le rôle de votre propre compte.',
+                variant: 'warning'
+            );
+
+            return;
+        }
+
+        $this->authorize('assignRoles', $this->user);
+
         $this->form->validateOnly('roleId');
 
         $this->form->reset('confirmation');
@@ -29,6 +41,18 @@ class ChangeUserRole extends Component {
     }
 
     public function save(UserService $userService): void {
+        if ($this->user->is(auth()->user())) {
+            Flux::toast(
+                heading: 'Action impossible',
+                text: 'Vous ne pouvez pas modifier le rôle de votre propre compte.',
+                variant: 'warning'
+            );
+
+            return;
+        }
+
+        $this->authorize('assignRoles', $this->user);
+
         $validated = $this->form->validate();
 
         $this->user = $userService->changeRole($this->user, $validated['roleId']);
