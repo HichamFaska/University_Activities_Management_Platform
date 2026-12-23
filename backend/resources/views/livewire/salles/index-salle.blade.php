@@ -11,14 +11,16 @@
                 {{ $salles->total() }} {{ \Illuminate\Support\Str::plural('salle', $salles->total()) }}
             </flux:badge>
 
-            <flux:button
-                :href="route('salles.create')"
-                variant="primary"
-                icon="plus"
-                wire:navigate
-            >
-                Créer une salle
-            </flux:button>
+            @can('create', \App\Models\Salle::class)
+                <flux:button
+                    :href="route('salles.create')"
+                    variant="primary"
+                    icon="plus"
+                    wire:navigate
+                >
+                    Créer une salle
+                </flux:button>
+            @endcan
         </div>
     </div>
 
@@ -88,7 +90,9 @@
                 <flux:table.column align="center">Capacité</flux:table.column>
                 <flux:table.column>Localisation</flux:table.column>
                 <flux:table.column align="center">Disponibilité</flux:table.column>
-                <flux:table.column align="end">Actions</flux:table.column>
+                @canany(['salles.update', 'salles.delete'])
+                    <flux:table.column align="end">Actions</flux:table.column>
+                @endcanany
             </flux:table.columns>
 
             <flux:table.rows>
@@ -140,33 +144,29 @@
                             @endif
                         </flux:table.cell>
 
+                        @canany(['salles.update', 'salles.delete'])
                         <flux:table.cell align="end">
                             <div class="flex items-center justify-end gap-2">
-                                <flux:button
-                                    wire:click="toggleAvailability({{ $salle->id }})"
-                                    size="sm"
-                                    variant="subtle"
-                                    :icon="$salle->is_available ? 'no-symbol' : 'check-circle'"
-                                    :tooltip="$salle->is_available ? 'Marquer indisponible' : 'Marquer disponible'"
-                                />
+                                @can('update', $salle)
+                                    <flux:button
+                                        wire:click="toggleAvailability({{ $salle->id }})"
+                                        size="sm"
+                                        variant="subtle"
+                                        :icon="$salle->is_available ? 'no-symbol' : 'check-circle'"
+                                        :tooltip="$salle->is_available ? 'Marquer indisponible' : 'Marquer disponible'"
+                                    />
+                                @endcan
 
-                                <flux:button
-                                    :href="route('salles.show', $salle)"
-                                    size="sm"
-                                    variant="subtle"
-                                    icon="eye"
-                                    tooltip="Voir les détails"
-                                    wire:navigate
-                                />
-
-                                <flux:button
-                                    :href="route('salles.edit', $salle)"
-                                    size="sm"
-                                    variant="subtle"
-                                    icon="pencil-square"
-                                    tooltip="Modifier la salle"
-                                    wire:navigate
-                                />
+                                @can('update', $salle)
+                                    <flux:button
+                                        :href="route('salles.edit', $salle)"
+                                        size="sm"
+                                        variant="subtle"
+                                        icon="pencil-square"
+                                        tooltip="Modifier la salle"
+                                        wire:navigate
+                                    />
+                                @endcan
 
                                 <livewire:salles.delete-salle
                                     :salle="$salle"
@@ -174,6 +174,7 @@
                                 />
                             </div>
                         </flux:table.cell>
+                        @endcanany
                     </flux:table.row>
                 @empty
                     <flux:table.row>
@@ -184,14 +185,14 @@
                                 <flux:heading size="lg">Aucune salle</flux:heading>
 
                                 <flux:text class="mt-1">
-                                    @if ($search !== '' || $type !== '' || $isAvailable !== null)
+                                    @if ($search !== '' || $type !== '' || $isAvailable !== '')
                                         Aucune salle ne correspond à vos critères de recherche.
                                     @else
                                         Commencez par créer votre première salle.
                                     @endif
                                 </flux:text>
 
-                                @if ($search !== '' || $type !== '' || $isAvailable !== null)
+                                @if ($search !== '' || $type !== '' || $isAvailable !== '')
                                     <flux:button
                                         wire:click="resetFilters"
                                         variant="subtle"
