@@ -32,11 +32,16 @@ use App\Livewire\Users\ShowUser;
 use App\Livewire\Users\TrashedUsers;
 use App\Livewire\Users\UserIndex;
 use App\Livewire\Filieres\IndexFiliere;
+use App\Livewire\Salles\CreateSalle;
+use App\Livewire\Salles\EditSalle;
+use App\Livewire\Salles\IndexSalle;
+use App\Livewire\Salles\ShowSalle;
 use App\Models\Activity;
 use App\Models\Club;
 use App\Models\Filiere;
 use App\Models\Position;
 use App\Models\Role;
+use App\Models\Salle;
 use App\Models\User;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
@@ -116,6 +121,19 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/filieres', IndexFiliere::class)
         ->middleware('can:viewAny,'.Filiere::class)
         ->name('filieres.index');
+
+    Route::get('/salles', IndexSalle::class)
+        ->middleware('can:viewAny,'.Salle::class)
+        ->name('salles.index');
+    Route::get('/salles/create', CreateSalle::class)
+        ->middleware('can:create,'.Salle::class)
+        ->name('salles.create');
+    Route::get('/salles/{salle}', ShowSalle::class)
+        ->middleware('can:view,salle')
+        ->name('salles.show');
+    Route::get('/salles/{salle}/edit', EditSalle::class)
+        ->middleware('can:update,salle')
+        ->name('salles.edit');
 
     Route::get('/users', UserIndex::class)
         ->middleware('can:viewAny,'.User::class)

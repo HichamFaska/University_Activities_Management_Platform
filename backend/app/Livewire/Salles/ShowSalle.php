@@ -16,6 +16,8 @@ class ShowSalle extends Component {
     public Salle $salle;
 
     public function mount(Salle $salle): void {
+        $this->authorize('view', $salle);
+
         $this->salle = $salle;
     }
 
@@ -25,6 +27,8 @@ class ShowSalle extends Component {
     }
 
     public function toggleAvailability(SalleService $salleService): void {
+        $this->authorize('update', $this->salle);
+
         $this->salle = $salleService->toggleAvailability($this->salle);
 
         Flux::toast(

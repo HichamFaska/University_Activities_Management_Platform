@@ -47,6 +47,11 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::FILIERES_UPDATE->value,
                 RolePermission::FILIERES_DELETE->value,
 
+                RolePermission::SALLES_VIEW->value,
+                RolePermission::SALLES_CREATE->value,
+                RolePermission::SALLES_UPDATE->value,
+                RolePermission::SALLES_DELETE->value,
+
                 RolePermission::CLUBS_VIEW->value,
                 
                 RolePermission::MEMBERS_VIEW->value,
@@ -63,6 +68,8 @@ class RolePermissionSeeder extends Seeder {
             UserRole::USER->value => [
                 RolePermission::USERS_VIEW->value,
 
+                RolePermission::SALLES_VIEW->value,
+
                 RolePermission::CLUBS_VIEW->value,
 
                 RolePermission::MEMBERS_VIEW->value,
@@ -76,6 +83,8 @@ class RolePermissionSeeder extends Seeder {
             UserRole::SPONSOR->value => [
                 RolePermission::USERS_VIEW->value,
 
+                RolePermission::SALLES_VIEW->value,
+
                 RolePermission::CLUBS_VIEW->value,
 
                 RolePermission::MEMBERS_VIEW->value,
@@ -88,6 +97,8 @@ class RolePermissionSeeder extends Seeder {
             UserRole::ADE->value => [
                 RolePermission::USERS_VIEW->value,
 
+                RolePermission::SALLES_VIEW->value,
+
                 RolePermission::CLUBS_VIEW->value,
                 RolePermission::MEMBERS_VIEW->value,
 
@@ -98,6 +109,8 @@ class RolePermissionSeeder extends Seeder {
 
             UserRole::EXTRACURRICULAR_MANAGER->value => [
                 RolePermission::USERS_VIEW->value,
+
+                RolePermission::SALLES_VIEW->value,
 
                 RolePermission::CLUBS_VIEW->value,
                 RolePermission::CLUBS_CREATE->value,
@@ -118,6 +131,8 @@ class RolePermissionSeeder extends Seeder {
             UserRole::VICE_DIRECTOR->value => [
                 RolePermission::USERS_VIEW->value,
 
+                RolePermission::SALLES_VIEW->value,
+
                 RolePermission::CLUBS_VIEW->value,
 
                 RolePermission::MEMBERS_VIEW->value,
@@ -129,6 +144,8 @@ class RolePermissionSeeder extends Seeder {
 
             UserRole::GENERAL_SECRETARY->value => [
                 RolePermission::USERS_VIEW->value,
+
+                RolePermission::SALLES_VIEW->value,
 
                 RolePermission::CLUBS_VIEW->value,
 

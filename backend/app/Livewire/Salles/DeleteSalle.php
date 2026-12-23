@@ -26,6 +26,8 @@ class DeleteSalle extends Component {
     }
 
     public function delete(SalleService $salleService): void {
+        $this->authorize('delete', $this->salle);
+
         $name = $this->salle->name;
 
         $salleService->delete($this->salle);

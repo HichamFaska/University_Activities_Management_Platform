@@ -19,8 +19,12 @@ class IndexSalle extends Component {
 
     public string $search = '';
     public string $type = '';
-    public ?bool $isAvailable = null;
+    public string $isAvailable = '';
     public int $perPage = 10;
+
+    public function mount(): void {
+        $this->authorize('viewAny', Salle::class);
+    }
 
     #[On('salle-created')]
     #[On('salle-updated')]
@@ -39,6 +43,8 @@ class IndexSalle extends Component {
     }
 
     public function toggleAvailability(Salle $salle, SalleService $salleService): void {
+        $this->authorize('update', $salle);
+
         $salle = $salleService->toggleAvailability($salle);
 
         Flux::toast(
@@ -54,7 +60,11 @@ class IndexSalle extends Component {
             'salles' => $salleService->paginate([
                 'search' => $this->search,
                 'type' => $this->type,
-                'is_available' => $this->isAvailable,
+                'is_available' => match ($this->isAvailable) {
+                    '1' => true,
+                    '0' => false,
+                    default => null,
+                },
             ], $this->perPage),
             'types' => SalleType::cases(),
         ]);

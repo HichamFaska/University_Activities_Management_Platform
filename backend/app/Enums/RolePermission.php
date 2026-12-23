@@ -34,6 +34,12 @@ enum RolePermission: string {
     case FILIERES_UPDATE = 'filieres.update';
     case FILIERES_DELETE = 'filieres.delete';
 
+    // Salles management
+    case SALLES_VIEW = 'salles.view';
+    case SALLES_CREATE = 'salles.create';
+    case SALLES_UPDATE = 'salles.update';
+    case SALLES_DELETE = 'salles.delete';
+
     // Clubs management
     case CLUBS_VIEW = 'clubs.view';
     case CLUBS_CREATE = 'clubs.create';

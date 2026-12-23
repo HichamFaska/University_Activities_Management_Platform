@@ -7,6 +7,7 @@ return [
         'roles' => 'Rôles',
         'positions' => 'Postes',
         'filieres' => 'Filières',
+        'salles' => 'Salles',
         'clubs' => 'Clubs',
         'members' => 'Membres',
         'memberships' => 'Adhésions',
@@ -46,6 +47,13 @@ return [
         'create' => 'Créer une filière',
         'update' => 'Modifier une filière',
         'delete' => 'Supprimer une filière',
+    ],
+
+    'salles' => [
+        'view' => 'Voir les salles',
+        'create' => 'Créer une salle',
+        'update' => 'Modifier une salle',
+        'delete' => 'Supprimer une salle',
     ],
 
     'clubs' => [
