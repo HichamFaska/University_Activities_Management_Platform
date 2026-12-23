@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Livewire\Roles;
 
+use App\Enums\RolePermission;
 use App\Livewire\Roles\DeleteRole;
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\Authorization\Role\RolePermissionCacheService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -22,7 +25,7 @@ class DeleteRoleTest extends TestCase
 
     public function test_delete_role_modal_is_rendered_with_cancel_and_confirm_actions(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs($this->createAuthorizedUser());
 
         $role = Role::create(['name' => 'moderator']);
 
@@ -38,7 +41,7 @@ class DeleteRoleTest extends TestCase
 
     public function test_role_is_deleted_after_confirmation(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs($this->createAuthorizedUser());
 
         $role = Role::create(['name' => 'moderator']);
 
@@ -52,7 +55,7 @@ class DeleteRoleTest extends TestCase
 
     public function test_role_with_users_is_not_deleted_and_a_warning_is_shown(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs($this->createAuthorizedUser());
 
         $role = Role::create(['name' => 'moderator']);
         User::factory()->create(['role_id' => $role->id]);
@@ -65,9 +68,22 @@ class DeleteRoleTest extends TestCase
         $this->assertDatabaseHas('roles', ['id' => $role->id]);
     }
 
-    public function test_role_with_trashed_users_is_not_deleted_and_a_warning_is_shown(): void
+    public function test_an_unauthorized_user_cannot_delete_a_role(): void
     {
         $this->actingAs(User::factory()->create());
+
+        $role = Role::create(['name' => 'moderator']);
+
+        Livewire::test(DeleteRole::class, ['role' => $role])
+            ->call('delete')
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('roles', ['id' => $role->id]);
+    }
+
+    public function test_role_with_trashed_users_is_not_deleted_and_a_warning_is_shown(): void
+    {
+        $this->actingAs($this->createAuthorizedUser());
 
         $role = Role::create(['name' => 'moderator']);
         $trashedUser = User::factory()->create(['role_id' => $role->id]);
@@ -79,5 +95,17 @@ class DeleteRoleTest extends TestCase
             ->assertNotDispatched('role-deleted');
 
         $this->assertDatabaseHas('roles', ['id' => $role->id]);
+    }
+
+    private function createAuthorizedUser(): User
+    {
+        $role = Role::create(['name' => 'Role '.uniqid()]);
+
+        $permission = Permission::firstOrCreate(['name' => RolePermission::ROLES_DELETE->value]);
+        $role->permissions()->attach($permission);
+
+        app(RolePermissionCacheService::class)->forget($role);
+
+        return User::factory()->create(['role_id' => $role->id]);
     }
 }

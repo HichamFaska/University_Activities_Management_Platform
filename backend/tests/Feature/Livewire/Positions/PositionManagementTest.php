@@ -2,13 +2,17 @@
 
 namespace Tests\Feature\Livewire\Positions;
 
+use App\Enums\RolePermission;
+use App\Enums\UserRole;
 use App\Livewire\Positions\CreatePosition;
 use App\Livewire\Positions\DeletePosition;
 use App\Livewire\Positions\EditPosition;
 use App\Livewire\Positions\IndexPosition;
 use App\Models\Permission;
 use App\Models\Position;
+use App\Models\Role;
 use App\Models\User;
+use App\Services\Authorization\Role\RolePermissionCacheService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -126,7 +130,51 @@ class PositionManagementTest extends TestCase {
         ]);
     }
 
+    public function test_users_without_position_permissions_cannot_manage_positions(): void
+    {
+        $user = User::factory()->create();
+        $position = Position::create(['name' => 'Président']);
+
+        $this->actingAs($user)
+            ->get(route('positions.index'))
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->get(route('positions.create'))
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->get(route('positions.edit', $position))
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->get(route('positions.permissions', $position))
+            ->assertForbidden();
+
+        Livewire::actingAs($user)
+            ->test(DeletePosition::class, ['position' => $position])
+            ->call('delete')
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('positions', ['id' => $position->id]);
+    }
+
     private function createAdministrator(): User {
+        $role = Role::firstOrCreate(['name' => UserRole::ADMIN->value]);
+
+        foreach ([
+            RolePermission::POSITIONS_VIEW,
+            RolePermission::POSITIONS_CREATE,
+            RolePermission::POSITIONS_UPDATE,
+            RolePermission::POSITIONS_DELETE,
+            RolePermission::POSITIONS_ASSIGN_PERMISSIONS,
+        ] as $permission) {
+            $model = Permission::firstOrCreate(['name' => $permission->value]);
+            $role->permissions()->syncWithoutDetaching([$model->id]);
+        }
+
+        app(RolePermissionCacheService::class)->forget($role);
+
         return User::factory()->admin()->create();
     }
 }

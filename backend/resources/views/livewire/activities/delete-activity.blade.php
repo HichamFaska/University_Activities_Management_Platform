@@ -1,4 +1,5 @@
 <div>
+    @can('delete', $activity)
     <flux:modal.trigger name="delete-activity-{{ $activity->id }}">
         @if ($inMenu)
             <flux:menu.item variant="danger" icon="trash">
@@ -55,4 +56,5 @@
             </div>
         </flux:modal>
     @endteleport
+    @endcan
 </div>

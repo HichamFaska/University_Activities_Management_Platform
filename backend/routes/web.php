@@ -11,6 +11,7 @@ use App\Livewire\Auth\PasswordUpdated;
 use App\Livewire\Auth\Register;
 use App\Livewire\Auth\VerifyEmail;
 use App\Livewire\Clubs\ClubMembers;
+use App\Livewire\Clubs\ClubMembershipRequests;
 use App\Livewire\Clubs\ClubOfficeMember;
 use App\Livewire\Clubs\CreateClub;
 use App\Livewire\Clubs\EditClub;
@@ -31,6 +32,11 @@ use App\Livewire\Users\ShowUser;
 use App\Livewire\Users\TrashedUsers;
 use App\Livewire\Users\UserIndex;
 use App\Livewire\Filieres\IndexFiliere;
+use App\Models\Activity;
+use App\Models\Club;
+use App\Models\Position;
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -71,32 +77,79 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
     Route::get('/profile', EditProfile::class)->name('profile');
 
-    Route::get('/clubs', IndexClub::class)->name('clubs.index');
-    Route::get('/clubs/create', CreateClub::class)->name('clubs.create');
-    Route::get('/clubs/{club}/members', ClubMembers::class)->name('clubs.members');
-    Route::get('/clubs/{club}/office', ClubOfficeMember::class)->name('clubs.office');
-    Route::get('/clubs/{club}', ShowClub::class)->name('clubs.show');
-    Route::get('/clubs/{club}/edit', EditClub::class)->name('clubs.edit');
+    Route::get('/clubs', IndexClub::class)
+        ->middleware('can:viewAny,'.Club::class)
+        ->name('clubs.index');
+    Route::get('/clubs/create', CreateClub::class)
+        ->middleware('can:create,'.Club::class)
+        ->name('clubs.create');
+    Route::get('/clubs/{club}/members', ClubMembers::class)
+        ->middleware('can:viewMembers,club')
+        ->name('clubs.members');
+    Route::get('/clubs/{club}/office', ClubOfficeMember::class)
+        ->middleware('can:viewMembers,club')
+        ->name('clubs.office');
+    Route::get('/clubs/{club}/requests', ClubMembershipRequests::class)
+        ->middleware('can:viewMembershipRequests,club')
+        ->name('clubs.requests');
+    Route::get('/clubs/{club}', ShowClub::class)
+        ->middleware('can:view,club')
+        ->name('clubs.show');
+    Route::get('/clubs/{club}/edit', EditClub::class)
+        ->middleware('can:update,club')
+        ->name('clubs.edit');
 
-    Route::get('/activities', IndexActivity::class)->name('activities.index');
-    Route::get('/activities/create', CreateActivity::class)->name('activities.create');
-    Route::get('/activities/{activity}', ShowActivity::class)->name('activities.show');
-    Route::get('/activities/{activity}/edit', EditActivity::class)->name('activities.edit');
+    Route::get('/activities', IndexActivity::class)
+        ->middleware('can:viewAny,'.Activity::class)
+        ->name('activities.index');
+    Route::get('/activities/create', CreateActivity::class)
+        ->middleware('can:create,'.Activity::class)
+        ->name('activities.create');
+    Route::get('/activities/{activity}', ShowActivity::class)
+        ->middleware('can:view,activity')
+        ->name('activities.show');
+    Route::get('/activities/{activity}/edit', EditActivity::class)
+        ->middleware('can:update,activity')
+        ->name('activities.edit');
 
     Route::get('/filieres', IndexFiliere::class)->name('filieres.index');
 
-    Route::get('/users', UserIndex::class)->name('users.index');
-    Route::get('/users/trash', TrashedUsers::class)->name('users.trash');
-    Route::get('/users/{user}', ShowUser::class)->name('users.show');
-    Route::get('/users/{user}/edit', EditUser::class)->name('users.edit');
+    Route::get('/users', UserIndex::class)
+        ->middleware('can:viewAny,'.User::class)
+        ->name('users.index');
+    Route::get('/users/trash', TrashedUsers::class)
+        ->middleware('can:viewAny,'.User::class)
+        ->name('users.trash');
+    Route::get('/users/{user}', ShowUser::class)
+        ->middleware('can:view,user')
+        ->name('users.show');
+    Route::get('/users/{user}/edit', EditUser::class)
+        ->middleware('can:update,user')
+        ->name('users.edit');
 
-    Route::get('/positions', IndexPosition::class)->name('positions.index');
-    Route::get('/positions/create', CreatePosition::class)->name('positions.create');
-    Route::get('/positions/{position}/edit', EditPosition::class)->name('positions.edit');
-    Route::get('/positions/{position}/permissions', ManagePositionPermissions::class)->name('positions.permissions');
+    Route::get('/positions', IndexPosition::class)
+        ->middleware('can:viewAny,'.Position::class)
+        ->name('positions.index');
+    Route::get('/positions/create', CreatePosition::class)
+        ->middleware('can:create,'.Position::class)
+        ->name('positions.create');
+    Route::get('/positions/{position}/edit', EditPosition::class)
+        ->middleware('can:update,position')
+        ->name('positions.edit');
+    Route::get('/positions/{position}/permissions', ManagePositionPermissions::class)
+        ->middleware('can:view,position')
+        ->name('positions.permissions');
 
-    Route::get('/roles', IndexRole::class)->name('roles.index');
-    Route::get('/roles/create', CreateRole::class)->name('roles.create');
-    Route::get('/roles/{role}/edit', EditRole::class)->name('roles.edit');
-    Route::get('/roles/{role}/permissions', ManageRolePermissions::class)->name('roles.permissions');
+    Route::get('/roles', IndexRole::class)
+        ->middleware('can:viewAny,'.Role::class)
+        ->name('roles.index');
+    Route::get('/roles/create', CreateRole::class)
+        ->middleware('can:create,'.Role::class)
+        ->name('roles.create');
+    Route::get('/roles/{role}/edit', EditRole::class)
+        ->middleware('can:update,role')
+        ->name('roles.edit');
+    Route::get('/roles/{role}/permissions', ManageRolePermissions::class)
+        ->middleware('can:view,role')
+        ->name('roles.permissions');
 });

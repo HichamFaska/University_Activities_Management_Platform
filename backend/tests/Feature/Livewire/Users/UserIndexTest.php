@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Livewire\Users;
 
+use App\Enums\RolePermission;
 use App\Enums\UserRole;
 use App\Livewire\Users\UserIndex;
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\Authorization\Role\RolePermissionCacheService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -32,6 +35,19 @@ class UserIndexTest extends TestCase
             ->get(route('users.index'))
             ->assertOk()
             ->assertSee('Utilisateurs');
+    }
+
+    public function test_users_without_view_all_permission_cannot_see_the_users_page(): void
+    {
+        $user = $this->userWithPermissions(RolePermission::USERS_VIEW);
+
+        $this->actingAs($user)
+            ->get(route('users.index'))
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->get(route('users.trash'))
+            ->assertForbidden();
     }
 
     public function test_users_are_displayed_with_their_information(): void
@@ -264,8 +280,38 @@ class UserIndexTest extends TestCase
             ->assertSee('Ada Lovelace');
     }
 
+    private function userWithPermissions(RolePermission ...$permissions): User
+    {
+        $role = Role::create(['name' => 'Role '.uniqid()]);
+
+        foreach ($permissions as $permission) {
+            $model = Permission::firstOrCreate(['name' => $permission->value]);
+            $role->permissions()->attach($model);
+        }
+
+        app(RolePermissionCacheService::class)->forget($role);
+
+        return User::factory()->create(['role_id' => $role->id]);
+    }
+
     private function createAdministrator(): User
     {
+        $role = Role::firstOrCreate(['name' => UserRole::ADMIN->value]);
+
+        foreach ([
+            RolePermission::USERS_VIEW,
+            RolePermission::USERS_VIEW_ALL,
+            RolePermission::USERS_BLOCK,
+            RolePermission::USERS_UNBLOCK,
+            RolePermission::USERS_DELETE,
+        ] as $permission) {
+            $role->permissions()->syncWithoutDetaching([
+                Permission::firstOrCreate(['name' => $permission->value])->id,
+            ]);
+        }
+
+        app(RolePermissionCacheService::class)->forget($role);
+
         return User::factory()->admin()->create();
     }
 }

@@ -1,4 +1,5 @@
 <div>
+@can('delete', $role)
     <flux:modal.trigger name="delete-role-{{ $role->id }}">
         <flux:button
             size="sm"
@@ -41,4 +42,5 @@
             </div>
         </div>
     </flux:modal>
+@endcan
 </div>

@@ -17,11 +17,15 @@ class EditRole extends Component {
     public EditRoleForm $form;
 
     public function mount(Role $role): void {
+        $this->authorize('update', $role);
+
         $this->role = $role;
         $this->form->setRole($role);
     }
 
     public function save(RoleService $roleService): void {
+        $this->authorize('update', $this->role);
+
         $validated = $this->form->validate();
 
         $roleService->update($this->role, $validated);

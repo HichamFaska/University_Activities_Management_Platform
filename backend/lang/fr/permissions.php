@@ -5,14 +5,18 @@ return [
     'groups' => [
         'users' => 'Utilisateurs',
         'roles' => 'Rôles',
+        'positions' => 'Postes',
+        'filieres' => 'Filières',
         'clubs' => 'Clubs',
         'members' => 'Membres',
+        'memberships' => 'Adhésions',
         'activities' => 'Activités',
         'reservations' => 'Réservations',
     ],
 
     'users' => [
-        'view' => 'Voir les utilisateurs',
+        'view' => 'Voir le profil d\'un utilisateur',
+        'view_all' => 'Voir la liste des utilisateurs',
         'create' => 'Créer un utilisateur',
         'block' => 'Bloquer un utilisateur',
         'unblock' => 'Débloquer un utilisateur',
@@ -29,6 +33,21 @@ return [
         'assign_permissions' => 'Attribuer des permissions aux rôles',
     ],
 
+    'positions' => [
+        'view' => 'Voir les postes',
+        'create' => 'Créer un poste',
+        'update' => 'Modifier un poste',
+        'delete' => 'Supprimer un poste',
+        'assign_permissions' => 'Attribuer des permissions aux postes',
+    ],
+
+    'filieres' => [
+        'view' => 'Voir les filières',
+        'create' => 'Créer une filière',
+        'update' => 'Modifier une filière',
+        'delete' => 'Supprimer une filière',
+    ],
+
     'clubs' => [
         'view' => 'Voir un club',
         'create' => 'Créer un club',
@@ -43,15 +62,19 @@ return [
         'delete' => 'Supprimer un membre',
     ],
 
+    'memberships' => [
+        'view' => 'Voir les demandes d\'adhésion',
+        'request' => 'Demander à adhérer à un club',
+    ],
+
     'activities' => [
         'view' => 'Voir une activité',
         'create' => 'Créer une activité',
         'update' => 'Modifier une activité',
+        'delete' => 'Supprimer une activité',
         'submit' => 'Soumettre une activité',
         'validate' => 'Valider une activité',
         'reject' => 'Rejeter une activité',
-        'track' => 'Suivre une activité',
-        'report' => 'Consulter les rapports d\'activité',
         'archive' => 'Archiver une activité',
     ],
 
@@ -60,7 +83,6 @@ return [
         'create' => 'Créer une réservation',
         'update' => 'Modifier une réservation',
         'cancel' => 'Annuler une réservation',
-        'process' => 'Traiter une réservation',
     ],
 
 ];

@@ -14,6 +14,8 @@ class EditClub extends Component {
     public Club $club;
 
     public function mount(Club $club): void {
+        $this->authorize('update', $club);
+
         $this->club = $club;
     }
 

@@ -1,4 +1,28 @@
 <div class="space-y-6">
+    {{-- Breadcrumbs --}}
+    <flux:breadcrumbs>
+        <flux:breadcrumbs.item :href="route('dashboard')" wire:navigate>
+            Tableau de bord
+        </flux:breadcrumbs.item>
+        @can('viewAny', \App\Models\Club::class)
+            <flux:breadcrumbs.item :href="route('clubs.index')" wire:navigate>
+                Clubs
+            </flux:breadcrumbs.item>
+        @endcan
+        @can('view', $club)
+            <flux:breadcrumbs.item :href="route('clubs.show', $club)" wire:navigate>
+                {{ $club->name }}
+            </flux:breadcrumbs.item>
+        @else
+            <flux:breadcrumbs.item>
+                {{ $club->name }}
+            </flux:breadcrumbs.item>
+        @endcan
+        <flux:breadcrumbs.item>
+            Membres
+        </flux:breadcrumbs.item>
+    </flux:breadcrumbs>
+
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="space-y-1">
             <flux:heading size="xl">{{ $club->name }}</flux:heading>
@@ -25,13 +49,24 @@
             >
                 Membres
             </span>
-            <flux:link
-                :href="route('clubs.office', $club)"
-                class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
-                wire:navigate
-            >
-                Bureau
-            </flux:link>
+            @can('viewMembers', $club)
+                <flux:link
+                    :href="route('clubs.office', $club)"
+                    class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
+                    wire:navigate
+                >
+                    Bureau
+                </flux:link>
+            @endcan
+            @can('viewMembershipRequests', $club)
+                <flux:link
+                    :href="route('clubs.requests', $club)"
+                    class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
+                    wire:navigate
+                >
+                    Demandes
+                </flux:link>
+            @endcan
         </nav>
     </div>
 
@@ -59,7 +94,9 @@
                 <flux:table.column>Mandat en cours</flux:table.column>
                 <flux:table.column align="center">Adhésion</flux:table.column>
                 <flux:table.column align="center">Départ</flux:table.column>
-                <flux:table.column align="end">Actions</flux:table.column>
+                @can('deleteMember', $club)
+                    <flux:table.column align="end">Actions</flux:table.column>
+                @endcan
             </flux:table.columns>
 
             <flux:table.rows>
@@ -115,17 +152,19 @@
                             {{ $member->pivot->left_at ? \Illuminate\Support\Carbon::parse($member->pivot->left_at)->format('d/m/Y') : '—' }}
                         </flux:table.cell>
 
-                        <flux:table.cell align="end">
-                            <livewire:clubs.delete-member
-                                :club="$club"
-                                :user="$member"
-                                :key="'delete-member-'.$club->id.'-'.$member->id"
-                            />
-                        </flux:table.cell>
+                        @can('deleteMember', $club)
+                            <flux:table.cell align="end">
+                                <livewire:clubs.delete-member
+                                    :club="$club"
+                                    :user="$member"
+                                    :key="'delete-member-'.$club->id.'-'.$member->id"
+                                />
+                            </flux:table.cell>
+                        @endcan
                     </flux:table.row>
                 @empty
                     <flux:table.row>
-                        <flux:table.cell colspan="6">
+                        <flux:table.cell :colspan="auth()->user()->can('deleteMember', $club) ? 6 : 5">
                             <div class="py-10 text-center">
                                 <flux:icon.users class="mx-auto mb-3 size-8 text-zinc-400" />
                                 <flux:heading size="lg">Aucun membre</flux:heading>

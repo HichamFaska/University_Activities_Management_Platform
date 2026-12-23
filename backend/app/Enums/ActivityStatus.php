@@ -14,14 +14,6 @@ enum ActivityStatus: string {
         return self::DRAFT;
     }
 
-    public function canBeSubmitted(): bool {
-        return in_array($this, [self::DRAFT, self::REJECTED], true);
-    }
-
-    public function canBeArchived(): bool {
-        return $this === self::VALIDATED;
-    }
-
     public function label(): string {
         return match ($this) {
             self::DRAFT => 'Brouillon',

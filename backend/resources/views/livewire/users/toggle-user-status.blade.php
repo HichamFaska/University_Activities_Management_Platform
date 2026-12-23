@@ -1,4 +1,5 @@
 <div>
+@can($user->is_active ? 'block' : 'unblock', $user)
     <flux:modal.trigger name="toggle-user-status-{{ $user->uuid }}">
         <flux:button
             size="sm"
@@ -41,4 +42,5 @@
             </div>
         </div>
     </flux:modal>
+@endcan
 </div>

@@ -18,6 +18,8 @@ class ManageRolePermissions extends Component {
     public AssignRolePermissionsForm $form;
 
     public function mount(Role $role): void {
+        $this->authorize('view', $role);
+
         $this->role = $role;
         $this->form->permissions = $role->permissions()
             ->pluck('permissions.id')
@@ -26,6 +28,8 @@ class ManageRolePermissions extends Component {
     }
 
     public function save(RolePermissionService $rolePermissionService): void {
+        $this->authorize('assignPermissions', $this->role);
+
         $validated = $this->form->validate();
 
         $rolePermissionService->sync($this->role, $validated['permissions']);

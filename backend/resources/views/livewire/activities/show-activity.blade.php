@@ -58,34 +58,40 @@
                         @endif
                     </div>
 
-                    <flux:dropdown position="bottom" align="end">
-                        <flux:button
-                            size="sm"
-                            variant="subtle"
-                            icon="ellipsis-horizontal"
-                            square
-                            tooltip="Actions"
-                        />
-
-                        <flux:menu>
-                            <flux:menu.item
-                                :href="route('activities.edit', $activity)"
-                                icon="pencil-square"
-                                wire:navigate
-                            >
-                                Modifier
-                            </flux:menu.item>
-
-                            <flux:menu.separator />
-
-                            <livewire:activities.delete-activity
-                                :activity="$activity"
-                                redirect-to="activities.index"
-                                :in-menu="true"
-                                :key="'delete-activity-show-'.$activity->id"
+                    @canany(['update', 'delete'], $activity)
+                        <flux:dropdown position="bottom" align="end">
+                            <flux:button
+                                size="sm"
+                                variant="subtle"
+                                icon="ellipsis-horizontal"
+                                square
+                                tooltip="Actions"
                             />
-                        </flux:menu>
-                    </flux:dropdown>
+
+                            <flux:menu>
+                                @can('update', $activity)
+                                    <flux:menu.item
+                                        :href="route('activities.edit', $activity)"
+                                        icon="pencil-square"
+                                        wire:navigate
+                                    >
+                                        Modifier
+                                    </flux:menu.item>
+                                @endcan
+
+                                @can('delete', $activity)
+                                    <flux:menu.separator />
+
+                                    <livewire:activities.delete-activity
+                                        :activity="$activity"
+                                        redirect-to="activities.index"
+                                        :in-menu="true"
+                                        :key="'delete-activity-show-'.$activity->id"
+                                    />
+                                @endcan
+                            </flux:menu>
+                        </flux:dropdown>
+                    @endcanany
                 </div>
 
                 <div class="space-y-2">
@@ -232,7 +238,7 @@
             </dl>
 
             {{-- Workflow actions --}}
-            @if ($activity->status->canBeSubmitted() || $activity->status->canBeArchived())
+            @canany(['submit', 'resubmit', 'archive'], $activity)
                 <flux:separator />
 
                 <div class="space-y-3">
@@ -242,7 +248,7 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
-                        @if ($activity->status->canBeSubmitted())
+                        @can('submit', $activity)
                             <flux:button
                                 size="sm"
                                 variant="primary"
@@ -253,9 +259,22 @@
                             >
                                 Soumettre
                             </flux:button>
-                        @endif
+                        @endcan
 
-                        @if ($activity->status->canBeArchived())
+                        @can('resubmit', $activity)
+                            <flux:button
+                                size="sm"
+                                variant="primary"
+                                icon="arrow-path"
+                                wire:click="resubmit"
+                                wire:loading.attr="disabled"
+                                wire:target="resubmit"
+                            >
+                                Resoumettre
+                            </flux:button>
+                        @endcan
+
+                        @can('archive', $activity)
                             <flux:button
                                 size="sm"
                                 icon="archive-box"
@@ -265,10 +284,10 @@
                             >
                                 Archiver
                             </flux:button>
-                        @endif
+                        @endcan
                     </div>
                 </div>
-            @endif
+            @endcanany
         </flux:card>
     </div>
 </div>

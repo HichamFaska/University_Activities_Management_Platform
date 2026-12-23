@@ -3,6 +3,7 @@
 namespace App\Livewire\Clubs;
 
 use App\Livewire\Forms\CreateClubForm;
+use App\Models\Club;
 use App\Services\ClubService;
 use App\Services\FileStorageService;
 use Flux\Flux;
@@ -18,7 +19,13 @@ class CreateClub extends Component {
 
     public CreateClubForm $form;
 
+    public function mount(): void {
+        $this->authorize('create', Club::class);
+    }
+
     public function save(ClubService $clubService, FileStorageService $fileStorage): void {
+        $this->authorize('create', Club::class);
+
         $validated = $this->form->validate();
 
         $club = $clubService->create([

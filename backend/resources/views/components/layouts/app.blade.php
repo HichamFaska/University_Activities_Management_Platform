@@ -53,29 +53,33 @@
                 heading="Gestion"
                 class="in-data-flux-sidebar-collapsed-desktop:flex! [&>div:first-child]:in-data-flux-sidebar-collapsed-desktop:hidden"
             >
-                <flux:sidebar.item
-                    icon="building-office-2"
-                    href="{{ route('clubs.index') }}"
-                    :current="request()->routeIs('clubs.*')"
-                    class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
-                    wire:navigate
-                >
-                    Clubs
-                </flux:sidebar.item>
+                @can('viewAny', \App\Models\Club::class)
+                    <flux:sidebar.item
+                        icon="building-office-2"
+                        href="{{ route('clubs.index') }}"
+                        :current="request()->routeIs('clubs.*')"
+                        class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                        wire:navigate
+                    >
+                        Clubs
+                    </flux:sidebar.item>
+                @endcan
 
                 <flux:sidebar.item icon="users" href="#">
                     Membres
                 </flux:sidebar.item>
 
-                <flux:sidebar.item
-                    icon="calendar-days"
-                    href="{{ route('activities.index') }}"
-                    :current="request()->routeIs('activities.*')"
-                    class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
-                    wire:navigate
-                >
-                    Activités
-                </flux:sidebar.item>
+                @can('viewAny', \App\Models\Activity::class)
+                    <flux:sidebar.item
+                        icon="calendar-days"
+                        href="{{ route('activities.index') }}"
+                        :current="request()->routeIs('activities.*')"
+                        class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                        wire:navigate
+                    >
+                        Activités
+                    </flux:sidebar.item>
+                @endcan
                                 <flux:sidebar.item
                     icon="academic-cap"
                     href="{{ route('filieres.index') }}"
@@ -92,38 +96,43 @@
             </flux:sidebar.group>
 
             <flux:sidebar.group
-                heading="Administration"
                 class="in-data-flux-sidebar-collapsed-desktop:flex! [&>div:first-child]:in-data-flux-sidebar-collapsed-desktop:hidden"
             >
-                <flux:sidebar.item
-                    icon="user"
-                    href="{{ route('users.index') }}"
-                    :current="request()->routeIs('users.*')"
-                    class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
-                    wire:navigate
-                >
-                    Utilisateurs
-                </flux:sidebar.item>
+                @can('viewAny', \App\Models\User::class)
+                    <flux:sidebar.item
+                        icon="user"
+                        href="{{ route('users.index') }}"
+                        :current="request()->routeIs('users.*')"
+                        class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                        wire:navigate
+                    >
+                        Utilisateurs
+                    </flux:sidebar.item>
+                @endcan
 
-                <flux:sidebar.item
-                    icon="briefcase"
-                    href="{{ route('positions.index') }}"
-                    :current="request()->routeIs('positions.*')"
-                    class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
-                    wire:navigate
-                >
-                    Postes
-                </flux:sidebar.item>
+                @can('viewAny', \App\Models\Position::class)
+                    <flux:sidebar.item
+                        icon="briefcase"
+                        href="{{ route('positions.index') }}"
+                        :current="request()->routeIs('positions.*')"
+                        class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                        wire:navigate
+                    >
+                        Postes
+                    </flux:sidebar.item>
+                @endcan
 
-                <flux:sidebar.item
-                    icon="shield-check"
-                    href="{{ route('roles.index') }}"
-                    :current="request()->routeIs('roles.*')"
-                    class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
-                    wire:navigate
-                >
-                    Rôles et permissions
-                </flux:sidebar.item>
+                @can('viewAny', \App\Models\Role::class)
+                    <flux:sidebar.item
+                        icon="shield-check"
+                        href="{{ route('roles.index') }}"
+                        :current="request()->routeIs('roles.*')"
+                        class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                        wire:navigate
+                    >
+                        Rôles et permissions
+                    </flux:sidebar.item>
+                @endcan
             </flux:sidebar.group>
         </flux:sidebar.nav>
 

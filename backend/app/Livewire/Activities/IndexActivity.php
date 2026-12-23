@@ -3,6 +3,7 @@
 namespace App\Livewire\Activities;
 
 use App\Enums\ActivityStatus;
+use App\Models\Activity;
 use App\Services\ActivityService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -18,6 +19,10 @@ class IndexActivity extends Component {
     public string $search = '';
     public string $status = '';
     public int $perPage = 10;
+
+    public function mount(): void {
+        $this->authorize('viewAny', Activity::class);
+    }
 
     #[On('activity-updated')]
     public function refreshActivities(): void {}

@@ -16,6 +16,8 @@ class EditClubSocial extends Component {
     public UpdateClubSocialForm $socialForm;
 
     public function mount(Club $club): void {
+        $this->authorize('update', $club);
+
         $this->club = $club;
 
         $this->socialForm->fill([
@@ -27,6 +29,8 @@ class EditClubSocial extends Component {
     }
 
     public function saveSocial(ClubService $clubService): void {
+        $this->authorize('update', $this->club);
+
         $validated = $this->socialForm->validate();
 
         $socialLinks = array_filter([

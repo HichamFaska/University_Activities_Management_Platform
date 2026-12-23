@@ -38,6 +38,8 @@ class EditActivity extends Component {
     }
 
     public function save(ActivityService $activityService, FileStorageService $fileStorageService): void {
+        $this->authorize('update', $this->activity);
+
         $validated = $this->form->validate();
 
         $clubIds = $validated['club_ids'];
