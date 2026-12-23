@@ -28,6 +28,12 @@ enum RolePermission: string {
     case POSITIONS_DELETE = 'positions.delete';
     case POSITIONS_ASSIGN_PERMISSIONS = 'positions.assign_permissions';
 
+    // Filieres management
+    case FILIERES_VIEW = 'filieres.view';
+    case FILIERES_CREATE = 'filieres.create';
+    case FILIERES_UPDATE = 'filieres.update';
+    case FILIERES_DELETE = 'filieres.delete';
+
     // Clubs management
     case CLUBS_VIEW = 'clubs.view';
     case CLUBS_CREATE = 'clubs.create';

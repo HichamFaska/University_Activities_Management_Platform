@@ -42,6 +42,11 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::POSITIONS_DELETE->value,
                 RolePermission::POSITIONS_ASSIGN_PERMISSIONS->value,
 
+                RolePermission::FILIERES_VIEW->value,
+                RolePermission::FILIERES_CREATE->value,
+                RolePermission::FILIERES_UPDATE->value,
+                RolePermission::FILIERES_DELETE->value,
+
                 RolePermission::CLUBS_VIEW->value,
                 
                 RolePermission::MEMBERS_VIEW->value,
@@ -143,7 +148,7 @@ class RolePermissionSeeder extends Seeder {
                 ->pluck('id')
                 ->all();
 
-            $this->rolePermissionService->syncWithoutDetaching($role, $permissionIds);
+            $this->rolePermissionService->sync($role, $permissionIds);
         }
     }
 }

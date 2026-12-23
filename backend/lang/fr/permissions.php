@@ -6,6 +6,7 @@ return [
         'users' => 'Utilisateurs',
         'roles' => 'Rôles',
         'positions' => 'Postes',
+        'filieres' => 'Filières',
         'clubs' => 'Clubs',
         'members' => 'Membres',
         'memberships' => 'Adhésions',
@@ -38,6 +39,13 @@ return [
         'update' => 'Modifier un poste',
         'delete' => 'Supprimer un poste',
         'assign_permissions' => 'Attribuer des permissions aux postes',
+    ],
+
+    'filieres' => [
+        'view' => 'Voir les filières',
+        'create' => 'Créer une filière',
+        'update' => 'Modifier une filière',
+        'delete' => 'Supprimer une filière',
     ],
 
     'clubs' => [
