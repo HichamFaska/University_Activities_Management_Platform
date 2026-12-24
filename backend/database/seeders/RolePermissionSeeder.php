@@ -30,6 +30,8 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::USERS_UPDATE->value, // ???
                 RolePermission::USERS_ASSIGN_ROLES->value,
 
+                RolePermission::INVITATIONS_CREATE->value,
+
                 RolePermission::ROLES_VIEW->value,
                 RolePermission::ROLES_CREATE->value,
                 RolePermission::ROLES_UPDATE->value,

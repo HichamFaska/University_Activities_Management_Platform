@@ -14,6 +14,9 @@ enum RolePermission: string {
     case USERS_UPDATE = 'users.update';
     case USERS_ASSIGN_ROLES = 'users.assign_roles';
 
+    // Invitations management
+    case INVITATIONS_CREATE = 'invitations.create';
+
     // Roles and permissions management
     case ROLES_VIEW = 'roles.view';
     case ROLES_CREATE = 'roles.create';
