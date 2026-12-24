@@ -26,7 +26,12 @@ class ProfileForm extends Form {
             'first_name' => ['required', 'string', 'max:50'],
             'last_name' => ['required', 'string', 'max:50'],
             'phone' => ['nullable', 'string', 'max:30', Rule::unique('users', 'phone')->ignore(Auth::id())],
-            'filiere_id' => ['nullable', 'integer', Rule::exists('filieres', 'id')],
+            'filiere_id' => [
+                Rule::requiredIf(fn (): bool => Auth::user()->isStudent()),
+                'nullable',
+                'integer',
+                Rule::exists('filieres', 'id'),
+            ],
         ];
     }
 
@@ -45,6 +50,7 @@ class ProfileForm extends Form {
             'string' => 'Le champ :attribute doit être une chaîne de caractères.',
             'max' => 'Le champ :attribute ne peut pas dépasser :max caractères.',
             'phone.unique' => 'Ce numéro de téléphone est déjà utilisé.',
+            'filiere_id.required' => 'Veuillez sélectionner une filière.',
             'filiere_id.exists' => 'La filière sélectionnée est invalide.',
         ];
     }
