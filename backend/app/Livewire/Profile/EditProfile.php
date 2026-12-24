@@ -4,7 +4,9 @@ namespace App\Livewire\Profile;
 
 use App\Livewire\Forms\AvatarForm;
 use App\Livewire\Forms\ProfileForm;
+use App\Models\Filiere;
 use App\Services\ProfileService;
+use App\Services\StudentService;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -21,13 +23,22 @@ class EditProfile extends Component {
     public AvatarForm $avatarForm;
 
     public function mount(): void {
-        $this->form->setUser(Auth::user());
+        $this->form->setUser(Auth::user()->load('student'));
     }
 
-    public function save(ProfileService $profileService): void {
+    public function save(ProfileService $profileService, StudentService $studentService): void {
         $validated = $this->form->validate();
 
-        $profileService->update(Auth::user(), $validated);
+        $filiereId = $validated['filiere_id'] ?? null;
+        unset($validated['filiere_id']);
+
+        $user = Auth::user();
+
+        $profileService->update($user, $validated);
+
+        if ($user->isStudent()) {
+            $studentService->syncFiliere($user, $filiereId);
+        }
 
         Flux::toast(text: 'Votre profil a été mis à jour.', variant: 'success');
 
@@ -54,6 +65,10 @@ class EditProfile extends Component {
     }
 
     public function render() {
-        return view('livewire.profile.edit-profile');
+        return view('livewire.profile.edit-profile', [
+            'filieres' => Auth::user()->isStudent()
+                ? Filiere::orderBy('code')->get()
+                : collect(),
+        ]);
     }
 }

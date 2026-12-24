@@ -135,21 +135,36 @@
                     />
                     <flux:error name="form.phone" />
                 </div>
+
+                @if (auth()->user()->isStudent())
+                    <div>
+                        <flux:field>
+                            <flux:label>Filière</flux:label>
+                            <flux:select wire:model="form.filiere_id" name="filiere_id" placeholder="Choisir une filière">
+                                @foreach ($filieres as $filiere)
+                                    <flux:select.option :value="$filiere->id">
+                                        {{ $filiere->code }} — {{ $filiere->name }}
+                                    </flux:select.option>
+                                @endforeach
+                            </flux:select>
+                            <flux:error name="form.filiere_id" />
+                        </flux:field>
+                    </div>
+                @endif
+            </div>
+
+            <div class="flex justify-end">
+                <flux:button
+                    type="submit"
+                    variant="primary"
+                    icon="check"
+                    wire:loading.attr="disabled"
+                    wire:target="save"
+                >
+                    Enregistrer les informations
+                </flux:button>
             </div>
         </flux:card>
-
-        {{-- Action globale --}}
-        <div class="flex justify-end">
-            <flux:button
-                type="submit"
-                variant="primary"
-                icon="check"
-                wire:loading.attr="disabled"
-                wire:target="save"
-            >
-                Enregistrer les informations
-            </flux:button>
-        </div>
         </form>
 
         <livewire:profile.update-email />
