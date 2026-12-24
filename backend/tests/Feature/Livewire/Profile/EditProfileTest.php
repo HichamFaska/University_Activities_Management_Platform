@@ -3,6 +3,9 @@
 namespace Tests\Feature\Livewire\Profile;
 
 use App\Livewire\Profile\EditProfile;
+use App\Models\Filiere;
+use App\Models\Student;
+use App\Models\User;
 use App\Services\ProfileService;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
@@ -52,6 +55,7 @@ class EditProfileTest extends AuthTestCase
     public function test_profile_can_be_updated(): void
     {
         $user = $this->createUser(['email' => 'jane@example.com']);
+        $filiere = $this->createFiliere();
 
         $this->actingAs($user);
 
@@ -59,6 +63,7 @@ class EditProfileTest extends AuthTestCase
             ->set('form.first_name', 'Ada')
             ->set('form.last_name', 'Lovelace')
             ->set('form.phone', '+33123456789')
+            ->set('form.filiere_id', $filiere->id)
             ->call('save')
             ->assertHasNoErrors()
             ->assertDispatched('toast-show', fn (string $name, array $params): bool => $params['slots']['text'] === 'Votre profil a été mis à jour.' && $params['dataset']['variant'] === 'success')
@@ -76,11 +81,13 @@ class EditProfileTest extends AuthTestCase
     {
         $user = $this->createUser(['phone' => '+33111111111']);
         $other = $this->createUser(['phone' => '+33222222222']);
+        $filiere = $this->createFiliere();
 
         $this->actingAs($user);
 
         Livewire::test(EditProfile::class)
             ->set('form.phone', $other->phone)
+            ->set('form.filiere_id', $filiere->id)
             ->call('save')
             ->assertHasErrors(['form.phone' => 'unique']);
     }
@@ -88,11 +95,13 @@ class EditProfileTest extends AuthTestCase
     public function test_profile_update_keeps_the_current_phone(): void
     {
         $user = $this->createUser(['phone' => '+33111111111']);
+        $filiere = $this->createFiliere();
 
         $this->actingAs($user);
 
         Livewire::test(EditProfile::class)
             ->set('form.phone', '+33111111111')
+            ->set('form.filiere_id', $filiere->id)
             ->call('save')
             ->assertHasNoErrors();
     }
@@ -100,11 +109,13 @@ class EditProfileTest extends AuthTestCase
     public function test_profile_update_stores_an_empty_phone_as_null(): void
     {
         $user = $this->createUser(['phone' => '+33111111111']);
+        $filiere = $this->createFiliere();
 
         $this->actingAs($user);
 
         Livewire::test(EditProfile::class)
             ->set('form.phone', '')
+            ->set('form.filiere_id', $filiere->id)
             ->call('save')
             ->assertHasNoErrors();
 
@@ -122,6 +133,7 @@ class EditProfileTest extends AuthTestCase
             ->assertHasErrors([
                 'form.first_name' => 'required',
                 'form.last_name' => 'required',
+                'form.filiere_id' => 'required',
             ]);
     }
 
@@ -171,6 +183,87 @@ class EditProfileTest extends AuthTestCase
 
         $this->publicDisk()->assertMissing($avatar);
         $this->assertNull($user->fresh()->avatar);
+    }
+
+    public function test_selecting_a_filiere_creates_a_student_record(): void
+    {
+        $user = $this->createUser();
+        $filiere = Filiere::create(['code' => 'GLSID', 'name' => 'Génie Logiciel']);
+
+        $this->actingAs($user);
+
+        Livewire::test(EditProfile::class)
+            ->assertSee('Filière')
+            ->set('form.filiere_id', $filiere->id)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('students', [
+            'user_id' => $user->id,
+            'filiere_id' => $filiere->id,
+        ]);
+    }
+
+    public function test_updating_the_filiere_updates_the_existing_student_record(): void
+    {
+        $user = $this->createUser();
+        $first = Filiere::create(['code' => 'GLSID', 'name' => 'Génie Logiciel']);
+        $second = Filiere::create(['code' => 'BDCC', 'name' => 'Big Data']);
+        Student::create(['user_id' => $user->id, 'filiere_id' => $first->id]);
+
+        $this->actingAs($user);
+
+        Livewire::test(EditProfile::class)
+            ->assertSet('form.filiere_id', $first->id)
+            ->set('form.filiere_id', $second->id)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseCount('students', 1);
+        $this->assertDatabaseHas('students', [
+            'user_id' => $user->id,
+            'filiere_id' => $second->id,
+        ]);
+    }
+
+    public function test_clearing_the_filiere_is_rejected_and_keeps_the_student_record(): void
+    {
+        $user = $this->createUser();
+        $filiere = Filiere::create(['code' => 'GLSID', 'name' => 'Génie Logiciel']);
+        Student::create(['user_id' => $user->id, 'filiere_id' => $filiere->id]);
+
+        $this->actingAs($user);
+
+        Livewire::test(EditProfile::class)
+            ->set('form.filiere_id', null)
+            ->call('save')
+            ->assertHasErrors(['form.filiere_id' => 'required']);
+
+        $this->assertDatabaseHas('students', [
+            'user_id' => $user->id,
+            'filiere_id' => $filiere->id,
+        ]);
+    }
+
+    private function createFiliere(string $code = 'GLSID', string $name = 'Génie Logiciel'): Filiere
+    {
+        return Filiere::create(['code' => $code, 'name' => $name]);
+    }
+
+    public function test_non_students_cannot_see_or_set_a_filiere(): void
+    {
+        $user = User::factory()->create(['is_student' => false]);
+        $filiere = Filiere::create(['code' => 'GLSID', 'name' => 'Génie Logiciel']);
+
+        $this->actingAs($user);
+
+        Livewire::test(EditProfile::class)
+            ->assertDontSee('Filière')
+            ->set('form.filiere_id', $filiere->id)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseMissing('students', ['user_id' => $user->id]);
     }
 
     private function publicDisk(): FilesystemAdapter
