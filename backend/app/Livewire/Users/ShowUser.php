@@ -8,6 +8,7 @@ use App\Services\UserInvitationService;
 use Flux\Flux;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Illuminate\Support\Facades\RateLimiter;
 
 #[Layout('components.layouts.app', ['title' => 'Détails de l\'utilisateur'])]
 class ShowUser extends Component {
@@ -23,6 +24,19 @@ class ShowUser extends Component {
     public function resendInvitation(UserInvitationService $invitationService): void {
         $this->authorize('create', UserInvitation::class);
 
+        $limit = RateLimiter::limiter('invitation-send')(request());
+        
+        if (RateLimiter::tooManyAttempts($limit->key, $limit->maxAttempts)) {
+            Flux::modal('confirm-resend-invitation')->close();
+            Flux::toast(
+                heading: 'Limite atteinte',
+                text: 'Trop d’invitations envoyées. Réessayez dans '.RateLimiter::availableIn($limit->key).' secondes.',
+                variant: 'warning'
+            );
+
+            return;
+        }
+
         if ($this->user->email_verified_at !== null) {
             Flux::modal('confirm-resend-invitation')->close();
 
@@ -36,6 +50,7 @@ class ShowUser extends Component {
         }
 
         $invitationService->invite($this->user);
+        RateLimiter::hit($limit->key, $limit->decaySeconds);
 
         Flux::modal('confirm-resend-invitation')->close();
 

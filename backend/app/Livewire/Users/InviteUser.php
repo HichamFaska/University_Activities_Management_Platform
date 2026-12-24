@@ -11,6 +11,7 @@ use App\Services\UserInvitationService;
 use App\Services\UserService;
 use Flux\Flux;
 use Livewire\Component;
+use Illuminate\Support\Facades\RateLimiter;
 
 class InviteUser extends Component {
 
@@ -20,10 +21,23 @@ class InviteUser extends Component {
         $this->authorize('create', User::class);
         $this->authorize('create', UserInvitation::class);
 
+        $limit = RateLimiter::limiter('invitation-send')(request());
+        
+        if (RateLimiter::tooManyAttempts($limit->key, $limit->maxAttempts)) {
+            Flux::toast(
+                heading: 'Limite atteinte',
+                text: 'Trop d’invitations envoyées. Réessayez dans '.RateLimiter::availableIn($limit->key).' secondes.',
+                variant: 'warning'
+            );
+
+            return;
+        }
+
         $validated = $this->form->validate();
 
         $user = $userService->create($validated);
         $invitationService->invite($user);
+        RateLimiter::hit($limit->key, $limit->decaySeconds);
 
         $this->form->reset();
         $this->resetValidation();

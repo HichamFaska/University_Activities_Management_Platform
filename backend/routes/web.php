@@ -58,7 +58,9 @@ Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
     Route::get('/new-password/{token}', NewPassword::class)->name('password.reset');
     Route::get('/password-updated', PasswordUpdated::class)->name('password.updated');
-    Route::get('/invitation/{token}', AcceptInvitation::class)->name('invitation.accept');
+    Route::get('/invitation/{token}', AcceptInvitation::class)
+        ->middleware('throttle:invitation-accept')
+        ->name('invitation.accept');
 });
 
 Route::middleware('auth')->group(function () {
