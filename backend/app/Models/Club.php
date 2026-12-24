@@ -87,6 +87,11 @@ class Club extends Model {
             ->withTimestamps();
     }
 
+    public function sponsorships(): BelongsToMany {
+        return $this->belongsToMany(User::class, 'sponsorships')
+            ->withTimestamps();
+    }
+
     public function mandates(): HasMany {
         return $this->hasMany(Mandate::class);
     }
