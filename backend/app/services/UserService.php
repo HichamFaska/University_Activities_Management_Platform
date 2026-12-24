@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 
 class UserService {
 
@@ -22,8 +23,17 @@ class UserService {
             ->paginate($perPage);
     }
 
-    public function create(array $data) {
-        
+    public function create(array $data): User {
+        return User::create([
+            'first_name' => $data['first_name'],
+            'last_name' => $data['last_name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
+            'role_id' => $data['role_id'],
+            'password' => Str::password(64),
+            'is_student' => false,
+            'is_active' => true,
+        ]);
     }
 
     public function update(User $user, array $data) {
