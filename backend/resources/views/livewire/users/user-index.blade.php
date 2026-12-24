@@ -11,6 +11,10 @@
                 {{ $users->total() }} {{ \Illuminate\Support\Str::plural('utilisateur', $users->total()) }}
             </flux:badge>
 
+            @can('create', \App\Models\User::class)
+                <livewire:users.invite-user :key="'invite-user'" />
+            @endcan
+
             <flux:button
                 :href="route('users.trash')"
                 variant="primary"
@@ -152,7 +156,7 @@
                                     Vérifié
                                 </flux:badge>
                             @else
-                                <flux:badge size="sm" color="green" icon="clock">
+                                <flux:badge size="sm" color="amber" icon="clock">
                                     Non vérifié
                                 </flux:badge>
                             @endif
