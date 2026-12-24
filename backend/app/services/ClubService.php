@@ -31,34 +31,11 @@ class ClubService {
         return $club->refresh();
     }
 
-    public function trashed(array $filters = [], int $perPage = 10): LengthAwarePaginator {
-        return Club::onlyTrashed()
-            ->search($filters['search'] ?? null)
-            ->latest('deleted_at')
-            ->paginate($perPage);
-    }
-
     public function delete(Club $club): bool {
-        return (bool) $club->delete();
-    }
-
-    public function restore(string $slug): bool {
-        $club = Club::onlyTrashed()
-            ->where('slug', $slug)
-            ->firstOrFail();
-
-        return (bool) $club->restore();
-    }
-
-    public function forceDelete(string $slug): bool {
-        $club = Club::onlyTrashed()
-            ->where('slug', $slug)
-            ->firstOrFail();
-
         $logo = $club->logo_path;
         $cover = $club->cover_image_path;
 
-        $deleted = (bool) $club->forceDelete();
+        $deleted = (bool) $club->delete();
 
         if ($deleted) {
             $this->fileStorage->delete($logo);

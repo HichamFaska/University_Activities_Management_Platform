@@ -126,7 +126,7 @@ class ClubManagementTest extends TestCase {
             ->call('delete')
             ->assertDispatched('club-updated');
 
-        $this->assertSoftDeleted('clubs', ['id' => $club->id]);
+        $this->assertDatabaseMissing('clubs', ['id' => $club->id]);
     }
 
     public function test_president_can_only_update_his_club_and_not_create_or_delete(): void {
@@ -156,7 +156,7 @@ class ClubManagementTest extends TestCase {
             ->call('delete')
             ->assertForbidden();
 
-        $this->assertNotSoftDeleted('clubs', ['id' => $football->id]);
+        $this->assertDatabaseHas('clubs', ['id' => $football->id]);
     }
 
     public function test_president_can_remove_members_only_from_his_club(): void {

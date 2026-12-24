@@ -82,15 +82,14 @@ class ClubTest extends TestCase
         $this->assertStringContainsString('clubs/covers/cover.png', $club->cover_image_url);
     }
 
-    public function test_a_club_can_be_soft_deleted(): void
+    public function test_a_club_can_be_deleted(): void
     {
         $club = Club::create(['name' => 'Football Club']);
 
         $club->delete();
 
-        $this->assertSoftDeleted('clubs', ['id' => $club->id]);
+        $this->assertDatabaseMissing('clubs', ['id' => $club->id]);
         $this->assertNull(Club::find($club->id));
-        $this->assertNotNull(Club::withTrashed()->find($club->id));
     }
 
     public function test_clubs_can_be_searched_by_name_acronym_slug_or_description(): void

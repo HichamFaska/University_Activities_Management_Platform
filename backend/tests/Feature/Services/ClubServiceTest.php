@@ -65,45 +65,15 @@ class ClubServiceTest extends TestCase
         $this->assertSame('basketball-club', $updated->slug);
     }
 
-    public function test_trashed_clubs_only_include_soft_deleted_clubs(): void
-    {
-        $active = Club::create(['name' => 'Football Club']);
-        $trashed = Club::create(['name' => 'Basketball Club']);
-
-        $this->clubService->delete($trashed);
-
-        $trashedClubs = $this->clubService->trashed();
-
-        $this->assertSame(1, $trashedClubs->total());
-        $this->assertSame('Basketball Club', $trashedClubs->first()->name);
-        $this->assertNotSame($active->id, $trashedClubs->first()->id);
-    }
-
-    public function test_deleting_a_club_soft_deletes_it(): void
+    public function test_deleting_a_club_deletes_it_permanently(): void
     {
         $club = Club::create(['name' => 'Football Club']);
 
         $this->assertTrue($this->clubService->delete($club));
-        $this->assertSoftDeleted('clubs', ['id' => $club->id]);
+        $this->assertDatabaseMissing('clubs', ['id' => $club->id]);
     }
 
-    public function test_a_trashed_club_can_be_restored_by_slug(): void
-    {
-        $club = Club::create(['name' => 'Football Club']);
-        $club->delete();
-
-        $this->assertTrue($this->clubService->restore('football-club'));
-        $this->assertNotSoftDeleted('clubs', ['id' => $club->id]);
-    }
-
-    public function test_restoring_an_unknown_slug_fails(): void
-    {
-        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
-
-        $this->clubService->restore('unknown-club');
-    }
-
-    public function test_a_trashed_club_can_be_permanently_deleted(): void
+    public function test_deleting_a_club_removes_its_files(): void
     {
         Storage::fake('public');
 
@@ -116,21 +86,18 @@ class ClubServiceTest extends TestCase
             'cover_image_path' => 'clubs/covers/cover.png',
         ]);
 
-        $club->delete();
-
-        $this->assertTrue($this->clubService->forceDelete('football-club'));
+        $this->assertTrue($this->clubService->delete($club));
 
         $this->assertDatabaseMissing('clubs', ['id' => $club->id]);
         Storage::disk('public')->assertMissing('clubs/logos/logo.png');
         Storage::disk('public')->assertMissing('clubs/covers/cover.png');
     }
 
-    public function test_force_deleting_a_club_without_files_does_not_fail(): void
+    public function test_deleting_a_club_without_files_does_not_fail(): void
     {
         $club = Club::create(['name' => 'Football Club']);
-        $club->delete();
 
-        $this->assertTrue($this->clubService->forceDelete('football-club'));
+        $this->assertTrue($this->clubService->delete($club));
         $this->assertDatabaseMissing('clubs', ['id' => $club->id]);
     }
 }

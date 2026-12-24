@@ -19,7 +19,6 @@ return new class extends Migration {
             $table->json('social_links')->nullable();
             $table->date('founded_at')->nullable();
             $table->timestamps();
-            $table->softDeletes();
         });
     }
 
