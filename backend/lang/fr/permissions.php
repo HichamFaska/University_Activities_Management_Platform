@@ -4,6 +4,7 @@ return [
 
     'groups' => [
         'users' => 'Utilisateurs',
+        'invitations' => 'Invitations',
         'roles' => 'Rôles',
         'positions' => 'Postes',
         'filieres' => 'Filières',
@@ -24,6 +25,10 @@ return [
         'delete' => 'Supprimer un utilisateur',
         'update' => 'Modifier un utilisateur',
         'assign_roles' => 'Attribuer des rôles aux utilisateurs',
+    ],
+
+    'invitations' => [
+        'create' => 'Inviter un utilisateur',
     ],
 
     'roles' => [
