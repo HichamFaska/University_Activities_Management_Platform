@@ -4,6 +4,7 @@ use App\Livewire\Activities\CreateActivity;
 use App\Livewire\Activities\EditActivity;
 use App\Livewire\Activities\IndexActivity;
 use App\Livewire\Activities\ShowActivity;
+use App\Livewire\Auth\AcceptInvitation;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\NewPassword;
@@ -57,6 +58,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
     Route::get('/new-password/{token}', NewPassword::class)->name('password.reset');
     Route::get('/password-updated', PasswordUpdated::class)->name('password.updated');
+    Route::get('/invitation/{token}', AcceptInvitation::class)->name('invitation.accept');
 });
 
 Route::middleware('auth')->group(function () {
