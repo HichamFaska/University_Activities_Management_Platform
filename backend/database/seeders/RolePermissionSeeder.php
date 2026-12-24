@@ -20,7 +20,7 @@ class RolePermissionSeeder extends Seeder {
         $permissions = [
 
             UserRole::ADMIN->value => [
-                
+
                 RolePermission::USERS_VIEW->value,
                 RolePermission::USERS_VIEW_ALL->value,
                 RolePermission::USERS_CREATE->value,
@@ -55,12 +55,12 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::SALLES_DELETE->value,
 
                 RolePermission::CLUBS_VIEW->value,
-                
+
                 RolePermission::MEMBERS_VIEW->value,
                 RolePermission::MEMBERSHIPS_VIEW->value,
-                
+
                 RolePermission::ACTIVITIES_VIEW->value,
-                
+
                 RolePermission::RESERVATIONS_VIEW->value,
                 RolePermission::RESERVATIONS_CREATE->value,
                 RolePermission::RESERVATIONS_UPDATE->value,
@@ -152,7 +152,7 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::CLUBS_VIEW->value,
 
                 RolePermission::MEMBERS_VIEW->value,
-                
+
                 RolePermission::ACTIVITIES_VIEW->value,
                 RolePermission::ACTIVITIES_VALIDATE->value,
                 RolePermission::ACTIVITIES_REJECT->value,

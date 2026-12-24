@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
@@ -25,6 +26,7 @@ class Club extends Model {
         'website',
         'social_links',
         'founded_at',
+        'parrain_id',
     ];
 
     protected function casts(): array {
@@ -86,9 +88,9 @@ class Club extends Model {
             ->withTimestamps();
     }
 
-    public function sponsorships(): BelongsToMany {
-        return $this->belongsToMany(User::class, 'sponsorships')
-            ->withTimestamps();
+    public function parrain(): BelongsTo {
+        return $this->belongsTo(User::class, 'parrain_id')
+            ->withTrashed();
     }
 
     public function mandates(): HasMany {

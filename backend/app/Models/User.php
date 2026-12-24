@@ -26,6 +26,7 @@ class User extends Authenticatable implements MustVerifyEmail {
         'first_name',
         'last_name',
         'email',
+        'email_verified_at',
         'password',
         'is_active',
         'phone',
@@ -74,9 +75,8 @@ class User extends Authenticatable implements MustVerifyEmail {
             ->withTimestamps();
     }
 
-    public function sponsorships(): BelongsToMany {
-        return $this->belongsToMany(Club::class, 'sponsorships')
-            ->withTimestamps();
+    public function club(): HasOne {
+        return $this->hasOne(Club::class, 'parrain_id');
     }
 
     public function mandates(): HasMany {

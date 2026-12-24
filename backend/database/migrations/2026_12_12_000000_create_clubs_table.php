@@ -18,6 +18,7 @@ return new class extends Migration {
             $table->string('website')->nullable();
             $table->json('social_links')->nullable();
             $table->date('founded_at')->nullable();
+            $table->foreignId('parrain_id')->nullable()->unique()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
     }
