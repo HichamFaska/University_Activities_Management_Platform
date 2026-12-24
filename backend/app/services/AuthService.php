@@ -22,6 +22,7 @@ class AuthService {
             'email' => $data['email'],
             'password' => $data['password'],
             'role_id' => $role->id,
+            'is_student' => true,
         ]);
 
         event(new Registered($user)); // envoie le lien de vérification

@@ -24,6 +24,8 @@ return new class extends Migration {
                 ->constrained()
                 ->restrictOnDelete();
 
+            $table->boolean('is_student')->default(false);
+
             $table->rememberToken();
             $table->timestamps();
             $table->softDeletes();

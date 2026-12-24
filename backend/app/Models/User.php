@@ -31,6 +31,7 @@ class User extends Authenticatable implements MustVerifyEmail {
         'phone',
         'avatar',
         'role_id',
+        'is_student',
     ];
 
     protected $hidden = [
@@ -42,6 +43,7 @@ class User extends Authenticatable implements MustVerifyEmail {
         return [
             'email_verified_at' => 'datetime',
             'is_active' => 'boolean',
+            'is_student' => 'boolean',
             'password' => 'hashed',
         ];
     }
@@ -96,6 +98,10 @@ class User extends Authenticatable implements MustVerifyEmail {
 
     public function isActive(): bool {
         return (bool) $this->is_active;
+    }
+
+    public function isStudent(): bool {
+        return (bool) $this->is_student;
     }
 
     public function hasMembershipStatusIn(Club $club, array $statuses): bool {

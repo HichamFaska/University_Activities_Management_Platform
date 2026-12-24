@@ -33,6 +33,7 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'password' => static::$password ??= Hash::make('password'),
             'is_active' => true,
+            'is_student' => true,
             'phone' => fake()->phoneNumber(),
             'avatar' => null,
             'email_verified_at' => now(),
@@ -58,6 +59,7 @@ class UserFactory extends Factory
             'role_id' => Role::firstOrCreate(
                 ['name' => UserRole::ADMIN->value]
             )->id,
+            'is_student' => false,
         ]);
     }
 
