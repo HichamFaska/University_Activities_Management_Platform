@@ -76,6 +76,60 @@
         </div>
     </div>
 
+    {{-- Invitation --}}
+    @if (! $user->isStudent() && $user->email_verified_at === null)
+        @can('create', \App\Models\UserInvitation::class)
+            <flux:card>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <flux:description>Invitation</flux:description>
+
+                        @if ($invitation)
+                            <div class="flex flex-wrap items-center gap-2">
+                                <flux:badge size="sm" color="amber" icon="clock">
+                                    En attente
+                                </flux:badge>
+                                <flux:text>
+                                    Valide jusqu'au {{ $invitation->expires_at->format('d/m/Y à H:i') }}
+                                </flux:text>
+                            </div>
+                        @else
+                            <flux:badge size="sm" color="zinc">
+                                Aucune invitation active
+                            </flux:badge>
+                        @endif
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <flux:modal.trigger name="confirm-resend-invitation">
+                            <flux:button
+                                size="sm"
+                                variant="primary"
+                                icon="paper-airplane"
+                            >
+                                {{ $invitation ? 'Renvoyer l\'invitation' : 'Inviter' }}
+                            </flux:button>
+                        </flux:modal.trigger>
+
+                        @if ($invitation)
+                            @can('revoke', $invitation)
+                                <flux:modal.trigger name="confirm-revoke-invitation">
+                                    <flux:button
+                                        size="sm"
+                                        variant="danger"
+                                        icon="x-circle"
+                                    >
+                                        Révoquer
+                                    </flux:button>
+                                </flux:modal.trigger>
+                            @endcan
+                        @endif
+                    </div>
+                </div>
+            </flux:card>
+        @endcan
+    @endif
+
     {{-- Informations --}}
     <div class="grid gap-6 lg:grid-cols-5">
         <flux:card class="space-y-6 lg:col-span-3">
@@ -197,4 +251,86 @@
             </div>
         </flux:card>
     </div>
+
+    @if (! $user->isStudent() && $user->email_verified_at === null)
+        @can('create', \App\Models\UserInvitation::class)
+            <flux:modal name="confirm-resend-invitation" class="max-w-md">
+                <div class="space-y-6 text-left">
+                    <div class="space-y-2">
+                        <flux:heading size="lg" class="pr-8">
+                            {{ $invitation ? 'Renvoyer l\'invitation' : 'Inviter cet utilisateur' }}
+                        </flux:heading>
+
+                        <flux:text>
+                            @if ($invitation)
+                                Un nouvel e-mail d'invitation sera envoyé à <strong>{{ $user->email }}</strong>.
+                                L'ancien lien d'invitation deviendra inutilisable.
+                            @else
+                                Un e-mail d'invitation sera envoyé à <strong>{{ $user->email }}</strong>
+                                pour lui permettre de définir son mot de passe.
+                            @endif
+                        </flux:text>
+                    </div>
+
+                    <div class="flex justify-end gap-2">
+                        <flux:modal.close>
+                            <flux:button type="button" variant="ghost">
+                                Annuler
+                            </flux:button>
+                        </flux:modal.close>
+
+                        <flux:button
+                            type="button"
+                            variant="primary"
+                            icon="paper-airplane"
+                            wire:click="resendInvitation"
+                            wire:loading.attr="disabled"
+                            wire:target="resendInvitation"
+                        >
+                            {{ $invitation ? 'Renvoyer' : 'Envoyer l\'invitation' }}
+                        </flux:button>
+                    </div>
+                </div>
+            </flux:modal>
+
+            @if ($invitation)
+                @can('revoke', $invitation)
+                    <flux:modal name="confirm-revoke-invitation" class="max-w-md">
+                        <div class="space-y-6 text-left">
+                            <div class="space-y-2">
+                                <flux:heading size="lg" class="pr-8">
+                                    Révoquer l'invitation
+                                </flux:heading>
+
+                                <flux:text>
+                                    Êtes-vous sûr de vouloir révoquer l'invitation de
+                                    <strong>{{ $user->full_name }}</strong> ?
+                                    Le lien d'activation deviendra inutilisable.
+                                </flux:text>
+                            </div>
+
+                            <div class="flex justify-end gap-2">
+                                <flux:modal.close>
+                                    <flux:button type="button" variant="ghost">
+                                        Annuler
+                                    </flux:button>
+                                </flux:modal.close>
+
+                                <flux:button
+                                    type="button"
+                                    variant="danger"
+                                    icon="x-circle"
+                                    wire:click="revokeInvitation"
+                                    wire:loading.attr="disabled"
+                                    wire:target="revokeInvitation"
+                                >
+                                    Révoquer
+                                </flux:button>
+                            </div>
+                        </div>
+                    </flux:modal>
+                @endcan
+            @endif
+        @endcan
+    @endif
 </div>
