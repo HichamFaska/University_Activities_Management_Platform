@@ -39,6 +39,19 @@ class UserTest extends TestCase {
         $this->assertFalse($parrains->contains($regular));
     }
 
+    public function test_available_parrain_can_ignore_the_club_being_edited(): void
+    {
+        $role = Role::create(['name' => UserRole::SPONSOR->value]);
+        $parrain = User::factory()->create(['role_id' => $role->id]);
+        $club = $this->makeClub([
+            'name' => 'Football Club',
+            'parrain_id' => $parrain->id,
+        ]);
+
+        $this->assertFalse(User::query()->availableParrain()->get()->contains($parrain));
+        $this->assertTrue(User::query()->availableParrain($club->id)->get()->contains($parrain));
+    }
+
     public function test_available_parrains_can_be_searched_by_name_or_email(): void
     {
         $role = Role::create(['name' => UserRole::SPONSOR->value]);

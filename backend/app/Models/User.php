@@ -200,10 +200,14 @@ class User extends Authenticatable implements MustVerifyEmail {
     }
 
     #[Scope]
-    protected function availableParrain(Builder $query): void {
+    protected function availableParrain(Builder $query, ?int $ignoreClubId = null): void {
         $query->where('is_active', true)
             ->whereHas('role', fn (Builder $query) => $query->where('name', UserRole::SPONSOR->value))
-            ->whereDoesntHave('club');
+            ->whereDoesntHave('club', function (Builder $query) use ($ignoreClubId) {
+                if ($ignoreClubId !== null) {
+                    $query->whereKeyNot($ignoreClubId);
+                }
+            });
     }
 }
 

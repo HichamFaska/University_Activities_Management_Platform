@@ -41,6 +41,7 @@
 
     @can('update', $club)
         <livewire:clubs.edit-club-media :club="$club" />
+        <livewire:clubs.edit-club-parrain :club="$club" />
         <livewire:clubs.edit-club-information :club="$club" />
         <livewire:clubs.edit-club-contact :club="$club" />
         <livewire:clubs.edit-club-social :club="$club" />

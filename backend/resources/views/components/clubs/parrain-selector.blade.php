@@ -1,6 +1,10 @@
 @props([
     'selectedParrain' => null,
     'candidates',
+    'searchModel' => 'form.parrainSearch',
+    'selectAction' => 'selectParrain',
+    'clearAction' => 'clearParrain',
+    'errorName' => 'form.parrainId',
 ])
 
 {{-- Marraine ou parrain --}}
@@ -28,7 +32,7 @@
                     variant="ghost"
                     size="sm"
                     icon="x-mark"
-                    wire:click="clearParrain"
+                    wire:click="{{ $clearAction }}"
                 />
             </div>
         @else
@@ -39,7 +43,7 @@
                 class="relative"
             >
                 <flux:input
-                    wire:model.live.debounce.300ms="form.parrainSearch"
+                    wire:model.live.debounce.300ms="{{ $searchModel }}"
                     @focus="open = true"
                     placeholder="Nom ou adresse e-mail..."
                     icon="magnifying-glass"
@@ -58,7 +62,7 @@
                                 variant="ghost"
                                 class="!h-auto !w-full !justify-start !p-2"
                                 wire:key="parrain-candidate-{{ $candidate->id }}"
-                                wire:click="selectParrain({{ $candidate->id }})"
+                                wire:click="{{ $selectAction }}({{ $candidate->id }})"
                                 @click="open = false"
                             >
                                 <div class="flex w-full items-center gap-3 text-left">
@@ -84,6 +88,6 @@
             </div>
         @endif
 
-        <flux:error name="form.parrainId" />
+        <flux:error name="{{ $errorName }}" />
     </flux:field>
 </flux:card>
