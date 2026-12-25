@@ -7,6 +7,7 @@ use App\Enums\RolePermission;
 use App\Livewire\Clubs\AddOfficeMember;
 use App\Livewire\Clubs\ClubOfficeMember;
 use App\Livewire\Clubs\DeleteMandate;
+use App\Livewire\Clubs\EditMandate;
 use App\Models\Club;
 use App\Models\Mandate;
 use App\Models\Permission;
@@ -525,6 +526,184 @@ class OfficeMemberTest extends TestCase
             ->test(AddOfficeMember::class, ['club' => $club])
             ->assertViewHas('candidates', fn ($candidates) => $candidates->pluck('id')->all() === [$member->id])
             ->assertViewHas('positions', fn ($positions) => $positions->pluck('id')->all() === [$president->id]);
+    }
+
+    public function test_manager_can_update_a_mandate_position_and_dates(): void
+    {
+        $club = $this->makeClub(['name' => 'Football Club']);
+        $manager = $this->manager();
+        $member = $this->activeMember($club);
+        $president = $this->position('Président');
+        $secretary = $this->position('Secrétaire');
+
+        $mandate = $this->createMandate(
+            $club,
+            $member,
+            $president,
+            today()->subMonth(),
+            today()->addYear(),
+        );
+
+        $startAt = today()->subDays(10)->toDateString();
+        $endAt = today()->addMonths(6)->toDateString();
+
+        Livewire::actingAs($manager)
+            ->test(EditMandate::class, ['mandate' => $mandate])
+            ->set('form.positionId', $secretary->id)
+            ->set('form.start_at', $startAt)
+            ->set('form.end_at', $endAt)
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertDispatched('mandate-updated');
+
+        $mandate->refresh();
+
+        $this->assertSame($member->id, $mandate->user_id);
+        $this->assertSame($secretary->id, $mandate->position_id);
+        $this->assertSame($club->id, $mandate->club_id);
+        $this->assertSame($startAt, $mandate->start_at->toDateString());
+        $this->assertSame($endAt, $mandate->end_at->toDateString());
+        $this->assertSame(1, $club->users()->count());
+    }
+
+    public function test_updating_a_mandate_ignores_itself_for_conflict_rules(): void
+    {
+        $club = $this->makeClub(['name' => 'Football Club']);
+        $manager = $this->manager();
+        $member = $this->activeMember($club);
+        $position = $this->position('Président');
+
+        $mandate = $this->createMandate(
+            $club,
+            $member,
+            $position,
+            today()->subMonth(),
+            today()->addYear(),
+        );
+
+        Livewire::actingAs($manager)
+            ->test(EditMandate::class, ['mandate' => $mandate])
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertDispatched('mandate-updated');
+
+        $this->assertSame(1, Mandate::count());
+    }
+
+    public function test_updating_a_mandate_rejects_an_occupied_position(): void
+    {
+        $club = $this->makeClub(['name' => 'Football Club']);
+        $manager = $this->manager();
+        $ali = $this->activeMember($club);
+        $sara = $this->activeMember($club);
+        $president = $this->position('Président');
+        $treasurer = $this->position('Trésorier');
+
+        $mandate = $this->createMandate(
+            $club,
+            $ali,
+            $president,
+            today()->subMonth(),
+            today()->addYear(),
+        );
+        $this->createMandate($club, $sara, $treasurer, today()->subMonth(), today()->addYear());
+
+        Livewire::actingAs($manager)
+            ->test(EditMandate::class, ['mandate' => $mandate])
+            ->set('form.positionId', $treasurer->id)
+            ->call('save')
+            ->assertHasErrors('form.positionId');
+
+        $this->assertSame($president->id, $mandate->refresh()->position_id);
+    }
+
+    public function test_updating_a_mandate_validates_dates(): void
+    {
+        $club = $this->makeClub(['name' => 'Football Club']);
+        $manager = $this->manager();
+        $member = $this->activeMember($club);
+        $position = $this->position('Président');
+
+        $mandate = $this->createMandate(
+            $club,
+            $member,
+            $position,
+            today()->subMonth(),
+            today()->addYear(),
+        );
+
+        $invalidCases = [
+            ['start_at' => today()->addDay()->toDateString(), 'end_at' => today()->addYear()->toDateString(), 'error' => 'form.start_at'],
+            ['start_at' => today()->subDays(10)->toDateString(), 'end_at' => today()->subDays(5)->toDateString(), 'error' => 'form.end_at'],
+            ['start_at' => today()->subDays(10)->toDateString(), 'end_at' => today()->subDays(15)->toDateString(), 'error' => 'form.end_at'],
+        ];
+
+        foreach ($invalidCases as $case) {
+            Livewire::actingAs($manager)
+                ->test(EditMandate::class, ['mandate' => $mandate])
+                ->set('form.start_at', $case['start_at'])
+                ->set('form.end_at', $case['end_at'])
+                ->call('save')
+                ->assertHasErrors($case['error']);
+        }
+    }
+
+    public function test_edit_position_list_contains_current_and_free_positions_only(): void
+    {
+        $club = $this->makeClub(['name' => 'Football Club']);
+        $manager = $this->manager();
+        $ali = $this->activeMember($club);
+        $sara = $this->activeMember($club);
+        $president = $this->position('Président');
+        $secretary = $this->position('Secrétaire');
+        $treasurer = $this->position('Trésorier');
+
+        $mandate = $this->createMandate(
+            $club,
+            $ali,
+            $president,
+            today()->subMonth(),
+            today()->addYear(),
+        );
+        $this->createMandate($club, $sara, $treasurer, today()->subMonth(), today()->addYear());
+
+        Livewire::actingAs($manager)
+            ->test(EditMandate::class, ['mandate' => $mandate])
+            ->assertViewHas('positions', function ($positions) use ($president, $secretary) {
+                $ids = $positions->pluck('id')->all();
+                sort($ids);
+
+                $expected = [$president->id, $secretary->id];
+                sort($expected);
+
+                return $ids === $expected;
+            });
+    }
+
+    public function test_a_user_without_update_mandate_permission_cannot_edit_a_mandate(): void
+    {
+        $club = $this->makeClub(['name' => 'Football Club']);
+        $member = $this->activeMember($club);
+        $position = $this->position('Président');
+
+        $mandate = $this->createMandate(
+            $club,
+            $member,
+            $position,
+            today()->subMonth(),
+            today()->addYear(),
+        );
+
+        $viewer = $this->userWithPermissions(
+            RolePermission::CLUBS_VIEW,
+            RolePermission::MANDATES_VIEW,
+            RolePermission::MANDATES_CREATE,
+            RolePermission::MANDATES_DELETE,
+        );
+
+        Livewire::actingAs($viewer)
+            ->test(EditMandate::class, ['mandate' => $mandate])
+            ->assertForbidden();
     }
 
     private function manager(): User

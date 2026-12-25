@@ -86,9 +86,9 @@
                 <flux:table.column>Position</flux:table.column>
                 <flux:table.column align="center">Début du mandat</flux:table.column>
                 <flux:table.column align="center">Fin du mandat</flux:table.column>
-                @can('deleteMandate', $club)
+                @canany(['updateMandate', 'deleteMandate'], $club)
                     <flux:table.column align="end">Actions</flux:table.column>
-                @endcan
+                @endcanany
             </flux:table.columns>
 
             <flux:table.rows>
@@ -134,18 +134,37 @@
                             {{ $mandate?->end_at?->format('d/m/Y') ?? '—' }}
                         </flux:table.cell>
 
-                        @can('deleteMandate', $club)
+                        @canany(['updateMandate', 'deleteMandate'], $club)
                             <flux:table.cell align="end">
-                                <livewire:clubs.delete-mandate
-                                    :mandate="$mandate"
-                                    :key="'delete-mandate-'.$mandate->id"
-                                />
+                                <div class="flex items-center justify-end gap-1">
+                                    @can('updateMandate', $club)
+                                        <livewire:clubs.edit-mandate
+                                            :mandate="$mandate"
+                                            :key="'edit-mandate-'.$mandate->id"
+                                        />
+                                    @endcan
+
+                                    @can('deleteMandate', $club)
+                                        <livewire:clubs.delete-mandate
+                                            :mandate="$mandate"
+                                            :key="'delete-mandate-'.$mandate->id"
+                                        />
+                                    @endcan
+                                </div>
                             </flux:table.cell>
-                        @endcan
+                        @endcanany
                     </flux:table.row>
                 @empty
                     <flux:table.row>
-                        <flux:table.cell :colspan="auth()->user()->can('deleteMandate', $club) ? 5 : 4">
+                        @can('updateMandate', $club)
+                            @php($emptyStateColspan = 5)
+                        @elsecan('deleteMandate', $club)
+                            @php($emptyStateColspan = 5)
+                        @else
+                            @php($emptyStateColspan = 4)
+                        @endcan
+
+                        <flux:table.cell :colspan="$emptyStateColspan">
                             <div class="py-10 text-center">
                                 <flux:icon.user-group class="mx-auto mb-3 size-8 text-zinc-400" />
                                 <flux:heading size="lg">Aucun membre du bureau</flux:heading>
