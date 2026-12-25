@@ -229,6 +229,135 @@ class ClubManagementTest extends TestCase {
         ]);
     }
 
+    public function test_member_with_an_active_mandate_cannot_be_removed(): void
+    {
+        $football = $this->makeClub(['name' => 'Football Club']);
+        $president = $this->createPresident($football);
+        $member = $this->attachActiveMember($football);
+        $mandate = $this->createMandate(
+            $football,
+            $member,
+            today()->subMonth(),
+            today()->addMonth(),
+        );
+
+        Livewire::actingAs($president)
+            ->test(DeleteMember::class, ['club' => $football, 'user' => $member])
+            ->call('delete')
+            ->assertNotDispatched('member-deleted')
+            ->assertDispatched('toast-show', fn (string $name, array $params): bool => $params['slots']['heading'] === 'Suppression impossible'
+                && $params['slots']['text'] === 'Ce membre a un mandat en cours ou à venir. Supprimez ou modifiez d’abord son mandat.'
+                && $params['dataset']['variant'] === 'warning');
+
+        $this->assertDatabaseHas('club_user', [
+            'club_id' => $football->id,
+            'user_id' => $member->id,
+        ]);
+        $this->assertDatabaseHas('mandates', ['id' => $mandate->id]);
+    }
+
+    public function test_member_with_an_upcoming_mandate_cannot_be_removed(): void
+    {
+        $football = $this->makeClub(['name' => 'Football Club']);
+        $president = $this->createPresident($football);
+        $member = $this->attachActiveMember($football);
+        $mandate = $this->createMandate(
+            $football,
+            $member,
+            today()->addWeek(),
+            today()->addMonth(),
+        );
+
+        Livewire::actingAs($president)
+            ->test(DeleteMember::class, ['club' => $football, 'user' => $member])
+            ->call('delete')
+            ->assertNotDispatched('member-deleted');
+
+        $this->assertDatabaseHas('club_user', [
+            'club_id' => $football->id,
+            'user_id' => $member->id,
+        ]);
+        $this->assertDatabaseHas('mandates', ['id' => $mandate->id]);
+    }
+
+    public function test_member_with_only_expired_mandates_can_be_removed_and_history_is_kept(): void
+    {
+        $football = $this->makeClub(['name' => 'Football Club']);
+        $president = $this->createPresident($football);
+        $member = $this->attachActiveMember($football);
+        $mandate = $this->createMandate(
+            $football,
+            $member,
+            today()->subYear(),
+            today()->subDay(),
+        );
+
+        Livewire::actingAs($president)
+            ->test(DeleteMember::class, ['club' => $football, 'user' => $member])
+            ->call('delete')
+            ->assertDispatched('member-deleted');
+
+        $this->assertDatabaseMissing('club_user', [
+            'club_id' => $football->id,
+            'user_id' => $member->id,
+        ]);
+        $this->assertDatabaseHas('mandates', ['id' => $mandate->id]);
+    }
+
+    public function test_unfinished_mandate_in_another_club_does_not_block_removal(): void
+    {
+        $football = $this->makeClub(['name' => 'Football Club']);
+        $basketball = $this->makeClub(['name' => 'Basketball Club']);
+        $president = $this->createPresident($football);
+        $member = $this->attachActiveMember($football);
+        $this->attachActiveMember($basketball, $member);
+        $this->createMandate(
+            $basketball,
+            $member,
+            today()->subMonth(),
+            today()->addMonth(),
+        );
+
+        Livewire::actingAs($president)
+            ->test(DeleteMember::class, ['club' => $football, 'user' => $member])
+            ->call('delete')
+            ->assertDispatched('member-deleted');
+
+        $this->assertDatabaseMissing('club_user', [
+            'club_id' => $football->id,
+            'user_id' => $member->id,
+        ]);
+        $this->assertDatabaseHas('club_user', [
+            'club_id' => $basketball->id,
+            'user_id' => $member->id,
+        ]);
+    }
+
+    private function attachActiveMember(Club $club, ?User $user = null): User
+    {
+        $user ??= User::factory()->create();
+
+        $club->users()->attach($user->id, [
+            'join_at' => today()->toDateString(),
+            'status' => MemberStatus::ACTIVE->value,
+        ]);
+
+        return $user;
+    }
+
+    private function createMandate(Club $club, User $user, mixed $startAt, mixed $endAt): Mandate
+    {
+        $position = Position::firstOrCreate(['name' => 'Secrétaire']);
+
+        return Mandate::create([
+            'user_id' => $user->id,
+            'club_id' => $club->id,
+            'position_id' => $position->id,
+            'start_at' => $startAt->toDateString(),
+            'end_at' => $endAt->toDateString(),
+        ]);
+    }
+
     private function createPresident(Club $club): User {
         $position = Position::firstOrCreate(['name' => 'Président']);
 

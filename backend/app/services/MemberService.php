@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\MemberStatus;
 use App\Models\Club;
+use App\Models\Mandate;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -109,7 +110,19 @@ class MemberService {
         ]);
     }
 
+    public function hasUnfinishedMandates(Club $club, User $user): bool {
+        return Mandate::query()
+            ->forClub($club)
+            ->forUser($user)
+            ->notExpired(today())
+            ->exists();
+    }
+
     public function delete(Club $club, User $user): bool {
+        if ($this->hasUnfinishedMandates($club, $user)) {
+            return false;
+        }
+
         return (bool) $club->users()->detach($user->id);
     }
 }

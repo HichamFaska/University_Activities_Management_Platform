@@ -22,6 +22,18 @@ class DeleteMember extends Component {
     public function delete(MemberService $memberService): void {
         $this->authorize('deleteMember', $this->club);
 
+        if ($memberService->hasUnfinishedMandates($this->club, $this->user)) {
+            $this->modal('delete-member-'.$this->club->id.'-'.$this->user->id)->close();
+
+            Flux::toast(
+                heading: 'Suppression impossible',
+                text: 'Ce membre a un mandat en cours ou à venir. Supprimez ou modifiez d’abord son mandat.',
+                variant: 'warning'
+            );
+
+            return;
+        }
+
         if (! $memberService->delete($this->club, $this->user)) {
             $this->modal('delete-member-'.$this->club->id.'-'.$this->user->id)->close();
 

@@ -65,6 +65,13 @@ class Mandate extends Model {
         return $query->whereDate('end_at', '<', $date->toDateString());
     }
 
+    public function scopeNotExpired(Builder $query, Carbon $date): Builder {
+        return $query->where(function (Builder $query) use ($date) {
+            $query->whereNull('end_at')
+                ->orWhereDate('end_at', '>=', $date->toDateString());
+        });
+    }
+
     public function scopeSearch(Builder $query, ?string $search = null): Builder {
         $search = trim($search ?? '');
 
