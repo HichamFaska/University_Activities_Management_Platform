@@ -12,14 +12,28 @@ use Illuminate\Validation\ValidationException;
 
 class MandateService {
 
-    public function history(Club $club, int $perPage = 15): LengthAwarePaginator {
+    public function history(Club $club, array $filters = [], int $perPage = 10): LengthAwarePaginator {
         return Mandate::query()
             ->forClub($club)
-            ->whereDate('end_at', '<', today())
+            ->expired(today())
+            ->search($filters['search'] ?? null)
+            ->startedInYear($filters['year'] ?? null)
             ->with(['user', 'position'])
             ->orderByDesc('start_at')
             ->orderByDesc('id')
             ->paginate($perPage);
+    }
+
+    public function historyYears(Club $club): array {
+        return Mandate::query()
+            ->forClub($club)
+            ->expired(today())
+            ->orderByDesc('start_at')
+            ->get(['start_at'])
+            ->map(fn (Mandate $mandate) => $mandate->start_at->year)
+            ->unique()
+            ->values()
+            ->all();
     }
 
     public function isActiveMember(Club $club, User $user): bool {

@@ -82,6 +82,33 @@
     </div>
 
     <flux:card>
+        <div class="grid gap-4 sm:grid-cols-[1fr_12rem]">
+            <flux:field>
+                <flux:label>Recherche</flux:label>
+                <flux:input
+                    wire:model.live.debounce.300ms="search"
+                    placeholder="Nom, prénom, e-mail ou poste"
+                    icon="magnifying-glass"
+                    autocomplete="off"
+                    clearable
+                />
+            </flux:field>
+
+            <flux:field>
+                <flux:label>Année</flux:label>
+                <flux:select wire:model.live="year">
+                    <flux:select.option value="">Toutes les années</flux:select.option>
+                    @foreach ($years as $availableYear)
+                        <flux:select.option :value="$availableYear">
+                            {{ $availableYear }}
+                        </flux:select.option>
+                    @endforeach
+                </flux:select>
+            </flux:field>
+        </div>
+    </flux:card>
+
+    <flux:card>
         <flux:table
             :paginate="$mandates"
             pagination:class="[&_button]:size-9 [&_button]:px-3 [&_button]:text-sm [&_[aria-current]]:h-9 [&_[aria-current]]:px-3 [&_[aria-current]]:text-sm"

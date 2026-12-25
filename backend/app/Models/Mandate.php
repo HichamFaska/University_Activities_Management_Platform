@@ -61,6 +61,31 @@ class Mandate extends Model {
             });
     }
 
+    public function scopeExpired(Builder $query, Carbon $date): Builder {
+        return $query->whereDate('end_at', '<', $date->toDateString());
+    }
+
+    public function scopeSearch(Builder $query, ?string $search = null): Builder {
+        $search = trim($search ?? '');
+
+        if ($search === '') {
+            return $query;
+        }
+
+        return $query->where(function (Builder $query) use ($search) {
+            $query->whereHas('user', fn (Builder $query) => $query->search($search))
+                ->orWhereHas('position', fn (Builder $query) => $query->whereLike('name', "%{$search}%"));
+        });
+    }
+
+    public function scopeStartedInYear(Builder $query, int|string|null $year): Builder {
+        if ($year === null || $year === '') {
+            return $query;
+        }
+
+        return $query->whereYear('start_at', (int) $year);
+    }
+
     public function scopeForClub(Builder $query, Club $club): Builder {
         return $query->where('club_id', $club->id);
     }

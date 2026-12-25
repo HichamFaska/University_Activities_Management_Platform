@@ -78,6 +78,7 @@ class MandateHistoryTest extends TestCase
             ->get(route('clubs.mandates.history', $club))
             ->assertOk()
             ->assertSee('Historique des mandats')
+            ->assertSee('Toutes les années')
             ->assertSee($expiredMember->full_name)
             ->assertSee($secretary->name)
             ->assertDontSee($activeMember->full_name)
@@ -90,6 +91,89 @@ class MandateHistoryTest extends TestCase
             ->assertViewHas('mandates', function ($mandates) use ($expiredMandate) {
                 return $mandates->pluck('id')->all() === [$expiredMandate->id];
             });
+    }
+
+    public function test_history_can_be_searched_by_member_or_position(): void
+    {
+        $club = $this->makeClub(['name' => 'Football Club']);
+        $viewer = $this->userWithPermissions(
+            RolePermission::CLUBS_VIEW,
+            RolePermission::MANDATES_VIEW_HISTORY,
+        );
+        $ali = $this->activeMember($club, [
+            'first_name' => 'Ali',
+            'last_name' => 'Benali',
+            'email' => 'ali@example.com',
+        ]);
+        $sara = $this->activeMember($club, [
+            'first_name' => 'Sara',
+            'last_name' => 'Amrani',
+            'email' => 'sara@example.com',
+        ]);
+        $president = Position::firstOrCreate(['name' => 'Président']);
+        $secretary = Position::firstOrCreate(['name' => 'Secrétaire']);
+
+        $aliMandate = $this->createMandate(
+            $club,
+            $ali,
+            $president,
+            today()->subYears(2)->startOfYear(),
+            today()->subYears(2)->endOfYear(),
+        );
+        $saraMandate = $this->createMandate(
+            $club,
+            $sara,
+            $secretary,
+            today()->subYear()->startOfYear(),
+            today()->subYear()->endOfYear(),
+        );
+
+        Livewire::actingAs($viewer)
+            ->test(ClubMandateHistory::class, ['club' => $club])
+            ->set('search', 'Sara')
+            ->assertViewHas('mandates', fn ($mandates) => $mandates->pluck('id')->all() === [$saraMandate->id])
+            ->set('search', 'Président')
+            ->assertViewHas('mandates', fn ($mandates) => $mandates->pluck('id')->all() === [$aliMandate->id])
+            ->set('search', 'introuvable')
+            ->assertViewHas('mandates', fn ($mandates) => $mandates->isEmpty());
+    }
+
+    public function test_history_can_be_filtered_by_year(): void
+    {
+        $club = $this->makeClub(['name' => 'Football Club']);
+        $viewer = $this->userWithPermissions(
+            RolePermission::CLUBS_VIEW,
+            RolePermission::MANDATES_VIEW_HISTORY,
+        );
+        $ali = $this->activeMember($club);
+        $sara = $this->activeMember($club);
+        $president = Position::firstOrCreate(['name' => 'Président']);
+        $secretary = Position::firstOrCreate(['name' => 'Secrétaire']);
+        $oldStart = today()->subYears(2)->startOfYear();
+        $recentStart = today()->subYear()->startOfYear();
+
+        $oldMandate = $this->createMandate(
+            $club,
+            $ali,
+            $president,
+            $oldStart,
+            today()->subYears(2)->endOfYear(),
+        );
+        $recentMandate = $this->createMandate(
+            $club,
+            $sara,
+            $secretary,
+            $recentStart,
+            today()->subYear()->endOfYear(),
+        );
+
+        Livewire::actingAs($viewer)
+            ->test(ClubMandateHistory::class, ['club' => $club])
+            ->assertViewHas('years', fn ($years) => $years === [$recentStart->year, $oldStart->year])
+            ->set('year', (string) $oldStart->year)
+            ->assertViewHas('mandates', fn ($mandates) => $mandates->pluck('id')->all() === [$oldMandate->id])
+            ->set('year', '')
+            ->assertViewHas('mandates', fn ($mandates) => $mandates->pluck('id')->all() === [$recentMandate->id, $oldMandate->id]);
     }
 
     public function test_history_page_requires_the_view_history_permission(): void
@@ -164,9 +248,9 @@ class MandateHistoryTest extends TestCase
         $this->assertSame(['Président'], $positions);
     }
 
-    private function activeMember(Club $club): User
+    private function activeMember(Club $club, array $attributes = []): User
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create($attributes);
 
         $club->users()->attach($user->id, [
             'join_at' => today()->toDateString(),
