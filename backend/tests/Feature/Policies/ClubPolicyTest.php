@@ -35,12 +35,14 @@ class ClubPolicyTest extends TestCase {
             RolePermission::CLUBS_VIEW,
             RolePermission::MEMBERS_VIEW,
             RolePermission::MEMBERSHIPS_VIEW,
+            RolePermission::MANDATES_VIEW_HISTORY,
         ]);
 
         $this->assertTrue($this->policy->viewAny($admin));
         $this->assertTrue($this->policy->view($admin, $club));
         $this->assertTrue($this->policy->viewMembers($admin, $club));
         $this->assertTrue($this->policy->viewMembershipRequests($admin, $club));
+        $this->assertTrue($this->policy->viewMandateHistory($admin, $club));
 
         $this->assertFalse($this->policy->create($admin));
         $this->assertFalse($this->policy->update($admin, $club));
@@ -48,7 +50,6 @@ class ClubPolicyTest extends TestCase {
         $this->assertFalse($this->policy->addMember($admin, $club));
         $this->assertFalse($this->policy->updateMember($admin, $club));
         $this->assertFalse($this->policy->deleteMember($admin, $club));
-        $this->assertFalse($this->policy->viewMandateHistory($admin, $club));
     }
 
     public function test_responsable_vie_etudiante_gere_tous_les_clubs_via_son_role(): void

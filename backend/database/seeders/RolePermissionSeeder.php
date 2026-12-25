@@ -55,6 +55,7 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::SALLES_DELETE->value,
 
                 RolePermission::CLUBS_VIEW->value,
+                RolePermission::MANDATES_VIEW_HISTORY->value,
 
                 RolePermission::MEMBERS_VIEW->value,
                 RolePermission::MEMBERSHIPS_VIEW->value,

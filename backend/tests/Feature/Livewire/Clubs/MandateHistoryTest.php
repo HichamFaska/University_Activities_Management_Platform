@@ -129,7 +129,7 @@ class MandateHistoryTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_history_permission_is_only_granted_to_manager_role_and_president_position(): void
+    public function test_history_permission_is_only_granted_to_admin_manager_role_and_president_position(): void
     {
         $this->seed([
             RoleSeeder::class,
@@ -154,6 +154,7 @@ class MandateHistoryTest extends TestCase
             ->all();
 
         $expectedRoles = [
+            UserRole::ADMIN->value,
             UserRole::EXTRACURRICULAR_MANAGER->value,
         ];
         sort($roles);
