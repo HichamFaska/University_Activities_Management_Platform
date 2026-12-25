@@ -21,6 +21,7 @@ class ClubOfficeMember extends Component {
     }
 
     #[On('office-member-added')]
+    #[On('mandate-deleted')]
     public function refreshOfficeMembers(): void {}
 
     public function render(MemberService $memberService): View {

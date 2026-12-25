@@ -6,6 +6,7 @@ use App\Enums\MemberStatus;
 use App\Enums\RolePermission;
 use App\Livewire\Clubs\AddOfficeMember;
 use App\Livewire\Clubs\ClubOfficeMember;
+use App\Livewire\Clubs\DeleteMandate;
 use App\Models\Club;
 use App\Models\Mandate;
 use App\Models\Permission;
@@ -409,6 +410,121 @@ class OfficeMemberTest extends TestCase
         $this->actingAs($parrain)
             ->get(route('clubs.office', $basketball))
             ->assertForbidden();
+    }
+
+    public function test_manager_can_delete_a_mandate_without_affecting_membership(): void
+    {
+        $club = $this->makeClub(['name' => 'Football Club']);
+        $manager = $this->manager();
+        $member = $this->activeMember($club);
+        $position = $this->position('Président');
+
+        $mandate = $this->createMandate(
+            $club,
+            $member,
+            $position,
+            today()->subMonth(),
+            today()->addYear(),
+        );
+
+        Livewire::actingAs($manager)
+            ->test(DeleteMandate::class, ['mandate' => $mandate])
+            ->call('delete')
+            ->assertDispatched('mandate-deleted');
+
+        $this->assertDatabaseMissing('mandates', ['id' => $mandate->id]);
+
+        $membership = $club->users()->where('users.id', $member->id)->first();
+
+        $this->assertNotNull($membership);
+        $this->assertSame(MemberStatus::ACTIVE->value, $membership->pivot->status);
+        $this->assertNotNull($membership->pivot->join_at);
+    }
+
+    public function test_expired_mandate_can_be_deleted_without_affecting_membership(): void
+    {
+        $club = $this->makeClub(['name' => 'Football Club']);
+        $manager = $this->manager();
+        $member = $this->activeMember($club);
+        $position = $this->position('Président');
+
+        $mandate = $this->createMandate(
+            $club,
+            $member,
+            $position,
+            today()->subYear(),
+            today()->subDay(),
+        );
+
+        Livewire::actingAs($manager)
+            ->test(DeleteMandate::class, ['mandate' => $mandate])
+            ->call('delete')
+            ->assertDispatched('mandate-deleted');
+
+        $this->assertDatabaseMissing('mandates', ['id' => $mandate->id]);
+
+        $membership = $club->users()->where('users.id', $member->id)->first();
+
+        $this->assertNotNull($membership);
+        $this->assertSame(MemberStatus::ACTIVE->value, $membership->pivot->status);
+    }
+
+    public function test_a_user_without_delete_mandate_permission_cannot_delete_a_mandate(): void
+    {
+        $club = $this->makeClub(['name' => 'Football Club']);
+        $member = $this->activeMember($club);
+        $position = $this->position('Président');
+
+        $mandate = $this->createMandate(
+            $club,
+            $member,
+            $position,
+            today()->subMonth(),
+            today()->addYear(),
+        );
+
+        $viewer = $this->userWithPermissions(
+            RolePermission::CLUBS_VIEW,
+            RolePermission::MANDATES_VIEW,
+            RolePermission::MANDATES_CREATE,
+            RolePermission::MANDATES_UPDATE,
+        );
+
+        Livewire::actingAs($viewer)
+            ->test(DeleteMandate::class, ['mandate' => $mandate])
+            ->call('delete')
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('mandates', ['id' => $mandate->id]);
+    }
+
+    public function test_deleting_a_mandate_frees_the_position_and_the_member(): void
+    {
+        $club = $this->makeClub(['name' => 'Football Club']);
+        $manager = $this->manager();
+        $member = $this->activeMember($club);
+        $president = $this->position('Président');
+
+        $mandate = $this->createMandate(
+            $club,
+            $member,
+            $president,
+            today()->subMonth(),
+            today()->addYear(),
+        );
+
+        Livewire::actingAs($manager)
+            ->test(DeleteMandate::class, ['mandate' => $mandate])
+            ->call('delete');
+
+        Livewire::actingAs($manager)
+            ->test(ClubOfficeMember::class, ['club' => $club])
+            ->assertViewHas('members', fn ($members) => $members->isEmpty());
+
+        Livewire::actingAs($manager)
+            ->test(AddOfficeMember::class, ['club' => $club])
+            ->assertViewHas('candidates', fn ($candidates) => $candidates->pluck('id')->all() === [$member->id])
+            ->assertViewHas('positions', fn ($positions) => $positions->pluck('id')->all() === [$president->id]);
     }
 
     private function manager(): User

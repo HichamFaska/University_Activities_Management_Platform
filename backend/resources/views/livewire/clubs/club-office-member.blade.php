@@ -86,6 +86,9 @@
                 <flux:table.column>Position</flux:table.column>
                 <flux:table.column align="center">Début du mandat</flux:table.column>
                 <flux:table.column align="center">Fin du mandat</flux:table.column>
+                @can('deleteMandate', $club)
+                    <flux:table.column align="end">Actions</flux:table.column>
+                @endcan
             </flux:table.columns>
 
             <flux:table.rows>
@@ -130,10 +133,19 @@
                         <flux:table.cell align="center">
                             {{ $mandate?->end_at?->format('d/m/Y') ?? '—' }}
                         </flux:table.cell>
+
+                        @can('deleteMandate', $club)
+                            <flux:table.cell align="end">
+                                <livewire:clubs.delete-mandate
+                                    :mandate="$mandate"
+                                    :key="'delete-mandate-'.$mandate->id"
+                                />
+                            </flux:table.cell>
+                        @endcan
                     </flux:table.row>
                 @empty
                     <flux:table.row>
-                        <flux:table.cell colspan="4">
+                        <flux:table.cell :colspan="auth()->user()->can('deleteMandate', $club) ? 5 : 4">
                             <div class="py-10 text-center">
                                 <flux:icon.user-group class="mx-auto mb-3 size-8 text-zinc-400" />
                                 <flux:heading size="lg">Aucun membre du bureau</flux:heading>

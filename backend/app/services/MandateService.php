@@ -75,4 +75,8 @@ class MandateService {
             ]);
         });
     }
+
+    public function delete(Mandate $mandate): bool {
+        return (bool) $mandate->delete();
+    }
 }
