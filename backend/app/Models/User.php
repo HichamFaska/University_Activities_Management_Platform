@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\MemberStatus;
 use App\Enums\UserRole;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -197,6 +198,14 @@ class User extends Authenticatable implements MustVerifyEmail {
                 ? $query->whereNotNull('email_verified_at')
                 : $query->whereNull('email_verified_at');
         }
+    }
+
+    #[Scope]
+    protected function activeMemberOf(Builder $query, Club $club): void {
+        $query->whereHas('clubs', function (Builder $query) use ($club) {
+            $query->where('clubs.id', $club->getKey())
+                ->where('club_user.status', MemberStatus::ACTIVE->value);
+        });
     }
 
     #[Scope]

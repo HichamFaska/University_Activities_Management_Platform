@@ -135,6 +135,8 @@
                 >
                     Membres
                 </flux:link>
+            @endcan
+            @can('viewOffice', $club)
                 <flux:link
                     :href="route('clubs.office', $club)"
                     class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"

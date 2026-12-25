@@ -97,7 +97,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         ->middleware('can:viewMembers,club')
         ->name('clubs.members');
     Route::get('/clubs/{club}/office', ClubOfficeMember::class)
-        ->middleware('can:viewMembers,club')
+        ->middleware('can:viewOffice,club')
         ->name('clubs.office');
     Route::get('/clubs/{club}/requests', ClubMembershipRequests::class)
         ->middleware('can:viewMembershipRequests,club')

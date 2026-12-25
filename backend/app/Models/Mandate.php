@@ -53,10 +53,22 @@ class Mandate extends Model {
 
     public function scopeActive(Builder $query, Carbon $date): Builder {
         return $query
-            ->where('start_at', '<=', $date->toDateString())
+            ->whereDate('start_at', '<=', $date->toDateString())
             ->where(function (Builder $query) use ($date) {
                 $query->whereNull('end_at')
-                    ->orWhere('end_at', '>=', $date->toDateString());
+                    ->orWhereDate('end_at', '>=', $date->toDateString());
             });
+    }
+
+    public function scopeForClub(Builder $query, Club $club): Builder {
+        return $query->where('club_id', $club->id);
+    }
+
+    public function scopeForUser(Builder $query, User $user): Builder {
+        return $query->where('user_id', $user->id);
+    }
+
+    public function scopeForPosition(Builder $query, Position $position): Builder {
+        return $query->where('position_id', $position->id);
     }
 }

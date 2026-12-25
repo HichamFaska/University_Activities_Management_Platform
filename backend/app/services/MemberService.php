@@ -16,7 +16,7 @@ class MemberService {
         return $club->users()
             ->wherePivot('status', '!=', MemberStatus::PENDING->value)
             ->with(['mandates' => function ($query) use ($club, $today) {
-                $query->where('club_id', $club->id)
+                $query->forClub($club)
                     ->active($today)
                     ->with('position');
             }])
@@ -39,7 +39,7 @@ class MemberService {
         return $club->users()
             ->wherePivot('status', MemberStatus::ACTIVE->value)
             ->withWhereHas('mandates', fn ($query) => $query
-                ->where('club_id', $club->id)
+                ->forClub($club)
                 ->active($today)
                 ->with('position')
             )

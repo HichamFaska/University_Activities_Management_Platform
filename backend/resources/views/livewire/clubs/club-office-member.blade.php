@@ -29,9 +29,18 @@
             <flux:text>Membres du bureau</flux:text>
         </div>
 
-        <flux:badge size="sm" color="zinc">
-            {{ $members->count() }} {{ \Illuminate\Support\Str::plural('membre', $members->count()) }}
-        </flux:badge>
+        <div class="flex flex-wrap items-center gap-3">
+            <flux:badge size="sm" color="zinc">
+                {{ $members->count() }} {{ \Illuminate\Support\Str::plural('membre', $members->count()) }}
+            </flux:badge>
+
+            @can('createMandate', $club)
+                <livewire:clubs.add-office-member
+                    :club="$club"
+                    :key="'add-office-member-'.$club->id"
+                />
+            @endcan
+        </div>
     </div>
 
     <div class="border-b border-zinc-200 dark:border-zinc-700">

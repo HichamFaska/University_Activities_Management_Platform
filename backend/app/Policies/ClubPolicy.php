@@ -71,4 +71,24 @@ class ClubPolicy {
     public function rejectMembership(User $user, Club $club): bool {
         return $this->permissionService->hasPermission($user, 'members.update', $club);
     }
+
+    public function viewOffice(User $user, Club $club): bool {
+        if ($this->permissionService->hasPermission($user, 'mandates.view', $club)) {
+            return true;
+        }
+
+        return $club->parrain_id === $user->id;
+    }
+
+    public function createMandate(User $user, Club $club): bool {
+        return $this->permissionService->hasPermission($user, 'mandates.create', $club);
+    }
+
+    public function updateMandate(User $user, Club $club): bool {
+        return $this->permissionService->hasPermission($user, 'mandates.update', $club);
+    }
+
+    public function deleteMandate(User $user, Club $club): bool {
+        return $this->permissionService->hasPermission($user, 'mandates.delete', $club);
+    }
 }
