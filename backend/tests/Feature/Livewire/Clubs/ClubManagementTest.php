@@ -79,7 +79,7 @@ class ClubManagementTest extends TestCase {
             ->assertOk()
             ->assertDontSee('Actions');
 
-        $this->actingAs($administrator)->get(route('clubs.office', $club))->assertOk();
+        $this->actingAs($administrator)->get(route('clubs.office', $club))->assertForbidden();
 
         $this->actingAs($administrator)->get(route('clubs.create'))->assertForbidden();
         $this->actingAs($administrator)->get(route('clubs.edit', $club))->assertForbidden();
