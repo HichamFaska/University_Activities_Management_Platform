@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Services;
 
-use App\Models\Club;
+use App\Models\User;
 use App\Services\ClubService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -23,8 +23,8 @@ class ClubServiceTest extends TestCase
 
     public function test_clubs_can_be_filtered_by_search(): void
     {
-        Club::create(['name' => 'Football Club']);
-        Club::create(['name' => 'Basketball Club']);
+        $this->makeClub(['name' => 'Football Club']);
+        $this->makeClub(['name' => 'Basketball Club']);
 
         $clubs = $this->clubService->paginate(['search' => 'Football']);
 
@@ -34,30 +34,34 @@ class ClubServiceTest extends TestCase
 
     public function test_the_number_of_clubs_per_page_can_be_configured(): void
     {
-        Club::create(['name' => 'Football Club']);
-        Club::create(['name' => 'Basketball Club']);
-        Club::create(['name' => 'Robotics Club']);
+        $this->makeClub(['name' => 'Football Club']);
+        $this->makeClub(['name' => 'Basketball Club']);
+        $this->makeClub(['name' => 'Robotics Club']);
 
         $this->assertSame(2, $this->clubService->paginate([], 2)->count());
     }
 
     public function test_a_club_can_be_created(): void
     {
+        $parrain = User::factory()->create();
+
         $club = $this->clubService->create([
             'name' => 'Football Club',
             'acronym' => 'FC',
+            'parrain_id' => $parrain->id,
         ]);
 
         $this->assertDatabaseHas('clubs', [
             'id' => $club->id,
             'name' => 'Football Club',
             'slug' => 'football-club',
+            'parrain_id' => $parrain->id,
         ]);
     }
 
     public function test_a_club_can_be_updated(): void
     {
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
 
         $updated = $this->clubService->update($club, ['name' => 'Basketball Club']);
 
@@ -67,7 +71,7 @@ class ClubServiceTest extends TestCase
 
     public function test_deleting_a_club_deletes_it_permanently(): void
     {
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
 
         $this->assertTrue($this->clubService->delete($club));
         $this->assertDatabaseMissing('clubs', ['id' => $club->id]);
@@ -80,7 +84,7 @@ class ClubServiceTest extends TestCase
         Storage::disk('public')->put('clubs/logos/logo.png', 'logo');
         Storage::disk('public')->put('clubs/covers/cover.png', 'cover');
 
-        $club = Club::create([
+        $club = $this->makeClub([
             'name' => 'Football Club',
             'logo_path' => 'clubs/logos/logo.png',
             'cover_image_path' => 'clubs/covers/cover.png',
@@ -95,7 +99,7 @@ class ClubServiceTest extends TestCase
 
     public function test_deleting_a_club_without_files_does_not_fail(): void
     {
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
 
         $this->assertTrue($this->clubService->delete($club));
         $this->assertDatabaseMissing('clubs', ['id' => $club->id]);

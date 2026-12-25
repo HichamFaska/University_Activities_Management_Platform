@@ -33,7 +33,7 @@ class MembershipTest extends TestCase {
 
     public function test_a_user_can_request_to_join_a_club(): void
     {
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
         $user = $this->userWithPermissions(RolePermission::MEMBERSHIPS_REQUEST);
 
         Livewire::actingAs($user)
@@ -55,7 +55,7 @@ class MembershipTest extends TestCase {
 
     public function test_a_user_without_permission_cannot_request_to_join(): void
     {
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
         $user = $this->userWithPermissions(RolePermission::CLUBS_VIEW);
 
         Livewire::actingAs($user)
@@ -72,7 +72,7 @@ class MembershipTest extends TestCase {
 
     public function test_a_user_cannot_request_to_join_twice_or_if_already_member(): void
     {
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
         $user = $this->userWithPermissions(RolePermission::MEMBERSHIPS_REQUEST);
 
         $club->users()->attach($user->id, [
@@ -102,7 +102,7 @@ class MembershipTest extends TestCase {
 
     public function test_an_active_member_cannot_request_to_join_again(): void
     {
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
         $user = $this->userWithPermissions(RolePermission::MEMBERSHIPS_REQUEST);
 
         $club->users()->attach($user->id, [
@@ -119,8 +119,8 @@ class MembershipTest extends TestCase {
 
     public function test_president_can_approve_pending_requests_only_for_his_club(): void
     {
-        $football = Club::create(['name' => 'Football Club']);
-        $basketball = Club::create(['name' => 'Basketball Club']);
+        $football = $this->makeClub(['name' => 'Football Club']);
+        $basketball = $this->makeClub(['name' => 'Basketball Club']);
         $president = $this->createPresident($football);
 
         $applicant = User::factory()->create();
@@ -158,8 +158,8 @@ class MembershipTest extends TestCase {
 
     public function test_president_can_reject_pending_requests_only_for_his_club(): void
     {
-        $football = Club::create(['name' => 'Football Club']);
-        $basketball = Club::create(['name' => 'Basketball Club']);
+        $football = $this->makeClub(['name' => 'Football Club']);
+        $basketball = $this->makeClub(['name' => 'Basketball Club']);
         $president = $this->createPresident($football);
 
         $applicant = User::factory()->create();
@@ -195,7 +195,7 @@ class MembershipTest extends TestCase {
 
     public function test_administrator_cannot_process_membership_requests(): void
     {
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
         $applicant = User::factory()->create();
         $administrator = $this->userWithPermissions(
             RolePermission::CLUBS_VIEW,
@@ -226,8 +226,8 @@ class MembershipTest extends TestCase {
 
     public function test_extracurricular_manager_can_process_requests_for_any_club(): void
     {
-        $football = Club::create(['name' => 'Football Club']);
-        $basketball = Club::create(['name' => 'Basketball Club']);
+        $football = $this->makeClub(['name' => 'Football Club']);
+        $basketball = $this->makeClub(['name' => 'Basketball Club']);
         $manager = $this->userWithPermissions(
             RolePermission::CLUBS_VIEW,
             RolePermission::MEMBERS_VIEW,
@@ -269,7 +269,7 @@ class MembershipTest extends TestCase {
 
     public function test_requests_page_lists_only_pending_requests_and_members_page_excludes_them(): void
     {
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
         $president = $this->createPresident($club);
 
         $pending = User::factory()->create(['first_name' => 'En', 'last_name' => 'Attente']);
@@ -300,7 +300,7 @@ class MembershipTest extends TestCase {
 
     public function test_requests_page_is_read_only_for_administrator(): void
     {
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
         $administrator = $this->userWithPermissions(
             RolePermission::CLUBS_VIEW,
             RolePermission::MEMBERS_VIEW,
@@ -322,7 +322,7 @@ class MembershipTest extends TestCase {
 
     public function test_requests_page_requires_the_memberships_view_permission(): void
     {
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
         $memberViewer = $this->userWithPermissions(
             RolePermission::CLUBS_VIEW,
             RolePermission::MEMBERS_VIEW,
@@ -340,7 +340,7 @@ class MembershipTest extends TestCase {
 
     public function test_club_member_counts_exclude_pending_requests(): void
     {
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
         $administrator = $this->userWithPermissions(
             RolePermission::CLUBS_VIEW,
             RolePermission::MEMBERS_VIEW,
@@ -369,7 +369,7 @@ class MembershipTest extends TestCase {
 
     public function test_request_membership_shows_a_confirmation_modal(): void
     {
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
         $user = $this->userWithPermissions(RolePermission::MEMBERSHIPS_REQUEST);
 
         Livewire::actingAs($user)

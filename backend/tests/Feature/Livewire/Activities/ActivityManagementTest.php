@@ -58,7 +58,7 @@ class ActivityManagementTest extends TestCase
     {
         $user = $this->userWithPermissions(RolePermission::ACTIVITIES_VIEW);
         $user->update(['first_name' => 'Jane', 'last_name' => 'Doe']);
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
 
         $activity = Activity::create([
             'title' => 'Tournoi inter-clubs',
@@ -111,7 +111,7 @@ class ActivityManagementTest extends TestCase
     public function test_an_activity_can_be_created_with_clubs(): void
     {
         $user = $this->userWithPermissions(RolePermission::ACTIVITIES_CREATE);
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
 
         Livewire::actingAs($user)
             ->test(CreateActivity::class)
@@ -137,7 +137,7 @@ class ActivityManagementTest extends TestCase
     public function test_an_activity_can_be_updated(): void
     {
         $user = User::factory()->create();
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
 
         $activity = Activity::create([
             'title' => 'Tournoi',

@@ -63,7 +63,7 @@ class CreateClub extends Component {
             'description' => $validated['description'] ?: null,
             'website' => $validated['website'] ?: null,
             'founded_at' => $validated['founded_at'] ?: null,
-            'parrain_id' => $validated['parrainId'] ?? null,
+            'parrain_id' => $validated['parrainId'],
 
             'social_links' => array_filter([
                 'facebook' => $validated['facebook'],

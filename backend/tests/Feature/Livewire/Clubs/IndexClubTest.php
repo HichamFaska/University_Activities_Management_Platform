@@ -44,7 +44,7 @@ class IndexClubTest extends TestCase
     {
         $user = $this->userWithPermissions(RolePermission::CLUBS_VIEW);
 
-        $club = Club::create([
+        $club = $this->makeClub([
             'name' => 'Football Club',
             'acronym' => 'FC',
             'founded_at' => '2018-09-01',
@@ -62,8 +62,8 @@ class IndexClubTest extends TestCase
     {
         $user = $this->userWithPermissions(RolePermission::CLUBS_VIEW);
 
-        Club::create(['name' => 'Football Club']);
-        Club::create(['name' => 'Basketball Club']);
+        $this->makeClub(['name' => 'Football Club']);
+        $this->makeClub(['name' => 'Basketball Club']);
 
         Livewire::actingAs($user)
             ->test(IndexClub::class)
@@ -76,8 +76,8 @@ class IndexClubTest extends TestCase
     {
         $user = $this->userWithPermissions(RolePermission::CLUBS_VIEW);
 
-        Club::create(['name' => 'Football Club']);
-        Club::create(['name' => 'Basketball Club']);
+        $this->makeClub(['name' => 'Football Club']);
+        $this->makeClub(['name' => 'Basketball Club']);
 
         Livewire::actingAs($user)
             ->test(IndexClub::class)
@@ -94,7 +94,7 @@ class IndexClubTest extends TestCase
         $user = $this->userWithPermissions(RolePermission::CLUBS_VIEW);
 
         foreach (range(1, 12) as $index) {
-            Club::create(['name' => 'Club '.$index]);
+            $this->makeClub(['name' => 'Club '.$index]);
         }
 
         Livewire::actingAs($user)
@@ -122,7 +122,7 @@ class IndexClubTest extends TestCase
             RolePermission::CLUBS_DELETE,
         );
 
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
 
         Livewire::actingAs($user)
             ->test(DeleteClub::class, ['club' => $club])

@@ -26,7 +26,7 @@ class ActivityServiceTest extends TestCase
     public function test_an_activity_can_be_created_with_clubs(): void
     {
         $user = User::factory()->create();
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
 
         $activity = $this->activityService->create([
             'title' => 'Tournoi inter-clubs',
@@ -67,8 +67,8 @@ class ActivityServiceTest extends TestCase
 
     public function test_an_activity_can_be_updated_and_its_clubs_synced(): void
     {
-        $firstClub = Club::create(['name' => 'Football Club']);
-        $secondClub = Club::create(['name' => 'Basketball Club']);
+        $firstClub = $this->makeClub(['name' => 'Football Club']);
+        $secondClub = $this->makeClub(['name' => 'Basketball Club']);
 
         $activity = $this->activityService->create([
             'title' => 'Tournoi',

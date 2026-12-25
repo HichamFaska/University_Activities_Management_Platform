@@ -195,7 +195,7 @@ class ClubPolicyTest extends TestCase {
 
     private function createClub(string $name): Club
     {
-        return Club::create(['name' => $name]);
+        return $this->makeClub(['name' => $name]);
     }
 
     private function createPresident(

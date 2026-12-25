@@ -4,6 +4,7 @@ namespace Tests\Feature\Livewire\Clubs;
 
 use App\Enums\MemberStatus;
 use App\Enums\RolePermission;
+use App\Enums\UserRole;
 use App\Livewire\Clubs\CreateClub;
 use App\Livewire\Clubs\DeleteClub;
 use App\Livewire\Clubs\DeleteMember;
@@ -32,7 +33,7 @@ class ClubManagementTest extends TestCase {
     }
 
     public function test_guests_are_redirected_to_login(): void {
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
 
         $this->get(route('clubs.index'))->assertRedirect(route('login'));
         $this->get(route('clubs.create'))->assertRedirect(route('login'));
@@ -45,7 +46,7 @@ class ClubManagementTest extends TestCase {
 
     public function test_users_without_club_permissions_cannot_access_club_management(): void {
         $user = User::factory()->create();
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
 
         $this->actingAs($user)->get(route('clubs.index'))->assertForbidden();
         $this->actingAs($user)->get(route('clubs.create'))->assertForbidden();
@@ -61,7 +62,7 @@ class ClubManagementTest extends TestCase {
             RolePermission::CLUBS_VIEW,
             RolePermission::MEMBERS_VIEW,
         );
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
 
         $this->actingAs($administrator)
             ->get(route('clubs.index'))
@@ -101,9 +102,16 @@ class ClubManagementTest extends TestCase {
 
         $this->actingAs($manager)->get(route('clubs.create'))->assertOk();
 
+        $parrainRole = Role::firstOrCreate(['name' => UserRole::SPONSOR->value]);
+        $parrain = User::factory()->create([
+            'role_id' => $parrainRole->id,
+            'is_student' => false,
+        ]);
+
         Livewire::actingAs($manager)
             ->test(CreateClub::class)
             ->set('form.name', 'Nouveau Club')
+            ->call('selectParrain', $parrain->id)
             ->call('save')
             ->assertHasNoErrors();
 
@@ -130,8 +138,8 @@ class ClubManagementTest extends TestCase {
     }
 
     public function test_president_can_only_update_his_club_and_not_create_or_delete(): void {
-        $football = Club::create(['name' => 'Football Club']);
-        $basketball = Club::create(['name' => 'Basketball Club']);
+        $football = $this->makeClub(['name' => 'Football Club']);
+        $basketball = $this->makeClub(['name' => 'Basketball Club']);
         $president = $this->createPresident($football);
 
         $this->actingAs($president)->get(route('clubs.edit', $football))->assertOk();
@@ -160,8 +168,8 @@ class ClubManagementTest extends TestCase {
     }
 
     public function test_president_can_remove_members_only_from_his_club(): void {
-        $football = Club::create(['name' => 'Football Club']);
-        $basketball = Club::create(['name' => 'Basketball Club']);
+        $football = $this->makeClub(['name' => 'Football Club']);
+        $basketball = $this->makeClub(['name' => 'Basketball Club']);
         $president = $this->createPresident($football);
 
         $footballMember = User::factory()->create();
@@ -202,7 +210,7 @@ class ClubManagementTest extends TestCase {
             RolePermission::CLUBS_VIEW,
             RolePermission::MEMBERS_VIEW,
         );
-        $club = Club::create(['name' => 'Football Club']);
+        $club = $this->makeClub(['name' => 'Football Club']);
         $member = User::factory()->create();
 
         $club->users()->attach($member->id, [

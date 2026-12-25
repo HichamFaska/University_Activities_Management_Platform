@@ -42,7 +42,7 @@ class CreateClubForm extends Form {
 
             'parrainId' => [
                 'bail',
-                'nullable',
+                'required',
                 'integer',
                 Rule::exists('users', 'id')->where(fn (Builder $query) => $query
                     ->where('role_id', $this->parrainRoleId())
@@ -79,6 +79,7 @@ class CreateClubForm extends Form {
             'website.url' => 'Le site web doit être une URL valide.',
             'founded_at.date' => 'La date de fondation doit être une date valide.',
             'founded_at.before_or_equal' => 'La date de fondation ne peut pas être dans le futur.',
+            'parrainId.required' => 'Sélectionnez une marraine ou un parrain.',
             'parrainId.exists' => 'Sélectionnez une marraine ou un parrain actif.',
             'parrainId.unique' => 'Cette personne est déjà marraine ou parrain d’un autre club.',
             'logo.image' => 'Le logo doit être une image.',

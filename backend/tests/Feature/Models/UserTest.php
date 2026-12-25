@@ -25,7 +25,7 @@ class UserTest extends TestCase {
         ]);
         $regular = User::factory()->create();
 
-        Club::create([
+        $this->makeClub([
             'name' => 'Football Club',
             'parrain_id' => $assigned->id,
         ]);

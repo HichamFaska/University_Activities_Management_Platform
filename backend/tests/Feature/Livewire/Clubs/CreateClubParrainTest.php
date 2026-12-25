@@ -51,6 +51,22 @@ class CreateClubParrainTest extends TestCase {
         $this->assertTrue($parrain->club->is($club));
     }
 
+    public function test_parrain_is_required_to_create_a_club(): void
+    {
+        $manager = $this->userWithPermissions(
+            RolePermission::CLUBS_VIEW,
+            RolePermission::CLUBS_CREATE,
+        );
+
+        Livewire::actingAs($manager)
+            ->test(CreateClub::class)
+            ->set('form.name', 'Club sans parrain')
+            ->call('save')
+            ->assertHasErrors(['form.parrainId' => 'required']);
+
+        $this->assertDatabaseMissing('clubs', ['name' => 'Club sans parrain']);
+    }
+
     public function test_parrain_can_only_be_assigned_to_one_club(): void
     {
         $manager = $this->userWithPermissions(
@@ -59,7 +75,7 @@ class CreateClubParrainTest extends TestCase {
         );
         $parrain = $this->parrain();
 
-        Club::create([
+        $this->makeClub([
             'name' => 'Premier Club',
             'parrain_id' => $parrain->id,
         ]);
