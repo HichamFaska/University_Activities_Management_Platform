@@ -11,6 +11,7 @@ use App\Livewire\Auth\NewPassword;
 use App\Livewire\Auth\PasswordUpdated;
 use App\Livewire\Auth\Register;
 use App\Livewire\Auth\VerifyEmail;
+use App\Livewire\Clubs\ClubMandateHistory;
 use App\Livewire\Clubs\ClubMembers;
 use App\Livewire\Clubs\ClubMembershipRequests;
 use App\Livewire\Clubs\ClubOfficeMember;
@@ -99,6 +100,9 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/clubs/{club}/office', ClubOfficeMember::class)
         ->middleware('can:viewOffice,club')
         ->name('clubs.office');
+    Route::get('/clubs/{club}/mandates/history', ClubMandateHistory::class)
+        ->middleware('can:viewMandateHistory,club')
+        ->name('clubs.mandates.history');
     Route::get('/clubs/{club}/requests', ClubMembershipRequests::class)
         ->middleware('can:viewMembershipRequests,club')
         ->name('clubs.requests');

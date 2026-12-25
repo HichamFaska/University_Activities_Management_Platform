@@ -48,6 +48,7 @@ class ClubPolicyTest extends TestCase {
         $this->assertFalse($this->policy->addMember($admin, $club));
         $this->assertFalse($this->policy->updateMember($admin, $club));
         $this->assertFalse($this->policy->deleteMember($admin, $club));
+        $this->assertFalse($this->policy->viewMandateHistory($admin, $club));
     }
 
     public function test_responsable_vie_etudiante_gere_tous_les_clubs_via_son_role(): void
@@ -64,6 +65,7 @@ class ClubPolicyTest extends TestCase {
             RolePermission::MEMBERS_UPDATE,
             RolePermission::MEMBERS_DELETE,
             RolePermission::MEMBERSHIPS_VIEW,
+            RolePermission::MANDATES_VIEW_HISTORY,
         ]);
 
         foreach ([$football, $basketball] as $club) {
@@ -75,6 +77,7 @@ class ClubPolicyTest extends TestCase {
             $this->assertTrue($this->policy->addMember($manager, $club));
             $this->assertTrue($this->policy->updateMember($manager, $club));
             $this->assertTrue($this->policy->deleteMember($manager, $club));
+            $this->assertTrue($this->policy->viewMandateHistory($manager, $club));
         }
 
         $this->assertTrue($this->policy->create($manager));
@@ -94,6 +97,7 @@ class ClubPolicyTest extends TestCase {
         $this->assertTrue($this->policy->addMember($president, $football));
         $this->assertTrue($this->policy->updateMember($president, $football));
         $this->assertTrue($this->policy->deleteMember($president, $football));
+        $this->assertTrue($this->policy->viewMandateHistory($president, $football));
 
         $this->assertFalse($this->policy->create($president));
         $this->assertFalse($this->policy->delete($president, $football));
@@ -103,6 +107,7 @@ class ClubPolicyTest extends TestCase {
         $this->assertFalse($this->policy->addMember($president, $basketball));
         $this->assertFalse($this->policy->updateMember($president, $basketball));
         $this->assertFalse($this->policy->deleteMember($president, $basketball));
+        $this->assertFalse($this->policy->viewMandateHistory($president, $basketball));
     }
 
     public function test_president_sans_mandat_actif_ou_sans_adhesion_active_est_refuse(): void
@@ -120,6 +125,7 @@ class ClubPolicyTest extends TestCase {
             $this->assertFalse($this->policy->addMember($user, $club));
             $this->assertFalse($this->policy->updateMember($user, $club));
             $this->assertFalse($this->policy->deleteMember($user, $club));
+            $this->assertFalse($this->policy->viewMandateHistory($user, $club));
         }
     }
 
@@ -214,6 +220,7 @@ class ClubPolicyTest extends TestCase {
             RolePermission::MEMBERS_UPDATE,
             RolePermission::MEMBERS_DELETE,
             RolePermission::MEMBERSHIPS_VIEW,
+            RolePermission::MANDATES_VIEW_HISTORY,
         ] as $permission) {
             $model = Permission::firstOrCreate(['name' => $permission->value]);
             $position->permissions()->syncWithoutDetaching($model->id);

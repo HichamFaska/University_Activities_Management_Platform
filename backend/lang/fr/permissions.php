@@ -83,6 +83,7 @@ return [
 
     'mandates' => [
         'view' => 'Voir le bureau d\'un club',
+        'view_history' => 'Voir l\'historique des mandats',
         'create' => 'Ajouter un membre au bureau',
         'update' => 'Modifier un mandat',
         'delete' => 'Supprimer un mandat',

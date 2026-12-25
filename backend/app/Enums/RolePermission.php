@@ -61,6 +61,7 @@ enum RolePermission: string {
 
     // Mandates management
     case MANDATES_VIEW = 'mandates.view';
+    case MANDATES_VIEW_HISTORY = 'mandates.view_history';
     case MANDATES_CREATE = 'mandates.create';
     case MANDATES_UPDATE = 'mandates.update';
     case MANDATES_DELETE = 'mandates.delete';

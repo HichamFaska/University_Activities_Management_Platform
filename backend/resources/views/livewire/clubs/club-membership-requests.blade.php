@@ -61,6 +61,15 @@
                     Bureau
                 </flux:link>
             @endcan
+            @can('viewMandateHistory', $club)
+                <flux:link
+                    :href="route('clubs.mandates.history', $club)"
+                    class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
+                    wire:navigate
+                >
+                    Historique
+                </flux:link>
+            @endcan
             <span
                 class="-mb-px whitespace-nowrap border-b-2 border-zinc-900 pb-3 text-sm font-semibold text-zinc-900 dark:border-white dark:text-white"
                 aria-current="page"

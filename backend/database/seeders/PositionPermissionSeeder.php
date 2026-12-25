@@ -30,6 +30,7 @@ class PositionPermissionSeeder extends Seeder {
                 RolePermission::MEMBERS_DELETE->value,
                 RolePermission::MEMBERSHIPS_VIEW->value,
                 RolePermission::MANDATES_VIEW->value,
+                RolePermission::MANDATES_VIEW_HISTORY->value,
 
                 RolePermission::ACTIVITIES_VIEW->value,
                 RolePermission::ACTIVITIES_CREATE->value,

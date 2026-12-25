@@ -6,10 +6,21 @@ use App\Models\Club;
 use App\Models\Mandate;
 use App\Models\Position;
 use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class MandateService {
+
+    public function history(Club $club, int $perPage = 15): LengthAwarePaginator {
+        return Mandate::query()
+            ->forClub($club)
+            ->whereDate('end_at', '<', today())
+            ->with(['user', 'position'])
+            ->orderByDesc('start_at')
+            ->orderByDesc('id')
+            ->paginate($perPage);
+    }
 
     public function isActiveMember(Club $club, User $user): bool {
         return User::query()

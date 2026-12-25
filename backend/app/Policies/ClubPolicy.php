@@ -80,6 +80,10 @@ class ClubPolicy {
         return $club->parrain_id === $user->id;
     }
 
+    public function viewMandateHistory(User $user, Club $club): bool {
+        return $this->permissionService->hasPermission($user, 'mandates.view_history', $club);
+    }
+
     public function createMandate(User $user, Club $club): bool {
         return $this->permissionService->hasPermission($user, 'mandates.create', $club);
     }
