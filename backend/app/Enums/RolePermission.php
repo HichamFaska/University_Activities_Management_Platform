@@ -59,6 +59,12 @@ enum RolePermission: string {
     case MEMBERSHIPS_VIEW = 'memberships.view';
     case MEMBERSHIPS_REQUEST = 'memberships.request';
 
+    // Mandates management
+    case MANDATES_VIEW = 'mandates.view';
+    case MANDATES_CREATE = 'mandates.create';
+    case MANDATES_UPDATE = 'mandates.update';
+    case MANDATES_DELETE = 'mandates.delete';
+
     // Activities management
     case ACTIVITIES_VIEW = 'activities.view';
     case ACTIVITIES_CREATE = 'activities.create';

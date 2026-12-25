@@ -12,6 +12,7 @@ return [
         'clubs' => 'Clubs',
         'members' => 'Membres',
         'memberships' => 'Adhésions',
+        'mandates' => 'Bureau des clubs',
         'activities' => 'Activités',
         'reservations' => 'Réservations',
     ],
@@ -78,6 +79,13 @@ return [
     'memberships' => [
         'view' => 'Voir les demandes d\'adhésion',
         'request' => 'Demander à adhérer à un club',
+    ],
+
+    'mandates' => [
+        'view' => 'Voir le bureau d\'un club',
+        'create' => 'Ajouter un membre au bureau',
+        'update' => 'Modifier un mandat',
+        'delete' => 'Supprimer un mandat',
     ],
 
     'activities' => [
