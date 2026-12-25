@@ -64,7 +64,7 @@
             </flux:text>
 
             @if ($club->description)
-                <flux:text class="max-w-3xl leading-6" size="lg">
+                <flux:text class="line-clamp-2 max-w-3xl leading-6" size="lg">
                     {{ $club->description }}
                 </flux:text>
             @endif

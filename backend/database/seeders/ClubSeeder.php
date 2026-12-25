@@ -3,11 +3,22 @@
 namespace Database\Seeders;
 
 use App\Models\Club;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class ClubSeeder extends Seeder {
 
     public function run(): void {
+        $parrains = User::query()
+            ->whereIn('email', [
+                'youssef.alaoui@example.com',
+                'fatima.bennani@example.com',
+                'mohamed.elidrissi@example.com',
+                'salma.amrani@example.com',
+                'omar.tazi@example.com',
+            ])
+            ->pluck('id', 'email');
+
         $clubs = [
             [
                 'name' => 'N7 padel Sports',
@@ -22,6 +33,7 @@ class ClubSeeder extends Seeder {
                     'linkedin' => 'https://linkedin.com/company/n7-padel-sport',
                 ],
                 'founded_at' => '2023-09-01',
+                'parrain_id' => $parrains['youssef.alaoui@example.com'] ?? null,
             ],
             [
                 'name' => 'Club Culturel',
@@ -32,6 +44,7 @@ class ClubSeeder extends Seeder {
                 'website' => 'https://club-culturel.example.com',
                 'social_links' => null,
                 'founded_at' => '2012-04-20',
+                'parrain_id' => $parrains['fatima.bennani@example.com'] ?? null,
             ],
             [
                 'name' => 'Club Robotique',
@@ -42,6 +55,7 @@ class ClubSeeder extends Seeder {
                 'website' => 'https://club-robotique.example.com',
                 'social_links' => null,
                 'founded_at' => '2021-10-05',
+                'parrain_id' => $parrains['mohamed.elidrissi@example.com'] ?? null,
             ],
             [
                 'name' => 'Google Developers',
@@ -57,6 +71,7 @@ class ClubSeeder extends Seeder {
                     'linkedin' => 'https://www.linkedin.com/company/google-developers',
                 ],
                 'founded_at' => '2018-09-01',
+                'parrain_id' => $parrains['salma.amrani@example.com'] ?? null,
             ],
             [
                 'name' => 'N7 security club',
@@ -69,6 +84,7 @@ class ClubSeeder extends Seeder {
                     'linkedin' => 'https://www.linkedin.com/company/n7-security-club',
                 ],
                 'founded_at' => '2023-01-29',
+                'parrain_id' => $parrains['omar.tazi@example.com'] ?? null,
             ],
         ];
 
