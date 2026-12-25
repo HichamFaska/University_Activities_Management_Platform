@@ -23,8 +23,10 @@ class ShowClub extends Component {
     public function mount(Club $club): void {
         $this->authorize('view', $club);
 
-        $this->club = $club->loadCount(['users' => fn ($query) => $query
-            ->where('club_user.status', '!=', MemberStatus::PENDING->value)]);
+        $this->club = $club
+            ->load('parrain')
+            ->loadCount(['users' => fn ($query) => $query
+                ->where('club_user.status', '!=', MemberStatus::PENDING->value)]);
     }
 
     public function render(): View {

@@ -183,6 +183,11 @@
                     <flux:description>Date de fondation</flux:description>
                     <flux:text variant="strong">{{ $club->founded_at?->format('d/m/Y') ?: '—' }}</flux:text>
                 </div>
+
+                <div>
+                    <flux:description>Marraine ou parrain</flux:description>
+                    <flux:text variant="strong">{{ $club->parrain?->full_name ?: '—' }}</flux:text>
+                </div>
             </dl>
         </flux:card>
 

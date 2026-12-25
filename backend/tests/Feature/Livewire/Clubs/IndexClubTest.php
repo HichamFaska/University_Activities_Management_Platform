@@ -129,7 +129,7 @@ class IndexClubTest extends TestCase
             ->call('delete')
             ->assertDispatched('club-updated');
 
-        $this->assertSoftDeleted('clubs', ['id' => $club->id]);
+        $this->assertDatabaseMissing('clubs', ['id' => $club->id]);
     }
 
     private function userWithPermissions(RolePermission ...$permissions): User

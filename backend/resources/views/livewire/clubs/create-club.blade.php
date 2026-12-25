@@ -55,6 +55,11 @@
             </div>
         </flux:card>
 
+        <x-clubs.parrain-selector
+            :selected-parrain="$selectedParrain"
+            :candidates="$candidates"
+        />
+
         {{-- Informations générales --}}
         <flux:card class="space-y-6">
             <div class="space-y-1">

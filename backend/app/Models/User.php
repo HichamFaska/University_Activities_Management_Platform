@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -196,6 +197,13 @@ class User extends Authenticatable implements MustVerifyEmail {
                 ? $query->whereNotNull('email_verified_at')
                 : $query->whereNull('email_verified_at');
         }
+    }
+
+    #[Scope]
+    protected function availableParrain(Builder $query): void {
+        $query->where('is_active', true)
+            ->whereHas('role', fn (Builder $query) => $query->where('name', UserRole::SPONSOR->value))
+            ->whereDoesntHave('club');
     }
 }
 
