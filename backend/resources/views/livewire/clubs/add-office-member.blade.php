@@ -35,7 +35,8 @@
             <flux:field>
                 <flux:label>Poste</flux:label>
 
-                <flux:select wire:model="form.positionId" placeholder="Choisir un poste">
+                <flux:select wire:model="form.positionId">
+                    <flux:select.option value="" class="placeholder">Choisir un poste</flux:select.option>
                     @foreach ($positions as $position)
                         <flux:select.option :value="$position->id">
                             {{ $position->name }}
