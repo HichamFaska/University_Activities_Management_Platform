@@ -4,6 +4,7 @@ namespace Tests\Feature\Livewire\Clubs;
 
 use App\Enums\MemberStatus;
 use App\Enums\RolePermission;
+use App\Livewire\Clubs\ChangeMemberStatus;
 use App\Livewire\Clubs\ClubMembers;
 use App\Livewire\Clubs\IndexClub;
 use App\Livewire\Clubs\MembershipActions;
@@ -376,6 +377,61 @@ class MembershipTest extends TestCase {
             ->test(RequestMembership::class, ['club' => $club])
             ->assertSee('Demander à adhérer')
             ->assertSee('Envoyer la demande');
+    }
+
+    public function test_president_can_change_a_member_status(): void
+    {
+        $club = $this->makeClub(['name' => 'Football Club']);
+        $president = $this->createPresident($club);
+        $member = User::factory()->create();
+
+        $club->users()->attach($member->id, [
+            'join_at' => today()->toDateString(),
+            'status' => MemberStatus::ACTIVE->value,
+        ]);
+
+        Livewire::actingAs($president)
+            ->test(ChangeMemberStatus::class, ['club' => $club, 'user' => $member])
+            ->assertSet('status', MemberStatus::ACTIVE->value)
+            ->assertSee('Modifier le statut')
+            ->set('status', MemberStatus::SUSPENDED->value)
+            ->call('updateStatus')
+            ->assertHasNoErrors()
+            ->assertDispatched('membership-updated');
+
+        $this->assertDatabaseHas('club_user', [
+            'club_id' => $club->id,
+            'user_id' => $member->id,
+            'status' => MemberStatus::SUSPENDED->value,
+        ]);
+    }
+
+    public function test_user_without_update_permission_cannot_change_a_member_status(): void
+    {
+        $club = $this->makeClub(['name' => 'Football Club']);
+        $viewer = $this->userWithPermissions(
+            RolePermission::CLUBS_VIEW,
+            RolePermission::MEMBERS_VIEW,
+        );
+        $member = User::factory()->create();
+
+        $club->users()->attach($member->id, [
+            'join_at' => today()->toDateString(),
+            'status' => MemberStatus::ACTIVE->value,
+        ]);
+
+        Livewire::actingAs($viewer)
+            ->test(ChangeMemberStatus::class, ['club' => $club, 'user' => $member])
+            ->assertDontSee('Modifier le statut')
+            ->set('status', MemberStatus::SUSPENDED->value)
+            ->call('updateStatus')
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('club_user', [
+            'club_id' => $club->id,
+            'user_id' => $member->id,
+            'status' => MemberStatus::ACTIVE->value,
+        ]);
     }
 
     private function createPresident(Club $club): User {

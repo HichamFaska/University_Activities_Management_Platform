@@ -103,9 +103,9 @@
                 <flux:table.column>Mandat en cours</flux:table.column>
                 <flux:table.column align="center">Adhésion</flux:table.column>
                 <flux:table.column align="center">Départ</flux:table.column>
-                @can('deleteMember', $club)
+                @canany(['updateMember', 'deleteMember'], $club)
                     <flux:table.column align="end">Actions</flux:table.column>
-                @endcan
+                @endcanany
             </flux:table.columns>
 
             <flux:table.rows>
@@ -161,19 +161,31 @@
                             {{ $member->pivot->left_at ? \Illuminate\Support\Carbon::parse($member->pivot->left_at)->format('d/m/Y') : '—' }}
                         </flux:table.cell>
 
-                        @can('deleteMember', $club)
+                        @canany(['updateMember', 'deleteMember'], $club)
                             <flux:table.cell align="end">
-                                <livewire:clubs.delete-member
-                                    :club="$club"
-                                    :user="$member"
-                                    :key="'delete-member-'.$club->id.'-'.$member->id"
-                                />
+                                <div class="flex items-center justify-end gap-1">
+                                    @can('updateMember', $club)
+                                        <livewire:clubs.change-member-status
+                                            :club="$club"
+                                            :user="$member"
+                                            :key="'change-member-status-'.$club->id.'-'.$member->id"
+                                        />
+                                    @endcan
+
+                                    @can('deleteMember', $club)
+                                        <livewire:clubs.delete-member
+                                            :club="$club"
+                                            :user="$member"
+                                            :key="'delete-member-'.$club->id.'-'.$member->id"
+                                        />
+                                    @endcan
+                                </div>
                             </flux:table.cell>
-                        @endcan
+                        @endcanany
                     </flux:table.row>
                 @empty
                     <flux:table.row>
-                        <flux:table.cell :colspan="auth()->user()->can('deleteMember', $club) ? 6 : 5">
+                        <flux:table.cell :colspan="auth()->user()->can('updateMember', $club) || auth()->user()->can('deleteMember', $club) ? 6 : 5">
                             <div class="py-10 text-center">
                                 <flux:icon.users class="mx-auto mb-3 size-8 text-zinc-400" />
                                 <flux:heading size="lg">Aucun membre</flux:heading>
