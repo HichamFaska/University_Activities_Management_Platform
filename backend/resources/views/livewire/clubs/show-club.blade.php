@@ -197,7 +197,34 @@
 
                 <div>
                     <flux:description>Marraine ou parrain</flux:description>
-                    <flux:text variant="strong">{{ $club->parrain?->full_name ?: '—' }}</flux:text>
+                    @if ($club->parrain)
+                        <div class="mt-1 flex items-center gap-3">
+                            @can('view', $club->parrain)
+                                <flux:avatar
+                                    :src="$club->parrain->avatar_url"
+                                    :name="$club->parrain->full_name"
+                                    :alt="$club->parrain->full_name"
+                                    :href="route('users.show', $club->parrain)"
+                                    wire:navigate
+                                    size="lg"
+                                    circle
+                                    class="shrink-0 bg-black! text-white!"
+                                />
+                            @else
+                                <flux:avatar
+                                    :src="$club->parrain->avatar_url"
+                                    :name="$club->parrain->full_name"
+                                    :alt="$club->parrain->full_name"
+                                    size="lg"
+                                    circle
+                                    class="shrink-0 bg-black! text-white!"
+                                />
+                            @endcan
+                            <flux:text variant="strong">{{ $club->parrain->full_name }}</flux:text>
+                        </div>
+                    @else
+                        <flux:text variant="strong">—</flux:text>
+                    @endif
                 </div>
             </dl>
         </flux:card>
