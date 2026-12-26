@@ -20,7 +20,7 @@ class DeleteMember extends Component {
     }
 
     public function delete(MemberService $memberService): void {
-        $this->authorize('deleteMember', $this->club);
+        $this->authorize('removeMember', [$this->club, $this->user]);
 
         if ($memberService->hasUnfinishedMandates($this->club, $this->user)) {
             $this->modal('delete-member-'.$this->club->id.'-'.$this->user->id)->close();

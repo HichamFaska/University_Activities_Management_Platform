@@ -163,23 +163,29 @@
 
                         @canany(['updateMember', 'deleteMember'], $club)
                             <flux:table.cell align="end">
-                                <div class="flex items-center justify-end gap-1">
-                                    @can('updateMember', $club)
-                                        <livewire:clubs.change-member-status
-                                            :club="$club"
-                                            :user="$member"
-                                            :key="'change-member-status-'.$club->id.'-'.$member->id"
-                                        />
-                                    @endcan
+                                @if ($member->is(auth()->user()))
+                                    <div class="flex justify-end">
+                                        <flux:badge size="sm" color="zinc">Vous</flux:badge>
+                                    </div>
+                                @else
+                                    <div class="flex items-center justify-end gap-1">
+                                        @can('changeMemberStatus', [$club, $member])
+                                            <livewire:clubs.change-member-status
+                                                :club="$club"
+                                                :user="$member"
+                                                :key="'change-member-status-'.$club->id.'-'.$member->id"
+                                            />
+                                        @endcan
 
-                                    @can('deleteMember', $club)
-                                        <livewire:clubs.delete-member
-                                            :club="$club"
-                                            :user="$member"
-                                            :key="'delete-member-'.$club->id.'-'.$member->id"
-                                        />
-                                    @endcan
-                                </div>
+                                        @can('removeMember', [$club, $member])
+                                            <livewire:clubs.delete-member
+                                                :club="$club"
+                                                :user="$member"
+                                                :key="'delete-member-'.$club->id.'-'.$member->id"
+                                            />
+                                        @endcan
+                                    </div>
+                                @endif
                             </flux:table.cell>
                         @endcanany
                     </flux:table.row>

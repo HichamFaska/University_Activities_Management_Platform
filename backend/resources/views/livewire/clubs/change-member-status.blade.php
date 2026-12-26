@@ -1,5 +1,5 @@
 <div>
-@can('updateMember', $club)
+@can('changeMemberStatus', [$club, $user])
     <flux:modal.trigger name="change-member-status-{{ $club->id }}-{{ $user->id }}">
         <flux:button
             size="sm"

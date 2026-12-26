@@ -1,5 +1,5 @@
 <div>
-@can('deleteMember', $club)
+@can('removeMember', [$club, $user])
     <flux:modal.trigger name="delete-member-{{ $club->id }}-{{ $user->id }}">
         <flux:button
             size="sm"

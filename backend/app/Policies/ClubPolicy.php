@@ -49,6 +49,14 @@ class ClubPolicy {
         return $this->permissionService->hasPermission($user, 'members.delete', $club);
     }
 
+    public function changeMemberStatus(User $user, Club $club, User $member): bool {
+        return ! $user->is($member) && $this->updateMember($user, $club);
+    }
+
+    public function removeMember(User $user, Club $club, User $member): bool {
+        return ! $user->is($member) && $this->deleteMember($user, $club);
+    }
+
     public function requestMembership(User $user, Club $club): bool {
         if (! $user->can('memberships.request')) {
             return false;

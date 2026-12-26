@@ -27,7 +27,7 @@ class ChangeMemberStatus extends Component {
     }
 
     public function updateStatus(MemberService $memberService): void {
-        $this->authorize('updateMember', $this->club);
+        $this->authorize('changeMemberStatus', [$this->club, $this->user]);
 
         $validated = $this->validate([
             'status' => ['required', Rule::enum(MemberStatus::class)],

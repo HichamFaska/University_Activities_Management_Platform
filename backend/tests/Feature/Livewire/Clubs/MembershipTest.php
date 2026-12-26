@@ -5,6 +5,7 @@ namespace Tests\Feature\Livewire\Clubs;
 use App\Enums\MemberStatus;
 use App\Enums\RolePermission;
 use App\Livewire\Clubs\ChangeMemberStatus;
+use App\Livewire\Clubs\DeleteMember;
 use App\Livewire\Clubs\ClubMembers;
 use App\Livewire\Clubs\IndexClub;
 use App\Livewire\Clubs\MembershipActions;
@@ -430,6 +431,35 @@ class MembershipTest extends TestCase {
         $this->assertDatabaseHas('club_user', [
             'club_id' => $club->id,
             'user_id' => $member->id,
+            'status' => MemberStatus::ACTIVE->value,
+        ]);
+    }
+
+    public function test_president_cannot_change_or_remove_own_membership(): void
+    {
+        $club = $this->makeClub(['name' => 'Football Club']);
+        $president = $this->createPresident($club);
+
+        Livewire::actingAs($president)
+            ->test(ClubMembers::class, ['club' => $club])
+            ->assertSee('Vous');
+
+        Livewire::actingAs($president)
+            ->test(ChangeMemberStatus::class, ['club' => $club, 'user' => $president])
+            ->assertDontSee('Modifier le statut')
+            ->set('status', MemberStatus::SUSPENDED->value)
+            ->call('updateStatus')
+            ->assertForbidden();
+
+        Livewire::actingAs($president)
+            ->test(DeleteMember::class, ['club' => $club, 'user' => $president])
+            ->assertDontSee('Retirer le membre')
+            ->call('delete')
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('club_user', [
+            'club_id' => $club->id,
+            'user_id' => $president->id,
             'status' => MemberStatus::ACTIVE->value,
         ]);
     }

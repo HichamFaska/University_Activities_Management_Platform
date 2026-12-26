@@ -130,6 +130,19 @@ class ClubPolicyTest extends TestCase {
         }
     }
 
+    public function test_un_membre_ne_peut_pas_modifier_ou_supprimer_sa_propre_adhesion(): void
+    {
+        $club = $this->createClub('Football Club');
+        $president = $this->createPresident($club);
+        $member = User::factory()->create();
+
+        $this->assertFalse($this->policy->changeMemberStatus($president, $club, $president));
+        $this->assertFalse($this->policy->removeMember($president, $club, $president));
+
+        $this->assertTrue($this->policy->changeMemberStatus($president, $club, $member));
+        $this->assertTrue($this->policy->removeMember($president, $club, $member));
+    }
+
     public function test_utilisateur_avec_permission_peut_demander_a_adherer_sauf_si_deja_membre_ou_en_attente(): void
     {
         $club = $this->createClub('Football Club');
