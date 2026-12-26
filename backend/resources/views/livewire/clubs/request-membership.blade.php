@@ -12,7 +12,7 @@
             <flux:modal.trigger name="request-membership-{{ $club->id }}">
                 <flux:button
                     icon="user-plus"
-                    class="rounded-full!"
+                    class="rounded-md! border-0! bg-zinc-900! text-white! shadow-none! hover:bg-zinc-800! dark:bg-zinc-900! dark:text-white! dark:hover:bg-zinc-800!"
                 >
                     Adhérer
                 </flux:button>
