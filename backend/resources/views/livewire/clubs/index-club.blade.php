@@ -146,6 +146,9 @@
     </div>
 
     @if ($clubs->hasPages())
-        <flux:pagination :paginator="$clubs" />
+        <flux:pagination
+            :paginator="$clubs"
+            class="[&_button]:size-9 [&_button]:px-3 [&_button]:text-sm [&_button_[data-flux-icon]]:size-4 [&_[aria-current]]:h-9 [&_[aria-current]]:px-3 [&_[aria-current]]:text-sm"
+        />
     @endif
 </div>
