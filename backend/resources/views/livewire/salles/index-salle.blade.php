@@ -145,35 +145,42 @@
                         </flux:table.cell>
 
                         @canany(['salles.update', 'salles.delete'])
-                        <flux:table.cell align="end">
-                            <div class="flex items-center justify-end gap-2">
-                                @can('update', $salle)
+                            <flux:table.cell align="end">
+                                <flux:dropdown position="bottom" align="end">
                                     <flux:button
-                                        wire:click="toggleAvailability({{ $salle->id }})"
                                         size="sm"
                                         variant="subtle"
-                                        :icon="$salle->is_available ? 'no-symbol' : 'check-circle'"
-                                        :tooltip="$salle->is_available ? 'Marquer indisponible' : 'Marquer disponible'"
+                                        icon="ellipsis-horizontal"
+                                        square
+                                        tooltip="Actions"
                                     />
-                                @endcan
 
-                                @can('update', $salle)
-                                    <flux:button
-                                        :href="route('salles.edit', $salle)"
-                                        size="sm"
-                                        variant="subtle"
-                                        icon="pencil-square"
-                                        tooltip="Modifier la salle"
-                                        wire:navigate
-                                    />
-                                @endcan
+                                    <flux:menu>
+                                        @can('update', $salle)
+                                            <flux:menu.item
+                                                wire:click="toggleAvailability({{ $salle->id }})"
+                                                :icon="$salle->is_available ? 'no-symbol' : 'check-circle'"
+                                            >
+                                                {{ $salle->is_available ? 'Marquer indisponible' : 'Marquer disponible' }}
+                                            </flux:menu.item>
 
-                                <livewire:salles.delete-salle
-                                    :salle="$salle"
-                                    :key="'delete-salle-'.$salle->id"
-                                />
-                            </div>
-                        </flux:table.cell>
+                                            <flux:menu.item
+                                                :href="route('salles.edit', $salle)"
+                                                icon="pencil-square"
+                                                wire:navigate
+                                            >
+                                                Modifier la salle
+                                            </flux:menu.item>
+                                        @endcan
+
+                                        <livewire:salles.delete-salle
+                                            :salle="$salle"
+                                            :in-menu="true"
+                                            :key="'delete-salle-'.$salle->id"
+                                        />
+                                    </flux:menu>
+                                </flux:dropdown>
+                            </flux:table.cell>
                         @endcanany
                     </flux:table.row>
                 @empty
