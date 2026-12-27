@@ -97,67 +97,81 @@
                         </flux:table.cell>
 
                         <flux:table.cell align="end">
-                            <div class="flex items-center justify-end gap-2">
-                                @can('restore', $user)
+                            <flux:dropdown position="bottom" align="end">
                                 <flux:button
                                     size="sm"
                                     variant="subtle"
-                                    icon="arrow-uturn-left"
-                                    tooltip="Restaurer l'utilisateur"
-                                    wire:click="restore('{{ $user->uuid }}')"
-                                    wire:loading.attr="disabled"
-                                    wire:target="restore('{{ $user->uuid }}')"
+                                    icon="ellipsis-horizontal"
+                                    square
+                                    tooltip="Actions"
                                 />
-                                @endcan
 
-                                @can('forceDelete', $user)
-                                <flux:modal.trigger name="force-delete-user-{{ $user->uuid }}">
-                                    <flux:button
-                                        size="sm"
-                                        variant="subtle"
-                                        icon="trash"
-                                        tooltip="Supprimer définitivement"
-                                        class="text-red-600! hover:text-red-700! dark:text-red-400! dark:hover:text-red-300!"
-                                        wire:loading.attr="disabled"
-                                        wire:target="forceDelete('{{ $user->uuid }}')"
-                                    />
-                                </flux:modal.trigger>
-                            </div>
-
-                            <flux:modal name="force-delete-user-{{ $user->uuid }}" class="max-w-md">
-                                <div class="space-y-6 text-left">
-                                    <div class="space-y-2">
-                                        <flux:heading size="lg" class="pr-8">
-                                            Supprimer définitivement
-                                        </flux:heading>
-
-                                        <flux:text>
-                                            Êtes-vous sûr de vouloir supprimer définitivement le compte de
-                                            <strong>{{ $user->full_name }}</strong> ?
-                                            <br> Cette action est irréversible.
-                                        </flux:text>
-                                    </div>
-
-                                    <div class="flex justify-end gap-2">
-                                        <flux:modal.close>
-                                            <flux:button variant="ghost">
-                                                Annuler
-                                            </flux:button>
-                                        </flux:modal.close>
-
-                                        <flux:button
-                                            variant="danger"
-                                            icon="trash"
-                                            wire:click="forceDelete('{{ $user->uuid }}')"
+                                <flux:menu>
+                                    @can('restore', $user)
+                                        <flux:menu.item
+                                            icon="arrow-uturn-left"
+                                            wire:click="restore('{{ $user->uuid }}')"
                                             wire:loading.attr="disabled"
-                                            wire:target="forceDelete('{{ $user->uuid }}')"
+                                            wire:target="restore('{{ $user->uuid }}')"
                                         >
-                                            Supprimer définitivement
-                                        </flux:button>
-                                    </div>
-                                </div>
-                            </flux:modal>
-                                @endcan
+                                            Restaurer
+                                        </flux:menu.item>
+                                    @endcan
+
+                                    @can('forceDelete', $user)
+                                        <flux:menu.separator />
+
+                                        <flux:modal.trigger name="force-delete-user-{{ $user->uuid }}">
+                                            <flux:menu.item
+                                                variant="danger"
+                                                icon="trash"
+                                                wire:loading.attr="disabled"
+                                                wire:target="forceDelete('{{ $user->uuid }}')"
+                                            >
+                                                Supprimer définitivement
+                                            </flux:menu.item>
+                                        </flux:modal.trigger>
+                                    @endcan
+                                </flux:menu>
+                            </flux:dropdown>
+
+                            @can('forceDelete', $user)
+                                @teleport('body')
+                                    <flux:modal name="force-delete-user-{{ $user->uuid }}" class="max-w-md">
+                                        <div class="space-y-6 text-left">
+                                            <div class="space-y-2">
+                                                <flux:heading size="lg" class="pr-8">
+                                                    Supprimer définitivement
+                                                </flux:heading>
+
+                                                <flux:text>
+                                                    Êtes-vous sûr de vouloir supprimer définitivement le compte de
+                                                    <strong>{{ $user->full_name }}</strong> ?
+                                                    <br> Cette action est irréversible.
+                                                </flux:text>
+                                            </div>
+
+                                            <div class="flex justify-end gap-2">
+                                                <flux:modal.close>
+                                                    <flux:button variant="ghost">
+                                                        Annuler
+                                                    </flux:button>
+                                                </flux:modal.close>
+
+                                                <flux:button
+                                                    variant="danger"
+                                                    icon="trash"
+                                                    wire:click="forceDelete('{{ $user->uuid }}')"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="forceDelete('{{ $user->uuid }}')"
+                                                >
+                                                    Supprimer définitivement
+                                                </flux:button>
+                                            </div>
+                                        </div>
+                                    </flux:modal>
+                                @endteleport
+                            @endcan
                         </flux:table.cell>
                     </flux:table.row>
                 @empty

@@ -163,33 +163,42 @@
                         </flux:table.cell>
 
                         <flux:table.cell align="end">
-                            <div class="flex items-center justify-end gap-2">
-                                @can('view', $user)
-                                    <flux:button
-                                        :href="route('users.show', $user)"
-                                        size="sm"
-                                        variant="subtle"
-                                        icon="eye"
-                                        tooltip="Voir les détails"
-                                        wire:navigate
+                            <flux:dropdown position="bottom" align="end">
+                                <flux:button
+                                    size="sm"
+                                    variant="subtle"
+                                    icon="ellipsis-horizontal"
+                                    square
+                                    tooltip="Actions"
+                                />
+
+                                <flux:menu>
+                                    @can('view', $user)
+                                        <flux:menu.item
+                                            :href="route('users.show', $user)"
+                                            icon="eye"
+                                            wire:navigate
+                                        >
+                                            Voir les détails
+                                        </flux:menu.item>
+                                    @endcan
+
+                                    <livewire:users.change-user-role
+                                        :user="$user"
+                                        :key="'change-user-role-'.$user->uuid"
                                     />
-                                @endcan
 
-                                <livewire:users.change-user-role
-                                    :user="$user"
-                                    :key="'change-user-role-'.$user->uuid"
-                                />
+                                    <livewire:users.toggle-user-status
+                                        :user="$user"
+                                        :key="'toggle-user-status-'.$user->uuid"
+                                    />
 
-                                <livewire:users.toggle-user-status
-                                    :user="$user"
-                                    :key="'toggle-user-status-'.$user->uuid"
-                                />
-
-                                <livewire:users.delete-user
-                                    :user="$user"
-                                    :key="'delete-user-'.$user->uuid"
-                                />
-                            </div>
+                                    <livewire:users.delete-user
+                                        :user="$user"
+                                        :key="'delete-user-'.$user->uuid"
+                                    />
+                                </flux:menu>
+                            </flux:dropdown>
                         </flux:table.cell>
                     </flux:table.row>
                 @empty
