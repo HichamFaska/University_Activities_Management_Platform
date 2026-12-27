@@ -74,23 +74,32 @@
                         </flux:table.cell>
 
                         <flux:table.cell align="end">
-                            <div class="flex items-center justify-end gap-2">
-
-                                {{-- Modification d'une filière --}}
-                                @can('update', $filiere)
+                            @canany(['update', 'delete'], $filiere)
+                                <flux:dropdown position="bottom" align="end">
                                     <flux:button
                                         size="sm"
                                         variant="subtle"
-                                        icon="pencil-square"
-                                        tooltip="Modifier la filière"
-                                        wire:click="$dispatch('edit-filiere', { filiereId: {{ $filiere->id }} })"
+                                        icon="ellipsis-horizontal"
+                                        square
+                                        tooltip="Actions"
                                     />
-                                @endcan
 
-                                {{-- Suppression d'une filière --}}
-                                <livewire:filieres.delete-filiere :filiere="$filiere" :key="'delete-filiere-'.$filiere->id" />
+                                    <flux:menu>
+                                        {{-- Modification d'une filière --}}
+                                        @can('update', $filiere)
+                                            <flux:menu.item
+                                                icon="pencil-square"
+                                                wire:click="$dispatch('edit-filiere', { filiereId: {{ $filiere->id }} })"
+                                            >
+                                                Modifier la filière
+                                            </flux:menu.item>
+                                        @endcan
 
-                            </div>
+                                        {{-- Suppression d'une filière --}}
+                                        <livewire:filieres.delete-filiere :filiere="$filiere" :key="'delete-filiere-'.$filiere->id" />
+                                    </flux:menu>
+                                </flux:dropdown>
+                            @endcanany
                         </flux:table.cell>
                     </flux:table.row>
 
