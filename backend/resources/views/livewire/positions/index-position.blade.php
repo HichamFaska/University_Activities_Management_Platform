@@ -61,34 +61,44 @@
                         </flux:table.cell>
 
                         <flux:table.cell align="end">
-                            <div class="flex items-center justify-end gap-2">
-                                @can('assignPermissions', $position)
+                            @canany(['assignPermissions', 'update', 'delete'], $position)
+                                <flux:dropdown position="bottom" align="end">
                                     <flux:button
-                                        :href="route('positions.permissions', $position)"
                                         size="sm"
                                         variant="subtle"
-                                        icon="key"
-                                        tooltip="Gérer les permissions"
-                                        wire:navigate
+                                        icon="ellipsis-horizontal"
+                                        square
+                                        tooltip="Actions"
                                     />
-                                @endcan
 
-                                @can('update', $position)
-                                    <flux:button
-                                        :href="route('positions.edit', $position)"
-                                        size="sm"
-                                        variant="subtle"
-                                        icon="pencil-square"
-                                        tooltip="Modifier le poste"
-                                        wire:navigate
-                                    />
-                                @endcan
+                                    <flux:menu>
+                                        @can('assignPermissions', $position)
+                                            <flux:menu.item
+                                                :href="route('positions.permissions', $position)"
+                                                icon="key"
+                                                wire:navigate
+                                            >
+                                                Gérer les permissions
+                                            </flux:menu.item>
+                                        @endcan
 
-                                <livewire:positions.delete-position
-                                    :position="$position"
-                                    :key="'delete-position-'.$position->id"
-                                />
-                            </div>
+                                        @can('update', $position)
+                                            <flux:menu.item
+                                                :href="route('positions.edit', $position)"
+                                                icon="pencil-square"
+                                                wire:navigate
+                                            >
+                                                Modifier le poste
+                                            </flux:menu.item>
+                                        @endcan
+
+                                        <livewire:positions.delete-position
+                                            :position="$position"
+                                            :key="'delete-position-'.$position->id"
+                                        />
+                                    </flux:menu>
+                                </flux:dropdown>
+                            @endcanany
                         </flux:table.cell>
                     </flux:table.row>
                 @empty
