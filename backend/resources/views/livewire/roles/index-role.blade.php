@@ -55,29 +55,41 @@
                         </flux:table.cell>
 
                         <flux:table.cell align="end">
-                            <div class="flex items-center justify-end gap-2">
-                                @can('assignPermissions', $role)
+                            @canany(['assignPermissions', 'update', 'delete'], $role)
+                                <flux:dropdown position="bottom" align="end">
                                     <flux:button
-                                        :href="route('roles.permissions', $role)"
                                         size="sm"
                                         variant="subtle"
-                                        icon="key"
-                                        wire:navigate
-                                    ></flux:button>
-                                @endcan
+                                        icon="ellipsis-horizontal"
+                                        square
+                                        tooltip="Actions"
+                                    />
 
-                                @can('update', $role)
-                                    <flux:button
-                                        :href="route('roles.edit', $role)"
-                                        size="sm"
-                                        variant="subtle"
-                                        icon="pencil-square"
-                                        wire:navigate
-                                    ></flux:button>
-                                @endcan
+                                    <flux:menu>
+                                        @can('assignPermissions', $role)
+                                            <flux:menu.item
+                                                :href="route('roles.permissions', $role)"
+                                                icon="key"
+                                                wire:navigate
+                                            >
+                                                Gérer les permissions
+                                            </flux:menu.item>
+                                        @endcan
 
-                                <livewire:roles.delete-role :role="$role" :key="'delete-role-'.$role->id" />
-                            </div>
+                                        @can('update', $role)
+                                            <flux:menu.item
+                                                :href="route('roles.edit', $role)"
+                                                icon="pencil-square"
+                                                wire:navigate
+                                            >
+                                                Modifier le rôle
+                                            </flux:menu.item>
+                                        @endcan
+
+                                        <livewire:roles.delete-role :role="$role" :key="'delete-role-'.$role->id" />
+                                    </flux:menu>
+                                </flux:dropdown>
+                            @endcanany
                         </flux:table.cell>
                     </flux:table.row>
                 @empty
