@@ -181,11 +181,18 @@
 
         {{-- Profil utilisateur --}}
         <flux:dropdown position="bottom" align="end">
-            <flux:avatar
-                :src="auth()->user()->avatar_url"
-                :name="auth()->user()->full_name"
-                class="cursor-pointer"
-            />
+            <flux:button
+                variant="subtle"
+                square
+                aria-label="Ouvrir le menu du profil"
+                class="!p-0"
+            >
+                <flux:avatar
+                    :src="auth()->user()->avatar_url"
+                    :name="auth()->user()->full_name"
+                    class="cursor-pointer"
+                />
+            </flux:button>
 
             <flux:menu>
                 <flux:menu.item
