@@ -126,18 +126,27 @@ class SalleManagementTest extends TestCase
             ->assertSee('Salle indisponible');
     }
 
-    public function test_actions_column_is_only_visible_to_users_who_can_manage_salles(): void
+    public function test_actions_are_only_visible_to_users_who_can_manage_salles(): void
     {
+        Salle::create([
+            'name' => 'Salle A',
+            'type' => SalleType::SALLE_COURS->value,
+            'capacity' => 40,
+            'is_available' => true,
+        ]);
+
         $viewer = $this->userWithPermissions(RolePermission::SALLES_VIEW);
         $editor = $this->userWithPermissions(RolePermission::SALLES_VIEW, RolePermission::SALLES_UPDATE);
 
         Livewire::actingAs($viewer)
             ->test(IndexSalle::class)
-            ->assertDontSee('Actions');
+            ->assertSee('Salle A')
+            ->assertDontSee('Modifier la salle');
 
         Livewire::actingAs($editor)
             ->test(IndexSalle::class)
-            ->assertSee('Actions');
+            ->assertSee('Salle A')
+            ->assertSee('Modifier la salle');
     }
 
     public function test_a_salle_can_be_created_with_the_salles_create_permission(): void

@@ -78,74 +78,39 @@
         </div>
     </flux:card>
 
-    {{-- Salles table --}}
-    <flux:card>
-        <flux:table
-            :paginate="$salles"
-            pagination:class="[&_button]:size-9 [&_button]:px-3 [&_button]:text-sm [&_[aria-current]]:h-9 [&_[aria-current]]:px-3 [&_[aria-current]]:text-sm"
-        >
-            <flux:table.columns>
-                <flux:table.column>Salle</flux:table.column>
-                <flux:table.column>Type</flux:table.column>
-                <flux:table.column align="center">Capacité</flux:table.column>
-                <flux:table.column>Localisation</flux:table.column>
-                <flux:table.column align="center">Disponibilité</flux:table.column>
-                @canany(['salles.update', 'salles.delete'])
-                    <flux:table.column align="end">Actions</flux:table.column>
-                @endcanany
-            </flux:table.columns>
+    {{-- Salles list --}}
+    <div class="space-y-3">
+        @forelse ($salles as $salle)
+            <flux:card
+                wire:key="salle-{{ $salle->id }}"
+                class="overflow-hidden p-0 transition-colors hover:border-zinc-300 dark:hover:border-zinc-600"
+            >
+                <div class="flex items-start gap-4 p-4">
+                    <span class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                        <flux:icon.home-modern class="size-5" />
+                    </span>
 
-            <flux:table.rows>
-                @forelse ($salles as $salle)
-                    <flux:table.row :key="$salle->id">
-                        <flux:table.cell variant="strong">
+                    <div class="min-w-0 flex-1 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
-                                <flux:link :href="route('salles.show', $salle)" wire:navigate>
-                                    {{ $salle->name }}
-                                </flux:link>
+                                <flux:heading size="lg" class="truncate">
+                                    <flux:link
+                                        :href="route('salles.show', $salle)"
+                                        wire:navigate
+                                        class="underline! underline-offset-4!"
+                                    >
+                                        {{ $salle->name }}
+                                    </flux:link>
+                                </flux:heading>
 
                                 @if ($salle->code)
-                                    <div class="truncate text-xs text-zinc-500 dark:text-zinc-400">
+                                    <flux:text class="truncate text-xs">
                                         {{ $salle->code }}
-                                    </div>
+                                    </flux:text>
                                 @endif
                             </div>
-                        </flux:table.cell>
 
-                        <flux:table.cell>
-                            <flux:badge
-                                size="sm"
-                                :color="$salle->type->color()"
-                                :icon="$salle->type->icon()"
-                            >
-                                {{ $salle->type->label() }}
-                            </flux:badge>
-                        </flux:table.cell>
-
-                        <flux:table.cell align="center">
-                            <flux:badge size="sm" color="zinc" icon="users">
-                                {{ $salle->capacity }} {{ \Illuminate\Support\Str::plural('place', $salle->capacity) }}
-                            </flux:badge>
-                        </flux:table.cell>
-
-                        <flux:table.cell class="whitespace-normal">
-                            {{ $salle->location ?: '—' }}
-                        </flux:table.cell>
-
-                        <flux:table.cell align="center">
-                            @if ($salle->is_available)
-                                <flux:badge size="sm" color="green" icon="check-circle">
-                                    Disponible
-                                </flux:badge>
-                            @else
-                                <flux:badge size="sm" color="red" icon="x-circle">
-                                    Indisponible
-                                </flux:badge>
-                            @endif
-                        </flux:table.cell>
-
-                        @canany(['salles.update', 'salles.delete'])
-                            <flux:table.cell align="end">
+                            @canany(['salles.update', 'salles.delete'])
                                 <flux:dropdown position="bottom" align="end">
                                     <flux:button
                                         size="sm"
@@ -180,40 +145,73 @@
                                         />
                                     </flux:menu>
                                 </flux:dropdown>
-                            </flux:table.cell>
-                        @endcanany
-                    </flux:table.row>
-                @empty
-                    <flux:table.row>
-                        <flux:table.cell colspan="6">
-                            <div class="py-10 text-center">
-                                <flux:icon.building-library class="mx-auto mb-3 size-8 text-zinc-400" />
+                            @endcanany
+                        </div>
 
-                                <flux:heading size="lg">Aucune salle</flux:heading>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <flux:badge
+                                size="sm"
+                                :color="$salle->type->color()"
+                                :icon="$salle->type->icon()"
+                            >
+                                {{ $salle->type->label() }}
+                            </flux:badge>
 
-                                <flux:text class="mt-1">
-                                    @if ($search !== '' || $type !== '' || $isAvailable !== '')
-                                        Aucune salle ne correspond à vos critères de recherche.
-                                    @else
-                                        Commencez par créer votre première salle.
-                                    @endif
-                                </flux:text>
+                            <flux:badge size="sm" color="zinc" icon="users">
+                                {{ $salle->capacity }} {{ \Illuminate\Support\Str::plural('place', $salle->capacity) }}
+                            </flux:badge>
 
-                                @if ($search !== '' || $type !== '' || $isAvailable !== '')
-                                    <flux:button
-                                        wire:click="resetFilters"
-                                        variant="subtle"
-                                        size="sm"
-                                        class="mt-4"
-                                    >
-                                        Réinitialiser les filtres
-                                    </flux:button>
-                                @endif
-                            </div>
-                        </flux:table.cell>
-                    </flux:table.row>
-                @endforelse
-            </flux:table.rows>
-        </flux:table>
-    </flux:card>
+                            <flux:badge size="sm" color="zinc" icon="map-pin">
+                                {{ $salle->location ?: '—' }}
+                            </flux:badge>
+
+                            @if ($salle->is_available)
+                                <flux:badge size="sm" color="green" icon="check-circle">
+                                    Disponible
+                                </flux:badge>
+                            @else
+                                <flux:badge size="sm" color="red" icon="x-circle">
+                                    Indisponible
+                                </flux:badge>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </flux:card>
+        @empty
+            <flux:card>
+                <div class="py-10 text-center">
+                    <flux:icon.building-library class="mx-auto mb-3 size-8 text-zinc-400" />
+
+                    <flux:heading size="lg">Aucune salle</flux:heading>
+
+                    <flux:text class="mt-1">
+                        @if ($search !== '' || $type !== '' || $isAvailable !== '')
+                            Aucune salle ne correspond à vos critères de recherche.
+                        @else
+                            Commencez par créer votre première salle.
+                        @endif
+                    </flux:text>
+
+                    @if ($search !== '' || $type !== '' || $isAvailable !== '')
+                        <flux:button
+                            wire:click="resetFilters"
+                            variant="subtle"
+                            size="sm"
+                            class="mt-4"
+                        >
+                            Réinitialiser les filtres
+                        </flux:button>
+                    @endif
+                </div>
+            </flux:card>
+        @endforelse
+    </div>
+
+    @if ($salles->hasPages())
+        <flux:pagination
+            :paginator="$salles"
+            class="[&_button]:size-9 [&_button]:px-3 [&_button]:text-sm [&_button_[data-flux-icon]]:size-4 [&_[aria-current]]:h-9 [&_[aria-current]]:px-3 [&_[aria-current]]:text-sm"
+        />
+    @endif
 </div>

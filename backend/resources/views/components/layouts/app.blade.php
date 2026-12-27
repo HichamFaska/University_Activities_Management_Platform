@@ -65,10 +65,6 @@
                     </flux:sidebar.item>
                 @endcan
 
-                <flux:sidebar.item icon="users" href="#">
-                    Membres
-                </flux:sidebar.item>
-
                 @can('viewAny', \App\Models\Activity::class)
                     <flux:sidebar.item
                         icon="calendar-days"
@@ -93,7 +89,7 @@
                 @endcan
                 @can('viewAny', \App\Models\Salle::class)
                     <flux:sidebar.item
-                        icon="building-library"
+                        icon="home-modern"
                         href="{{ route('salles.index') }}"
                         :current="request()->routeIs('salles.*')"
                         class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
