@@ -9,6 +9,8 @@ use Livewire\Component;
 #[Layout('components.layouts.app', ['title' => 'Tableau de bord'])]
 class Dashboard extends Component {
 
+    public bool $needsFiliere = false;
+
     public function mount(): void {
         if (session()->has('verified')) {
             Flux::toast(
@@ -16,6 +18,10 @@ class Dashboard extends Component {
                 variant: 'success',
             );
         }
+
+        $user = auth()->user();
+
+        $this->needsFiliere = $user->isStudent() && ! $user->student?->filiere_id;
     }
 
     public function render() {
