@@ -122,6 +122,9 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/activities/{activity}', ShowActivity::class)
         ->middleware('can:view,activity')
         ->name('activities.show');
+    Route::get('/activities/{activity}/participants', \App\Livewire\Activities\ActivityParticipants::class)
+        ->middleware('can:viewParticipants,activity')
+        ->name('activities.participants');
     Route::get('/activities/{activity}/edit', EditActivity::class)
         ->middleware('can:update,activity')
         ->name('activities.edit');

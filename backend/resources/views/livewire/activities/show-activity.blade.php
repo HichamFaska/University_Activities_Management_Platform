@@ -103,6 +103,9 @@
                     </div>
                 </div>
 
+                {{-- Inscription --}}
+                <livewire:activities.activity-registration :activity="$activity" :key="'activity-registration-'.$activity->id" />
+
                 <flux:separator />
 
                 {{-- Creator --}}
@@ -161,6 +164,27 @@
             </div>
         </div>
     </flux:card>
+
+    {{-- Onglets --}}
+    <div class="border-b border-zinc-200 dark:border-zinc-700">
+        <nav class="flex gap-8 overflow-x-auto">
+            <span
+                class="-mb-px whitespace-nowrap border-b-2 border-zinc-900 pb-3 text-sm font-semibold text-zinc-900 dark:border-white dark:text-white"
+                aria-current="page"
+            >
+                Présentation
+            </span>
+            @can('viewParticipants', $activity)
+                <flux:link
+                    :href="route('activities.participants', $activity)"
+                    class="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm"
+                    wire:navigate
+                >
+                    Participants
+                </flux:link>
+            @endcan
+        </nav>
+    </div>
 
     {{-- Content --}}
     <div class="grid gap-6 lg:grid-cols-5">
