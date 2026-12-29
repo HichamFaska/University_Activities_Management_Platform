@@ -26,16 +26,30 @@
 
     {{-- Filters --}}
     <flux:card>
-        <flux:field class="w-full">
-            <flux:label>Recherche</flux:label>
-            <flux:input
-                wire:model.live.debounce.300ms="search"
-                placeholder="Titre, slug ou description"
-                icon="magnifying-glass"
-                autocomplete="off"
-                clearable
-            />
-        </flux:field>
+        <div class="grid gap-4 sm:grid-cols-2">
+            <flux:field class="w-full">
+                <flux:label>Recherche</flux:label>
+                <flux:input
+                    wire:model.live.debounce.300ms="search"
+                    placeholder="Titre, slug ou description"
+                    icon="magnifying-glass"
+                    autocomplete="off"
+                    clearable
+                />
+            </flux:field>
+
+            <flux:field class="w-full">
+                <flux:label>Statut</flux:label>
+                <flux:select wire:model.live="status">
+                    <flux:select.option value="">Tous les statuts</flux:select.option>
+                    @foreach ($statuses as $statusOption)
+                        <flux:select.option value="{{ $statusOption->value }}">
+                            {{ $statusOption->label() }}
+                        </flux:select.option>
+                    @endforeach
+                </flux:select>
+            </flux:field>
+        </div>
     </flux:card>
 
     {{-- Activities grid --}}
@@ -145,14 +159,14 @@
                     <flux:heading size="lg">Aucune activité</flux:heading>
 
                     <flux:text class="mt-1">
-                        @if ($search !== '')
-                            Aucune activité ne correspond à votre recherche.
+                        @if ($search !== '' || $status !== '')
+                            Aucune activité ne correspond à vos filtres.
                         @else
                             Vous n'avez encore créé aucune activité.
                         @endif
                     </flux:text>
 
-                    @if ($search !== '')
+                    @if ($search !== '' || $status !== '')
                         <flux:button
                             wire:click="resetFilters"
                             variant="subtle"

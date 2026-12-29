@@ -115,6 +115,34 @@ class MyActivitiesTest extends TestCase
             ->assertSee('Soirée culturelle');
     }
 
+    public function test_my_activities_can_be_filtered_by_status(): void
+    {
+        $owner = $this->userWithPermissions(RolePermission::ACTIVITIES_CREATE);
+
+        Activity::create([
+            'title' => 'Tournoi de football',
+            'start_at' => '2026-12-20 10:00:00',
+            'status' => ActivityStatus::DRAFT->value,
+            'user_id' => $owner->id,
+        ]);
+
+        Activity::create([
+            'title' => 'Soirée culturelle',
+            'start_at' => '2026-12-21 18:00:00',
+            'status' => ActivityStatus::VALIDATED->value,
+            'user_id' => $owner->id,
+        ]);
+
+        Livewire::actingAs($owner)
+            ->test(MyActivities::class)
+            ->set('status', ActivityStatus::VALIDATED->value)
+            ->assertSee('Soirée culturelle')
+            ->assertDontSee('Tournoi de football')
+            ->call('resetFilters')
+            ->assertSee('Tournoi de football')
+            ->assertSee('Soirée culturelle');
+    }
+
     public function test_the_my_activities_link_is_only_shown_on_the_index_to_creators(): void
     {
         $creator = $this->userWithPermissions(

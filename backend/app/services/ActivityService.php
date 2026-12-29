@@ -23,6 +23,7 @@ class ActivityService {
             ->with(['user', 'clubs'])
             ->where('user_id', $user->id)
             ->search($filters['search'] ?? null)
+            ->ofStatus($filters['status'] ?? null)
             ->latest()
             ->paginate($perPage);
     }

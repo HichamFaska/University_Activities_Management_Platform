@@ -88,6 +88,7 @@ class ActivityServiceTest extends TestCase
         $this->assertSame(count(ActivityStatus::cases()), $activities->total());
         $this->assertTrue($activities->getCollection()->every(fn (Activity $activity) => $activity->user_id === $owner->id));
         $this->assertSame(1, $this->activityService->paginateMine($owner, ['search' => 'draft'])->total());
+        $this->assertSame(1, $this->activityService->paginateMine($owner, ['status' => ActivityStatus::REJECTED->value])->total());
     }
 
     public function test_paginate_only_returns_validated_activities(): void
