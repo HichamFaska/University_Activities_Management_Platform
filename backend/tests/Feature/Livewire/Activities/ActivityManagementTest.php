@@ -172,7 +172,7 @@ class ActivityManagementTest extends TestCase
 
     public function test_an_activity_cannot_be_updated_without_organizing_club(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(RolePermission::ACTIVITIES_UPDATE);
         $club = $this->makeClub(['name' => 'Football Club']);
 
         $activity = Activity::create([
@@ -194,7 +194,7 @@ class ActivityManagementTest extends TestCase
 
     public function test_an_activity_can_be_updated(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(RolePermission::ACTIVITIES_UPDATE);
         $club = $this->makeClub(['name' => 'Football Club']);
 
         $activity = Activity::create([
@@ -203,6 +203,7 @@ class ActivityManagementTest extends TestCase
             'status' => ActivityStatus::DRAFT->value,
             'user_id' => $user->id,
         ]);
+        $activity->clubs()->attach($club);
 
         Livewire::actingAs($user)
             ->test(EditActivity::class, ['activity' => $activity])
@@ -222,13 +223,15 @@ class ActivityManagementTest extends TestCase
 
     public function test_an_activity_can_be_deleted_from_the_feed(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(RolePermission::ACTIVITIES_DELETE);
+        $club = $this->makeClub(['name' => 'Football Club']);
 
         $activity = Activity::create([
             'title' => 'Tournoi',
             'start_at' => '2026-12-20 10:00:00',
             'user_id' => $user->id,
         ]);
+        $activity->clubs()->attach($club);
 
         Livewire::actingAs($user)
             ->test(DeleteActivity::class, ['activity' => $activity])
@@ -259,7 +262,8 @@ class ActivityManagementTest extends TestCase
 
     public function test_activity_status_actions_are_available_on_the_show_page(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(RolePermission::ACTIVITIES_SUBMIT);
+        $club = $this->makeClub(['name' => 'Football Club']);
 
         $activity = Activity::create([
             'title' => 'Tournoi',
@@ -267,6 +271,7 @@ class ActivityManagementTest extends TestCase
             'status' => ActivityStatus::DRAFT->value,
             'user_id' => $user->id,
         ]);
+        $activity->clubs()->attach($club);
 
         Livewire::actingAs($user)
             ->test(ShowActivity::class, ['activity' => $activity])
@@ -318,7 +323,8 @@ class ActivityManagementTest extends TestCase
 
     public function test_a_rejected_activity_can_be_resubmitted_from_the_show_page(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(RolePermission::ACTIVITIES_SUBMIT);
+        $club = $this->makeClub(['name' => 'Football Club']);
 
         $activity = Activity::create([
             'title' => 'Tournoi',
@@ -326,6 +332,7 @@ class ActivityManagementTest extends TestCase
             'status' => ActivityStatus::REJECTED->value,
             'user_id' => $user->id,
         ]);
+        $activity->clubs()->attach($club);
 
         Livewire::actingAs($user)
             ->test(ShowActivity::class, ['activity' => $activity])

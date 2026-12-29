@@ -31,10 +31,11 @@ class ActivityPolicyTest extends TestCase {
 
     public function test_le_proprietaire_peut_soumettre_uniquement_un_brouillon(): void
     {
-        $owner = User::factory()->create();
+        $club = $this->makeClub(['name' => 'Club organisateur']);
+        $owner = $this->createUserWithPermissions([RolePermission::ACTIVITIES_SUBMIT]);
 
         foreach (ActivityStatus::cases() as $status) {
-            $activity = $this->makeActivity($owner, $status);
+            $activity = $this->createActivity($owner, ['status' => $status->value], [$club]);
 
             $expected = $status === ActivityStatus::DRAFT;
 
@@ -48,10 +49,11 @@ class ActivityPolicyTest extends TestCase {
 
     public function test_le_proprietaire_peut_resoumettre_uniquement_une_activite_rejetee(): void
     {
-        $owner = User::factory()->create();
+        $club = $this->makeClub(['name' => 'Club organisateur']);
+        $owner = $this->createUserWithPermissions([RolePermission::ACTIVITIES_SUBMIT]);
 
         foreach (ActivityStatus::cases() as $status) {
-            $activity = $this->makeActivity($owner, $status);
+            $activity = $this->createActivity($owner, ['status' => $status->value], [$club]);
 
             $expected = $status === ActivityStatus::REJECTED;
 
@@ -74,7 +76,7 @@ class ActivityPolicyTest extends TestCase {
 
     public function test_le_proprietaire_peut_archiver_uniquement_une_activite_validee(): void
     {
-        $owner = User::factory()->create();
+        $owner = $this->createUserWithPermissions([RolePermission::ACTIVITIES_ARCHIVE]);
 
         foreach (ActivityStatus::cases() as $status) {
             $activity = $this->makeActivity($owner, $status);
@@ -87,11 +89,12 @@ class ActivityPolicyTest extends TestCase {
         }
     }
 
-    public function test_seul_le_proprietaire_ou_un_utilisateur_autorise_peut_modifier(): void
+    public function test_seul_le_proprietaire_ayant_la_permission_peut_modifier(): void
     {
-        $owner = User::factory()->create();
-        $other = User::factory()->create();
-        $activity = $this->makeActivity($owner, ActivityStatus::DRAFT);
+        $club = $this->makeClub(['name' => 'Club organisateur']);
+        $owner = $this->createUserWithPermissions([RolePermission::ACTIVITIES_UPDATE]);
+        $other = $this->createUserWithPermissions([RolePermission::ACTIVITIES_UPDATE]);
+        $activity = $this->createActivity($owner, ['status' => ActivityStatus::DRAFT->value], [$club]);
 
         $this->assertTrue($this->policy->update($owner, $activity));
         $this->assertFalse($this->policy->update($other, $activity));
@@ -107,7 +110,8 @@ class ActivityPolicyTest extends TestCase {
             RolePermission::ACTIVITIES_UPDATE,
             RolePermission::ACTIVITIES_DELETE,
         );
-        $activity = $this->makeActivity($owner, ActivityStatus::DRAFT);
+        $club = $this->makeClub(['name' => 'Club organisateur']);
+        $activity = $this->createActivity($owner, ['status' => ActivityStatus::DRAFT->value], [$club]);
 
         $this->assertFalse($this->policy->viewAny($other));
         $this->assertFalse($this->policy->create($other));
@@ -118,20 +122,47 @@ class ActivityPolicyTest extends TestCase {
         $this->assertTrue($this->policy->viewAny($authorized));
         $this->assertTrue($this->policy->create($authorized));
         $this->assertTrue($this->policy->view($authorized, $activity));
-        $this->assertTrue($this->policy->update($authorized, $activity));
-        $this->assertTrue($this->policy->delete($authorized, $activity));
+        $this->assertFalse($this->policy->update($authorized, $activity));
+        $this->assertFalse($this->policy->delete($authorized, $activity));
     }
 
-    public function test_le_proprietaire_peut_consulter_et_supprimer_son_activite_sans_permission(): void
+    public function test_le_proprietaire_sans_permission_peut_consulter_mais_pas_supprimer(): void
     {
         $owner = User::factory()->create();
         $other = User::factory()->create();
         $activity = $this->makeActivity($owner, ActivityStatus::DRAFT);
 
         $this->assertTrue($this->policy->view($owner, $activity));
-        $this->assertTrue($this->policy->delete($owner, $activity));
+        $this->assertFalse($this->policy->delete($owner, $activity));
         $this->assertFalse($this->policy->view($other, $activity));
         $this->assertFalse($this->policy->delete($other, $activity));
+    }
+
+    public function test_un_membre_du_bureau_ne_peut_pas_gerer_l_activite_d_un_autre(): void
+    {
+        $organizingClub = $this->makeClub(['name' => 'Club organisateur']);
+        $owner = User::factory()->create();
+        $position = $this->createPositionWithPermissions('Président', [
+            RolePermission::ACTIVITIES_VIEW,
+            RolePermission::ACTIVITIES_UPDATE,
+            RolePermission::ACTIVITIES_DELETE,
+            RolePermission::ACTIVITIES_SUBMIT,
+            RolePermission::ACTIVITIES_ARCHIVE,
+        ]);
+
+        $president = $this->createUserWithPermissions([]);
+        $this->addMember($organizingClub, $president);
+        $this->giveMandate($organizingClub, $president, $position);
+
+        $draft = $this->createActivity($owner, ['status' => ActivityStatus::DRAFT], [$organizingClub]);
+        $rejected = $this->createActivity($owner, ['status' => ActivityStatus::REJECTED], [$organizingClub]);
+        $validated = $this->createActivity($owner, ['status' => ActivityStatus::VALIDATED], [$organizingClub]);
+
+        $this->assertFalse($this->policy->update($president, $draft));
+        $this->assertFalse($this->policy->delete($president, $draft));
+        $this->assertFalse($this->policy->submit($president, $draft));
+        $this->assertFalse($this->policy->resubmit($president, $rejected));
+        $this->assertFalse($this->policy->archive($president, $validated));
     }
 
     /*

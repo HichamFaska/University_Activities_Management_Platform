@@ -30,19 +30,19 @@ class ActivityPolicy {
     }
 
     public function update(User $user, Activity $activity): bool {
-        if ($user->id === $activity->user_id) {
+        if ($user->id === $activity->user_id && $user->can('activities.update')) {
             return true;
         }
 
-        return $user->can('activities.update');
+        return false;
     }
 
     public function delete(User $user, Activity $activity): bool {
-        if ($user->id === $activity->user_id) {
+        if ($user->id === $activity->user_id && $user->can('activities.delete')) {
             return true;
         }
 
-        return $user->can('activities.delete');
+        return false;
     }
 
     public function submit(User $user, Activity $activity): bool {
@@ -50,11 +50,11 @@ class ActivityPolicy {
             return false;
         }
 
-        if ($user->id === $activity->user_id) {
+        if ($user->id === $activity->user_id && $user->can('activities.submit')) {
             return true;
         }
 
-        return $user->can('activities.submit');
+        return false;
     }
 
     public function resubmit(User $user, Activity $activity): bool {
@@ -62,11 +62,11 @@ class ActivityPolicy {
             return false;
         }
 
-        if ($user->id === $activity->user_id) {
+        if ($user->id === $activity->user_id && $user->can('activities.submit')) {
             return true;
         }
 
-        return $user->can('activities.submit');
+        return false;
     }
 
     public function archive(User $user, Activity $activity): bool {
@@ -74,11 +74,11 @@ class ActivityPolicy {
             return false;
         }
 
-        if ($user->id === $activity->user_id) {
+        if ($user->id === $activity->user_id && $user->can('activities.archive')) {
             return true;
         }
 
-        return $user->can('activities.archive');
+        return false;
     }
 
     public function participate(User $user, Activity $activity): bool {
