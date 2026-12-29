@@ -13,6 +13,14 @@
 
             @can('create', \App\Models\Activity::class)
                 <flux:button
+                    :href="route('activities.mine')"
+                    icon="clipboard-document-list"
+                    wire:navigate
+                >
+                    Mes activités
+                </flux:button>
+
+                <flux:button
                     :href="route('activities.create')"
                     variant="primary"
                     icon="plus"

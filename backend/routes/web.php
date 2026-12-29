@@ -3,6 +3,7 @@
 use App\Livewire\Activities\CreateActivity;
 use App\Livewire\Activities\EditActivity;
 use App\Livewire\Activities\IndexActivity;
+use App\Livewire\Activities\MyActivities;
 use App\Livewire\Activities\ShowActivity;
 use App\Livewire\Auth\AcceptInvitation;
 use App\Livewire\Auth\ForgotPassword;
@@ -119,6 +120,9 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/activities/create', CreateActivity::class)
         ->middleware('can:create,'.Activity::class)
         ->name('activities.create');
+    Route::get('/activities/mine', MyActivities::class)
+        ->middleware('can:create,'.Activity::class)
+        ->name('activities.mine');
     Route::get('/activities/{activity}', ShowActivity::class)
         ->middleware('can:view,activity')
         ->name('activities.show');

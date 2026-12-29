@@ -61,6 +61,35 @@ class ActivityServiceTest extends TestCase
         $this->assertTrue($activity->clubs->contains($secondClub));
     }
 
+    public function test_paginate_mine_returns_all_statuses_of_the_user_only(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $club = $this->makeClub(['name' => 'Football Club']);
+
+        foreach (ActivityStatus::cases() as $status) {
+            $this->activityService->create([
+                'title' => "Mon activité {$status->value}",
+                'start_at' => '2026-12-20 10:00:00',
+                'status' => $status->value,
+                'user_id' => $owner->id,
+            ], [$club->id]);
+        }
+
+        $this->activityService->create([
+            'title' => 'Activité d\'un autre',
+            'start_at' => '2026-12-20 10:00:00',
+            'status' => ActivityStatus::VALIDATED->value,
+            'user_id' => $other->id,
+        ], [$club->id]);
+
+        $activities = $this->activityService->paginateMine($owner);
+
+        $this->assertSame(count(ActivityStatus::cases()), $activities->total());
+        $this->assertTrue($activities->getCollection()->every(fn (Activity $activity) => $activity->user_id === $owner->id));
+        $this->assertSame(1, $this->activityService->paginateMine($owner, ['search' => 'draft'])->total());
+    }
+
     public function test_paginate_only_returns_validated_activities(): void
     {
         $club = $this->makeClub(['name' => 'Football Club']);

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ActivityStatus;
 use App\Models\Activity;
+use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ActivityService {
@@ -13,6 +14,15 @@ class ActivityService {
             ->with(['user', 'clubs'])
             ->search($filters['search'] ?? null)
             ->where('status', ActivityStatus::VALIDATED)
+            ->latest()
+            ->paginate($perPage);
+    }
+
+    public function paginateMine(User $user, array $filters = [], int $perPage = 10): LengthAwarePaginator {
+        return Activity::query()
+            ->with(['user', 'clubs'])
+            ->where('user_id', $user->id)
+            ->search($filters['search'] ?? null)
             ->latest()
             ->paginate($perPage);
     }
