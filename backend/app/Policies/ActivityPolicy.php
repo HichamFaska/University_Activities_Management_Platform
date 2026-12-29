@@ -22,7 +22,15 @@ class ActivityPolicy {
             return true;
         }
 
-        return $user->can('activities.view');
+        if ($activity->status === ActivityStatus::VALIDATED) {
+            return $user->can('activities.view');
+        }
+
+        if (in_array($activity->status, [ActivityStatus::PENDING, ActivityStatus::REJECTED], true)) {
+            return $user->can('activities.validate');
+        }
+
+        return false;
     }
 
     public function create(User $user): bool {
@@ -74,7 +82,7 @@ class ActivityPolicy {
             return false;
         }
 
-        if ($user->id === $activity->user_id && $user->can('activities.archive')) {
+        if ($user->can('activities.archive')) {
             return true;
         }
 

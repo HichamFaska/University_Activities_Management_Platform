@@ -74,19 +74,28 @@ class ActivityPolicyTest extends TestCase {
         $this->assertFalse($this->policy->submit($other, $activity));
     }
 
-    public function test_le_proprietaire_peut_archiver_uniquement_une_activite_validee(): void
+    public function test_un_utilisateur_ayant_la_permission_peut_archiver_uniquement_une_activite_validee(): void
     {
-        $owner = $this->createUserWithPermissions([RolePermission::ACTIVITIES_ARCHIVE]);
+        $owner = User::factory()->create();
+        $archiver = $this->createUserWithPermissions([RolePermission::ACTIVITIES_ARCHIVE]);
 
         foreach (ActivityStatus::cases() as $status) {
             $activity = $this->makeActivity($owner, $status);
 
             $this->assertSame(
                 $status === ActivityStatus::VALIDATED,
-                $this->policy->archive($owner, $activity),
+                $this->policy->archive($archiver, $activity),
                 "Statut testé : {$status->value}"
             );
         }
+    }
+
+    public function test_le_createur_sans_permission_ne_peut_pas_archiver(): void
+    {
+        $owner = User::factory()->create();
+        $activity = $this->makeActivity($owner, ActivityStatus::VALIDATED);
+
+        $this->assertFalse($this->policy->archive($owner, $activity));
     }
 
     public function test_seul_le_proprietaire_ayant_la_permission_peut_modifier(): void
@@ -111,7 +120,7 @@ class ActivityPolicyTest extends TestCase {
             RolePermission::ACTIVITIES_DELETE,
         );
         $club = $this->makeClub(['name' => 'Club organisateur']);
-        $activity = $this->createActivity($owner, ['status' => ActivityStatus::DRAFT->value], [$club]);
+        $activity = $this->createActivity($owner, ['status' => ActivityStatus::VALIDATED->value], [$club]);
 
         $this->assertFalse($this->policy->viewAny($other));
         $this->assertFalse($this->policy->create($other));
@@ -124,6 +133,43 @@ class ActivityPolicyTest extends TestCase {
         $this->assertTrue($this->policy->view($authorized, $activity));
         $this->assertFalse($this->policy->update($authorized, $activity));
         $this->assertFalse($this->policy->delete($authorized, $activity));
+    }
+
+    public function test_un_utilisateur_autorise_ne_peut_voir_que_les_activites_validees_ou_les_siennes(): void
+    {
+        $owner = User::factory()->create();
+        $viewer = $this->userWithPermissions(RolePermission::ACTIVITIES_VIEW);
+
+        foreach (ActivityStatus::cases() as $status) {
+            $activity = $this->createActivity($owner, ['status' => $status->value]);
+
+            $expected = $status === ActivityStatus::VALIDATED;
+
+            $this->assertSame(
+                $expected,
+                $this->policy->view($viewer, $activity),
+                "Statut testé : {$status->value}"
+            );
+            $this->assertTrue($this->policy->view($owner, $activity));
+        }
+    }
+
+    public function test_un_valideur_peut_voir_les_activites_en_attente_et_rejetees_uniquement(): void
+    {
+        $owner = User::factory()->create();
+        $validator = $this->userWithPermissions(RolePermission::ACTIVITIES_VALIDATE);
+
+        foreach (ActivityStatus::cases() as $status) {
+            $activity = $this->createActivity($owner, ['status' => $status->value]);
+
+            $expected = in_array($status, [ActivityStatus::PENDING, ActivityStatus::REJECTED], true);
+
+            $this->assertSame(
+                $expected,
+                $this->policy->view($validator, $activity),
+                "Statut testé : {$status->value}"
+            );
+        }
     }
 
     public function test_le_proprietaire_sans_permission_peut_consulter_mais_pas_supprimer(): void
@@ -147,7 +193,6 @@ class ActivityPolicyTest extends TestCase {
             RolePermission::ACTIVITIES_UPDATE,
             RolePermission::ACTIVITIES_DELETE,
             RolePermission::ACTIVITIES_SUBMIT,
-            RolePermission::ACTIVITIES_ARCHIVE,
         ]);
 
         $president = $this->createUserWithPermissions([]);
@@ -156,13 +201,11 @@ class ActivityPolicyTest extends TestCase {
 
         $draft = $this->createActivity($owner, ['status' => ActivityStatus::DRAFT], [$organizingClub]);
         $rejected = $this->createActivity($owner, ['status' => ActivityStatus::REJECTED], [$organizingClub]);
-        $validated = $this->createActivity($owner, ['status' => ActivityStatus::VALIDATED], [$organizingClub]);
 
         $this->assertFalse($this->policy->update($president, $draft));
         $this->assertFalse($this->policy->delete($president, $draft));
         $this->assertFalse($this->policy->submit($president, $draft));
         $this->assertFalse($this->policy->resubmit($president, $rejected));
-        $this->assertFalse($this->policy->archive($president, $validated));
     }
 
     /*

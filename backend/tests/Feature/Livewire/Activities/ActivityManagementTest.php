@@ -315,23 +315,34 @@ class ActivityManagementTest extends TestCase
         $other = User::factory()->create();
         $viewer = $this->userWithPermissions(RolePermission::ACTIVITIES_VIEW);
 
-        $activity = Activity::create([
-            'title' => 'Tournoi',
+        $draft = Activity::create([
+            'title' => 'Tournoi brouillon',
             'start_at' => '2026-12-20 10:00:00',
             'status' => ActivityStatus::DRAFT->value,
             'user_id' => $owner->id,
         ]);
 
+        $validated = Activity::create([
+            'title' => 'Tournoi validé',
+            'start_at' => '2026-12-20 10:00:00',
+            'status' => ActivityStatus::VALIDATED->value,
+            'user_id' => $owner->id,
+        ]);
+
         $this->actingAs($owner)
-            ->get(route('activities.show', $activity))
+            ->get(route('activities.show', $draft))
             ->assertOk();
 
         $this->actingAs($other)
-            ->get(route('activities.show', $activity))
+            ->get(route('activities.show', $validated))
             ->assertForbidden();
 
         $this->actingAs($viewer)
-            ->get(route('activities.show', $activity))
+            ->get(route('activities.show', $draft))
+            ->assertForbidden();
+
+        $this->actingAs($viewer)
+            ->get(route('activities.show', $validated))
             ->assertOk();
     }
 
