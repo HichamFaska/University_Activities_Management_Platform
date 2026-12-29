@@ -37,6 +37,7 @@ class PositionPermissionSeeder extends Seeder {
                 RolePermission::ACTIVITIES_UPDATE->value,
                 RolePermission::ACTIVITIES_DELETE->value,
                 RolePermission::ACTIVITIES_SUBMIT->value,
+                RolePermission::ACTIVITIES_VIEW_PARTICIPANTS->value,
 
                 RolePermission::RESERVATIONS_VIEW->value,
             ],
@@ -53,6 +54,7 @@ class PositionPermissionSeeder extends Seeder {
                 RolePermission::MANDATES_VIEW->value,
 
                 RolePermission::ACTIVITIES_VIEW->value,
+                RolePermission::ACTIVITIES_VIEW_PARTICIPANTS->value,
 
                 RolePermission::RESERVATIONS_VIEW->value,
             ],
@@ -67,6 +69,7 @@ class PositionPermissionSeeder extends Seeder {
                 RolePermission::MANDATES_VIEW->value,
 
                 RolePermission::ACTIVITIES_VIEW->value,
+                RolePermission::ACTIVITIES_VIEW_PARTICIPANTS->value,
 
                 RolePermission::RESERVATIONS_VIEW->value,
             ],

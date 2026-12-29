@@ -89,6 +89,11 @@ class User extends Authenticatable implements MustVerifyEmail {
         return $this->hasMany(Activity::class);
     }
 
+    public function registeredActivities(): BelongsToMany {
+        return $this->belongsToMany(Activity::class, 'activity_user')
+            ->withTimestamps();
+    }
+
     public function validations(): HasMany {
         return $this->hasMany(ActivityValidation::class, 'validator_id');
     }
@@ -119,6 +124,24 @@ class User extends Authenticatable implements MustVerifyEmail {
         return $this->clubs()
             ->where('clubs.id', $club->id)
             ->wherePivotIn('status', $statuses)
+            ->exists();
+    }
+
+    public function canParticipateIn(Activity $activity): bool {
+        $clubIds = $activity->clubs()->pluck('clubs.id');
+
+        $hasActiveMandate = $this->mandates()
+            ->active(now())
+            ->whereIn('club_id', $clubIds)
+            ->exists();
+
+        if ($hasActiveMandate) {
+            return false;
+        }
+
+        return $this->clubs()
+            ->whereIn('clubs.id', $clubIds)
+            ->where('club_user.status', MemberStatus::ACTIVE)
             ->exists();
     }
 

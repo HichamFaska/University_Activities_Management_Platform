@@ -72,12 +72,37 @@ class Activity extends Model {
             ->withTimestamps();
     }
 
+    public function registeredUsers(): BelongsToMany {
+        return $this->belongsToMany(User::class, 'activity_user')
+            ->withTimestamps();
+    }
+
     public function user(): BelongsTo {
         return $this->belongsTo(User::class);
     }
 
     public function validations(): HasMany {
         return $this->hasMany(ActivityValidation::class);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Helpers
+    |--------------------------------------------------------------------------
+    */
+
+    public function isRegistrationOpen(): bool {
+        $now = now();
+
+        if ($this->registration_starts_at && $now->lt($this->registration_starts_at)) {
+            return false;
+        }
+
+        if ($this->registration_ends_at && $now->gt($this->registration_ends_at)) {
+            return false;
+        }
+
+        return true;
     }
 
     /*

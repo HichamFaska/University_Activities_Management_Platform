@@ -75,6 +75,8 @@ enum RolePermission: string {
     case ACTIVITIES_VALIDATE = 'activities.validate';
     case ACTIVITIES_REJECT = 'activities.reject';
     case ACTIVITIES_ARCHIVE = 'activities.archive';
+    case ACTIVITIES_PARTICIPATE = 'activities.participate';
+    case ACTIVITIES_VIEW_PARTICIPANTS = 'activities.view_participants';
 
     // Reservations management
     case RESERVATIONS_VIEW = 'reservations.view';

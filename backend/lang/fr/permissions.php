@@ -98,6 +98,8 @@ return [
         'validate' => 'Valider une activité',
         'reject' => 'Rejeter une activité',
         'archive' => 'Archiver une activité',
+        'participate' => 'Participer à une activité',
+        'view_participants' => 'Voir la liste des participants',
     ],
 
     'reservations' => [
