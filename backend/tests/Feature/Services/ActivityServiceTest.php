@@ -4,7 +4,6 @@ namespace Tests\Feature\Services;
 
 use App\Enums\ActivityStatus;
 use App\Models\Activity;
-use App\Models\Club;
 use App\Models\User;
 use App\Services\ActivityService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -46,19 +45,37 @@ class ActivityServiceTest extends TestCase
         $this->assertTrue($activity->clubs->contains($club));
     }
 
+    public function test_an_activity_can_be_created_with_multiple_clubs(): void
+    {
+        $firstClub = $this->makeClub(['name' => 'Football Club']);
+        $secondClub = $this->makeClub(['name' => 'Basketball Club']);
+
+        $activity = $this->activityService->create([
+            'title' => 'Tournoi multi-clubs',
+            'start_at' => '2026-12-20 10:00:00',
+            'status' => ActivityStatus::DRAFT->value,
+        ], [$firstClub->id, $secondClub->id]);
+
+        $this->assertCount(2, $activity->clubs);
+        $this->assertTrue($activity->clubs->contains($firstClub));
+        $this->assertTrue($activity->clubs->contains($secondClub));
+    }
+
     public function test_activities_can_be_filtered_by_search_and_status(): void
     {
+        $club = $this->makeClub(['name' => 'Football Club']);
+
         $this->activityService->create([
             'title' => 'Tournoi de football',
             'start_at' => '2026-12-20 10:00:00',
             'status' => ActivityStatus::PENDING->value,
-        ]);
+        ], [$club->id]);
 
         $this->activityService->create([
             'title' => 'Soirée culturelle',
             'start_at' => '2026-12-21 18:00:00',
             'status' => ActivityStatus::VALIDATED->value,
-        ]);
+        ], [$club->id]);
 
         $this->assertSame(1, $this->activityService->paginate(['search' => 'football'])->total());
         $this->assertSame(1, $this->activityService->paginate(['status' => 'validated'])->total());
@@ -87,11 +104,13 @@ class ActivityServiceTest extends TestCase
 
     public function test_activity_status_can_follow_the_workflow(): void
     {
+        $club = $this->makeClub(['name' => 'Football Club']);
+
         $activity = $this->activityService->create([
             'title' => 'Tournoi',
             'start_at' => '2026-12-20 10:00:00',
             'status' => ActivityStatus::DRAFT->value,
-        ]);
+        ], [$club->id]);
 
         $this->assertSame(ActivityStatus::PENDING, $this->activityService->submit($activity)->status);
         $this->assertSame(ActivityStatus::VALIDATED, $this->activityService->validate($activity)->status);
@@ -101,10 +120,12 @@ class ActivityServiceTest extends TestCase
 
     public function test_deleting_an_activity_soft_deletes_it(): void
     {
+        $club = $this->makeClub(['name' => 'Football Club']);
+
         $activity = $this->activityService->create([
             'title' => 'Tournoi',
             'start_at' => '2026-12-20 10:00:00',
-        ]);
+        ], [$club->id]);
 
         $this->assertTrue($this->activityService->delete($activity));
         $this->assertSoftDeleted('activities', ['id' => $activity->id]);
