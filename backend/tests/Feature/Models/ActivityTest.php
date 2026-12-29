@@ -89,6 +89,60 @@ class ActivityTest extends TestCase {
 
     /*
     |--------------------------------------------------------------------------
+    | Fin d'activité
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_une_activite_est_terminee_quand_sa_date_de_fin_est_passee(): void
+    {
+        Carbon::setTestNow('2026-12-29 12:00:00');
+
+        $activity = $this->createActivity(User::factory()->create(), [
+            'start_at' => '2026-12-20 10:00:00',
+            'end_at' => '2026-12-29 11:00:00',
+        ]);
+
+        $this->assertTrue($activity->isFinished());
+    }
+
+    public function test_une_activite_n_est_pas_terminee_quand_sa_date_de_fin_est_future(): void
+    {
+        Carbon::setTestNow('2026-12-29 12:00:00');
+
+        $activity = $this->createActivity(User::factory()->create(), [
+            'start_at' => '2026-12-20 10:00:00',
+            'end_at' => '2026-12-29 13:00:00',
+        ]);
+
+        $this->assertFalse($activity->isFinished());
+    }
+
+    public function test_une_activite_sans_date_de_fin_est_terminee_quand_sa_date_de_debut_est_passee(): void
+    {
+        Carbon::setTestNow('2026-12-29 12:00:00');
+
+        $activity = $this->createActivity(User::factory()->create(), [
+            'start_at' => '2026-12-29 11:00:00',
+            'end_at' => null,
+        ]);
+
+        $this->assertTrue($activity->isFinished());
+    }
+
+    public function test_une_activite_sans_date_de_fin_n_est_pas_terminee_quand_sa_date_de_debut_est_future(): void
+    {
+        Carbon::setTestNow('2026-12-29 12:00:00');
+
+        $activity = $this->createActivity(User::factory()->create(), [
+            'start_at' => '2026-12-29 13:00:00',
+            'end_at' => null,
+        ]);
+
+        $this->assertFalse($activity->isFinished());
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | Relations
     |--------------------------------------------------------------------------
     */

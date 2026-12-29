@@ -53,7 +53,7 @@ class ShowActivity extends Component {
         if (Gate::denies('archive', $this->activity)) {
             Flux::toast(
                 heading: 'Action impossible',
-                text: 'Seule une activité validée peut être archivée.',
+                text: 'Seule une activité validée et terminée peut être archivée.',
                 variant: 'danger'
             );
 

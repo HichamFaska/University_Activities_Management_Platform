@@ -91,6 +91,12 @@ class Activity extends Model {
     |--------------------------------------------------------------------------
     */
 
+    public function isFinished(): bool {
+        $end = $this->end_at ?? $this->start_at;
+
+        return $end !== null && $end->isPast();
+    }
+
     public function isRegistrationOpen(): bool {
         $now = now();
 

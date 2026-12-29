@@ -98,6 +98,32 @@ class ActivityPolicyTest extends TestCase {
         $this->assertFalse($this->policy->archive($owner, $activity));
     }
 
+    public function test_une_activite_validee_non_terminee_ne_peut_pas_etre_archivee(): void
+    {
+        $owner = User::factory()->create();
+        $archiver = $this->createUserWithPermissions([RolePermission::ACTIVITIES_ARCHIVE]);
+
+        $futureWithEnd = $this->createActivity($owner, [
+            'status' => ActivityStatus::VALIDATED->value,
+            'start_at' => now()->subDay(),
+            'end_at' => now()->addDay(),
+        ]);
+        $futureWithoutEnd = $this->createActivity($owner, [
+            'status' => ActivityStatus::VALIDATED->value,
+            'start_at' => now()->addDay(),
+            'end_at' => null,
+        ]);
+        $finished = $this->createActivity($owner, [
+            'status' => ActivityStatus::VALIDATED->value,
+            'start_at' => now()->subDays(2),
+            'end_at' => now()->subDay(),
+        ]);
+
+        $this->assertFalse($this->policy->archive($archiver, $futureWithEnd));
+        $this->assertFalse($this->policy->archive($archiver, $futureWithoutEnd));
+        $this->assertTrue($this->policy->archive($archiver, $finished));
+    }
+
     public function test_seul_le_proprietaire_ayant_la_permission_peut_modifier(): void
     {
         $club = $this->makeClub(['name' => 'Club organisateur']);

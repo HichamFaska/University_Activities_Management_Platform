@@ -90,6 +90,10 @@ class ActivityPolicy {
             return false;
         }
 
+        if (! $activity->isFinished()) {
+            return false;
+        }
+
         if ($user->can('activities.archive')) {
             return true;
         }
