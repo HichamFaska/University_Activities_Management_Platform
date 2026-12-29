@@ -207,7 +207,6 @@
                                     :href="route('users.show', $club->parrain)"
                                     wire:navigate
                                     size="lg"
-                                    circle
                                     class="shrink-0 bg-black! text-white!"
                                 />
                             @else
@@ -216,7 +215,6 @@
                                     :name="$club->parrain->full_name"
                                     :alt="$club->parrain->full_name"
                                     size="lg"
-                                    circle
                                     class="shrink-0 bg-black! text-white!"
                                 />
                             @endcan
