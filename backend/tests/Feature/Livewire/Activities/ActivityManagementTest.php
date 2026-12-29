@@ -64,7 +64,7 @@ class ActivityManagementTest extends TestCase
             'title' => 'Tournoi inter-clubs',
             'description' => 'Un tournoi convivial.',
             'start_at' => '2026-12-20 10:00:00',
-            'status' => ActivityStatus::PENDING->value,
+            'status' => ActivityStatus::VALIDATED->value,
             'user_id' => $user->id,
             'capacity' => 50,
         ]);
@@ -81,14 +81,35 @@ class ActivityManagementTest extends TestCase
             ->assertSeeHtml('href="'.route('clubs.show', $club).'"');
     }
 
-    public function test_activities_can_be_searched_and_filtered_by_status(): void
+    public function test_the_index_only_lists_validated_activities(): void
+    {
+        $user = $this->userWithPermissions(RolePermission::ACTIVITIES_VIEW);
+
+        foreach (ActivityStatus::cases() as $status) {
+            Activity::create([
+                'title' => "Activité {$status->value}",
+                'start_at' => '2026-12-20 10:00:00',
+                'status' => $status->value,
+            ]);
+        }
+
+        Livewire::actingAs($user)
+            ->test(IndexActivity::class)
+            ->assertSee('Activité validated')
+            ->assertDontSee('Activité draft')
+            ->assertDontSee('Activité pending')
+            ->assertDontSee('Activité rejected')
+            ->assertDontSee('Activité archived');
+    }
+
+    public function test_validated_activities_can_be_searched(): void
     {
         $user = $this->userWithPermissions(RolePermission::ACTIVITIES_VIEW);
 
         Activity::create([
             'title' => 'Tournoi de football',
             'start_at' => '2026-12-20 10:00:00',
-            'status' => ActivityStatus::PENDING->value,
+            'status' => ActivityStatus::VALIDATED->value,
         ]);
 
         Activity::create([
@@ -97,15 +118,22 @@ class ActivityManagementTest extends TestCase
             'status' => ActivityStatus::VALIDATED->value,
         ]);
 
+        Activity::create([
+            'title' => 'Tournoi en brouillon',
+            'start_at' => '2026-12-22 10:00:00',
+            'status' => ActivityStatus::DRAFT->value,
+        ]);
+
         Livewire::actingAs($user)
             ->test(IndexActivity::class)
             ->set('search', 'football')
             ->assertSee('Tournoi de football')
             ->assertDontSee('Soirée culturelle')
+            ->assertDontSee('Tournoi en brouillon')
             ->call('resetFilters')
-            ->set('status', 'validated')
             ->assertSee('Soirée culturelle')
-            ->assertDontSee('Tournoi de football');
+            ->assertSee('Tournoi de football')
+            ->assertDontSee('Tournoi en brouillon');
     }
 
     public function test_an_activity_can_be_created_with_clubs(): void

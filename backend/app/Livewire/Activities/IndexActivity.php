@@ -17,7 +17,6 @@ class IndexActivity extends Component {
     use WithPagination;
 
     public string $search = '';
-    public string $status = '';
     public int $perPage = 10;
 
     public function mount(): void {
@@ -31,12 +30,8 @@ class IndexActivity extends Component {
         $this->resetPage();
     }
 
-    public function updatedStatus(): void {
-        $this->resetPage();
-    }
-
     public function resetFilters(): void {
-        $this->reset('search', 'status');
+        $this->reset('search');
         $this->resetPage();
     }
 
@@ -44,9 +39,7 @@ class IndexActivity extends Component {
         return view('livewire.activities.index-activity', [
             'activities' => $activityService->paginate([
                 'search' => $this->search,
-                'status' => $this->status,
             ], $this->perPage),
-            'statuses' => ActivityStatus::cases(),
         ]);
     }
 }

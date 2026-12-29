@@ -61,25 +61,33 @@ class ActivityServiceTest extends TestCase
         $this->assertTrue($activity->clubs->contains($secondClub));
     }
 
-    public function test_activities_can_be_filtered_by_search_and_status(): void
+    public function test_paginate_only_returns_validated_activities(): void
     {
         $club = $this->makeClub(['name' => 'Football Club']);
 
-        $this->activityService->create([
-            'title' => 'Tournoi de football',
-            'start_at' => '2026-12-20 10:00:00',
-            'status' => ActivityStatus::PENDING->value,
-        ], [$club->id]);
+        foreach (ActivityStatus::cases() as $status) {
+            $this->activityService->create([
+                'title' => "Activité {$status->value}",
+                'start_at' => '2026-12-20 10:00:00',
+                'status' => $status->value,
+            ], [$club->id]);
+        }
 
         $this->activityService->create([
-            'title' => 'Soirée culturelle',
-            'start_at' => '2026-12-21 18:00:00',
+            'title' => 'Tournoi de football',
+            'start_at' => '2026-12-21 10:00:00',
             'status' => ActivityStatus::VALIDATED->value,
         ], [$club->id]);
 
+        $activities = $this->activityService->paginate();
+
+        $this->assertSame(2, $activities->total());
+        $this->assertSame(
+            ['Activité validated', 'Tournoi de football'],
+            $activities->getCollection()->pluck('title')->sort()->values()->all()
+        );
         $this->assertSame(1, $this->activityService->paginate(['search' => 'football'])->total());
-        $this->assertSame(1, $this->activityService->paginate(['status' => 'validated'])->total());
-        $this->assertSame(1, $this->activityService->paginate(['status' => ActivityStatus::PENDING->value])->total());
+        $this->assertSame(0, $this->activityService->paginate(['search' => 'draft'])->total());
     }
 
     public function test_an_activity_can_be_updated_and_its_clubs_synced(): void

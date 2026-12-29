@@ -12,8 +12,7 @@ class ActivityService {
         return Activity::query()
             ->with(['user', 'clubs'])
             ->search($filters['search'] ?? null)
-            ->ofStatus($filters['status'] ?? null)
-            ->whereNot('status', ActivityStatus::ARCHIVED)
+            ->where('status', ActivityStatus::VALIDATED)
             ->latest()
             ->paginate($perPage);
     }
