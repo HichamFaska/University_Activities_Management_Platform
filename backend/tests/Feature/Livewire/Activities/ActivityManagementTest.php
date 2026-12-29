@@ -134,6 +134,64 @@ class ActivityManagementTest extends TestCase
         $this->assertTrue($activity->clubs->contains($club));
     }
 
+    public function test_an_activity_can_be_created_with_multiple_organizing_clubs(): void
+    {
+        $user = $this->userWithPermissions(RolePermission::ACTIVITIES_CREATE);
+        $firstClub = $this->makeClub(['name' => 'Football Club']);
+        $secondClub = $this->makeClub(['name' => 'Basketball Club']);
+
+        Livewire::actingAs($user)
+            ->test(CreateActivity::class)
+            ->set('form.title', 'Tournoi multi-clubs')
+            ->set('form.start_at', '2026-12-20T10:00')
+            ->set('form.club_ids', [$firstClub->id, $secondClub->id])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $activity = Activity::query()->where('title', 'Tournoi multi-clubs')->firstOrFail();
+
+        $this->assertCount(2, $activity->clubs);
+        $this->assertTrue($activity->clubs->contains($firstClub));
+        $this->assertTrue($activity->clubs->contains($secondClub));
+    }
+
+    public function test_an_activity_cannot_be_created_without_organizing_club(): void
+    {
+        $user = $this->userWithPermissions(RolePermission::ACTIVITIES_CREATE);
+
+        Livewire::actingAs($user)
+            ->test(CreateActivity::class)
+            ->set('form.title', 'Tournoi sans club')
+            ->set('form.start_at', '2026-12-20T10:00')
+            ->set('form.club_ids', [])
+            ->call('save')
+            ->assertHasErrors('form.club_ids');
+
+        $this->assertDatabaseMissing('activities', ['title' => 'Tournoi sans club']);
+    }
+
+    public function test_an_activity_cannot_be_updated_without_organizing_club(): void
+    {
+        $user = User::factory()->create();
+        $club = $this->makeClub(['name' => 'Football Club']);
+
+        $activity = Activity::create([
+            'title' => 'Tournoi',
+            'start_at' => '2026-12-20 10:00:00',
+            'status' => ActivityStatus::DRAFT->value,
+            'user_id' => $user->id,
+        ]);
+        $activity->clubs()->attach($club);
+
+        Livewire::actingAs($user)
+            ->test(EditActivity::class, ['activity' => $activity])
+            ->set('form.club_ids', [])
+            ->call('save')
+            ->assertHasErrors('form.club_ids');
+
+        $this->assertTrue($activity->fresh()->clubs->contains($club));
+    }
+
     public function test_an_activity_can_be_updated(): void
     {
         $user = User::factory()->create();

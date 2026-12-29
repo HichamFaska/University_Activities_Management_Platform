@@ -39,7 +39,7 @@ class UpdateActivityForm extends Form {
             'start_at' => ['required', 'date'],
             'end_at' => ['nullable', 'date', 'after_or_equal:start_at'],
 
-            'club_ids' => ['array'],
+            'club_ids' => ['required', 'array', 'min:1'],
             'club_ids.*' => ['integer', 'distinct', 'exists:clubs,id'],
         ];
     }
@@ -87,7 +87,9 @@ class UpdateActivityForm extends Form {
             'end_at.date' => 'La date de fin de l\'activité est invalide.',
             'end_at.after_or_equal' => 'La date de fin doit être postérieure ou égale à la date de début de l\'activité.',
 
+            'club_ids.required' => 'Au moins un club organisateur est obligatoire.',
             'club_ids.array' => 'Les clubs organisateurs doivent être une liste.',
+            'club_ids.min' => 'Au moins un club organisateur est obligatoire.',
             'club_ids.*.integer' => 'L\'identifiant du club doit être un nombre entier.',
             'club_ids.*.distinct' => 'Un même club ne peut pas être sélectionné plusieurs fois.',
             'club_ids.*.exists' => 'Un des clubs sélectionnés n\'existe pas.',

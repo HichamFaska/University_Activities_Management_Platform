@@ -139,7 +139,7 @@
         <flux:card class="space-y-6">
             <div class="space-y-1">
                 <flux:heading size="lg">Clubs organisateurs</flux:heading>
-                <flux:text>Une activité peut être organisée par un ou plusieurs clubs.</flux:text>
+                <flux:text>Une activité doit être organisée par au moins un club.</flux:text>
             </div>
 
             @if ($clubs->isEmpty())
