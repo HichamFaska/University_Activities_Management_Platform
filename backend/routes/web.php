@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Activities\ArchivedActivities;
 use App\Livewire\Activities\CreateActivity;
 use App\Livewire\Activities\EditActivity;
 use App\Livewire\Activities\IndexActivity;
@@ -123,6 +124,9 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/activities/mine', MyActivities::class)
         ->middleware('can:create,'.Activity::class)
         ->name('activities.mine');
+    Route::get('/activities/archived', ArchivedActivities::class)
+        ->middleware('can:viewArchived,'.Activity::class)
+        ->name('activities.archived');
     Route::get('/activities/{activity}', ShowActivity::class)
         ->middleware('can:view,activity')
         ->name('activities.show');

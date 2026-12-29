@@ -172,6 +172,27 @@ class ActivityPolicyTest extends TestCase {
         }
     }
 
+    public function test_un_archiviste_peut_voir_les_activites_archivees(): void
+    {
+        $owner = User::factory()->create();
+        $archivist = $this->userWithPermissions(RolePermission::ACTIVITIES_ARCHIVE);
+        $archived = $this->createActivity($owner, ['status' => ActivityStatus::ARCHIVED->value]);
+
+        $this->assertTrue($this->policy->viewArchived($archivist));
+        $this->assertTrue($this->policy->view($archivist, $archived));
+        $this->assertTrue($this->policy->view($owner, $archived));
+    }
+
+    public function test_un_utilisateur_sans_permission_ne_peut_pas_voir_les_activites_archivees(): void
+    {
+        $owner = User::factory()->create();
+        $viewer = $this->userWithPermissions(RolePermission::ACTIVITIES_VIEW);
+        $archived = $this->createActivity($owner, ['status' => ActivityStatus::ARCHIVED->value]);
+
+        $this->assertFalse($this->policy->viewArchived($viewer));
+        $this->assertFalse($this->policy->view($viewer, $archived));
+    }
+
     public function test_le_proprietaire_sans_permission_peut_consulter_mais_pas_supprimer(): void
     {
         $owner = User::factory()->create();

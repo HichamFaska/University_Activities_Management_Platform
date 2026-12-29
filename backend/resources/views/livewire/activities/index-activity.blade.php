@@ -11,6 +11,16 @@
                 {{ $activities->total() }} {{ \Illuminate\Support\Str::plural('activité', $activities->total()) }}
             </flux:badge>
 
+            @can('viewArchived', \App\Models\Activity::class)
+                <flux:button
+                    :href="route('activities.archived')"
+                    icon="archive-box"
+                    wire:navigate
+                >
+                    Activités archivées
+                </flux:button>
+            @endcan
+
             @can('create', \App\Models\Activity::class)
                 <flux:button
                     :href="route('activities.mine')"

@@ -30,7 +30,15 @@ class ActivityPolicy {
             return $user->can('activities.validate');
         }
 
+        if ($activity->status === ActivityStatus::ARCHIVED) {
+            return $user->can('activities.archive');
+        }
+
         return false;
+    }
+
+    public function viewArchived(User $user): bool {
+        return $user->can('activities.archive');
     }
 
     public function create(User $user): bool {
