@@ -151,7 +151,7 @@ class ActivityManagementTest extends TestCase
             ->set('form.club_ids', [$club->id])
             ->call('save')
             ->assertHasNoErrors()
-            ->assertRedirect(route('activities.index'));
+            ->assertRedirect(route('activities.show', ['activity' => 'tournoi-inter-clubs']));
 
         $activity = Activity::query()->where('title', 'Tournoi inter-clubs')->firstOrFail();
 

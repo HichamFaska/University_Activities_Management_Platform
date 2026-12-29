@@ -40,7 +40,7 @@ class CreateActivity extends Component {
 
         $validated['user_id'] = Auth::id();
 
-        $activityService->create($validated, $clubIds);
+        $activity = $activityService->create($validated, $clubIds);
 
         Flux::toast(
             heading: 'Activité créée',
@@ -48,7 +48,7 @@ class CreateActivity extends Component {
             variant: 'success'
         );
 
-        $this->redirect(route('activities.index'), navigate: true);
+        $this->redirect(route('activities.show', $activity), navigate: true);
     }
 
     public function render(): View {
