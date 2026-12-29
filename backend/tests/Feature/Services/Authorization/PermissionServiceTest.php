@@ -2,10 +2,14 @@
 
 namespace Tests\Feature\Services\Authorization;
 
+use App\Enums\MemberStatus;
+use App\Models\Mandate;
 use App\Models\Permission;
+use App\Models\Position;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Authorization\PermissionService;
+use App\Services\Authorization\Position\PositionPermissionCacheService;
 use App\Services\Authorization\Role\RolePermissionService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -68,6 +72,35 @@ class PermissionServiceTest extends TestCase
 
         $this->assertTrue($user->can('users.view'));
         $this->assertFalse($user->can('users.delete'));
+    }
+
+    public function test_position_permissions_are_scoped_to_the_given_club(): void
+    {
+        $role = Role::create(['name' => 'Utilisateur']);
+        $user = User::factory()->create(['role_id' => $role->id]);
+
+        $position = Position::create(['name' => 'Président']);
+        $permission = Permission::firstOrCreate(['name' => 'activities.view_participants']);
+        $position->permissions()->attach($permission);
+        app(PositionPermissionCacheService::class)->forget($position);
+
+        $mandateClub = $this->makeClub(['name' => 'Club du mandat']);
+        $otherClub = $this->makeClub(['name' => 'Autre club']);
+
+        foreach ([$mandateClub, $otherClub] as $club) {
+            $club->users()->attach($user->id, ['status' => MemberStatus::ACTIVE->value]);
+        }
+
+        Mandate::create([
+            'user_id' => $user->id,
+            'club_id' => $mandateClub->id,
+            'position_id' => $position->id,
+            'start_at' => now()->subMonth()->toDateString(),
+            'end_at' => now()->addMonth()->toDateString(),
+        ]);
+
+        $this->assertTrue($this->permissions->hasPermission($user, 'activities.view_participants', $mandateClub));
+        $this->assertFalse($this->permissions->hasPermission($user, 'activities.view_participants', $otherClub));
     }
 
     /**
