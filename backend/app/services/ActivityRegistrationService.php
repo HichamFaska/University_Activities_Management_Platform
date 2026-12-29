@@ -47,9 +47,10 @@ class ActivityRegistrationService {
         return $activity->registeredUsers()->where('user_id', $user->id)->exists();
     }
 
-    public function getParticipants(Activity $activity, int $perPage = 15): LengthAwarePaginator {
+    public function getParticipants(Activity $activity, array $filters = [], int $perPage = 15): LengthAwarePaginator {
         return $activity->registeredUsers()
             ->with(['student.filiere'])
+            ->search($filters['search'] ?? null)
             ->latest('activity_user.created_at')
             ->paginate($perPage);
     }

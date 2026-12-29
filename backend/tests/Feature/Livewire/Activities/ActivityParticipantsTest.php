@@ -178,6 +178,35 @@ class ActivityParticipantsTest extends TestCase {
             ->assertSee('12 participants');
     }
 
+    public function test_la_page_permet_de_rechercher_un_participant(): void
+    {
+        [$owner, $activity] = $this->makeActivityContext();
+
+        $salma = User::factory()->create([
+            'first_name' => 'Salma',
+            'last_name' => 'El Idrissi',
+            'email' => 'salma@example.com',
+        ]);
+        $omar = User::factory()->create([
+            'first_name' => 'Omar',
+            'last_name' => 'Benali',
+            'email' => 'omar@example.com',
+        ]);
+
+        $activity->registeredUsers()->attach([$salma->id, $omar->id]);
+
+        Livewire::actingAs($owner)
+            ->test(ActivityParticipants::class, ['activity' => $activity])
+            ->assertSee('Recherche')
+            ->assertSee('Salma El Idrissi')
+            ->assertSee('Omar Benali')
+            ->set('search', 'Salma')
+            ->assertSee('Salma El Idrissi')
+            ->assertDontSee('Omar Benali')
+            ->set('search', 'introuvable')
+            ->assertSee('Aucun participant trouvé');
+    }
+
     public function test_l_acteur_sans_permission_ne_peut_pas_charger_le_composant(): void
     {
         [, $activity] = $this->makeActivityContext();

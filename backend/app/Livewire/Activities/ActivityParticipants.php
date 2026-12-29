@@ -15,15 +15,22 @@ class ActivityParticipants extends Component {
     use WithPagination;
 
     public Activity $activity;
+    public string $search = '';
 
     public function mount(Activity $activity): void {
         $this->activity = $activity;
     }
 
+    public function updatedSearch(): void {
+        $this->resetPage();
+    }
+
     public function render(ActivityRegistrationService $registrationService): View {
         $this->authorize('viewParticipants', $this->activity);
 
-        $participants = $registrationService->getParticipants($this->activity, 10);
+        $participants = $registrationService->getParticipants($this->activity, [
+            'search' => $this->search,
+        ], 10);
 
         return view('livewire.activities.activity-participants', [
             'participants' => $participants,

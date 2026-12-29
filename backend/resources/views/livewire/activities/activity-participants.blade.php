@@ -45,66 +45,88 @@
         </nav>
     </div>
 
+    {{-- Recherche --}}
     <flux:card>
-        <flux:table
-            :paginate="$participants"
-            pagination:class="[&_button]:size-9 [&_button]:px-3 [&_button]:text-sm [&_[aria-current]]:h-9 [&_[aria-current]]:px-3 [&_[aria-current]]:text-sm"
-        >
-            <flux:table.columns>
-                <flux:table.column>Participant</flux:table.column>
-                <flux:table.column>E-mail</flux:table.column>
-                <flux:table.column>Filière</flux:table.column>
-                <flux:table.column>Date d'inscription</flux:table.column>
-            </flux:table.columns>
+        <flux:field class="w-full">
+            <flux:label>Recherche</flux:label>
+            <flux:input
+                wire:model.live.debounce.300ms="search"
+                placeholder="Nom, prénom ou e-mail"
+                icon="magnifying-glass"
+                autocomplete="off"
+                clearable
+            />
+        </flux:field>
+    </flux:card>
 
-            <flux:table.rows>
-                @forelse ($participants as $participant)
-                    <flux:table.row :key="$participant->id">
-                        <flux:table.cell variant="strong">
-                            <div class="flex items-center gap-3">
-                                <flux:avatar
-                                    :src="$participant->avatar_url"
-                                    :name="$participant->full_name"
-                                    :alt="$participant->full_name"
+    {{-- Participants list --}}
+    <div class="space-y-3">
+        @forelse ($participants as $participant)
+            <flux:card
+                wire:key="participant-{{ $participant->id }}"
+                class="group overflow-hidden p-0 transition-colors hover:border-zinc-300 dark:hover:border-zinc-600"
+            >
+                <div class="flex items-start gap-4 p-4">
+                    <flux:avatar
+                        :src="$participant->avatar_url"
+                        :name="$participant->full_name"
+                        :alt="$participant->full_name"
+                        :href="route('users.show', $participant)"
+                        wire:navigate
+                        size="lg"
+                        class="shrink-0 bg-black! text-white!"
+                    />
+
+                    <div class="min-w-0 flex-1 space-y-2.5">
+                        <div class="min-w-0">
+                            <flux:heading size="lg" class="truncate">
+                                <flux:link
                                     :href="route('users.show', $participant)"
                                     wire:navigate
-                                    size="md"
-                                    circle
-                                    class="bg-black! text-white!"
-                                />
-                                <div class="min-w-0">
-                                    <flux:link
-                                        :href="route('users.show', $participant)"
-                                        wire:navigate
-                                        variant="subtle"
-                                        class="font-medium text-zinc-900 truncate underline dark:text-zinc-100"
-                                    >
-                                        {{ $participant->full_name }}
-                                    </flux:link>
-                                </div>
-                            </div>
-                        </flux:table.cell>
+                                    class="underline! underline-offset-4!"
+                                >
+                                    {{ $participant->full_name }}
+                                </flux:link>
+                            </flux:heading>
 
-                        <flux:table.cell>
-                            <span class="truncate">{{ $participant->email }}</span>
-                        </flux:table.cell>
+                            <flux:text class="truncate text-xs">
+                                {{ $participant->email }}
+                            </flux:text>
+                        </div>
 
-                        <flux:table.cell>
-                            <span class="truncate">{{ $participant->student?->filiere?->name ?? 'N/A' }}</span>
-                        </flux:table.cell>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <flux:badge size="sm" color="zinc" icon="academic-cap">
+                                Filière : {{ $participant->student?->filiere?->name ?? 'N/A' }}
+                            </flux:badge>
 
-                        <flux:table.cell>
-                            {{ $participant->pivot->created_at?->format('d/m/Y H:i') }}
-                        </flux:table.cell>
-                    </flux:table.row>
-                @empty
-                    <flux:table.row>
-                        <flux:table.cell colspan="4" class="text-center py-6 text-zinc-500">
-                            Aucun participant inscrit pour le moment.
-                        </flux:table.cell>
-                    </flux:table.row>
-                @endforelse
-            </flux:table.rows>
-        </flux:table>
-    </flux:card>
+                            <flux:badge size="sm" color="zinc" icon="calendar-days">
+                                Inscrit le {{ $participant->pivot->created_at?->format('d/m/Y H:i') }}
+                            </flux:badge>
+                        </div>
+                    </div>
+                </div>
+            </flux:card>
+        @empty
+            <flux:card>
+                <div class="py-10 text-center">
+                    <flux:icon.user-group class="mx-auto mb-3 size-8 text-zinc-400" />
+
+                    <flux:heading size="lg">
+                        {{ filled($search) ? 'Aucun participant trouvé' : 'Aucun participant' }}
+                    </flux:heading>
+
+                    <flux:text class="mt-1">
+                        {{ filled($search) ? 'Aucun participant ne correspond à votre recherche.' : 'Aucun participant inscrit pour le moment.' }}
+                    </flux:text>
+                </div>
+            </flux:card>
+        @endforelse
+    </div>
+
+    @if ($participants->hasPages())
+        <flux:pagination
+            :paginator="$participants"
+            class="[&_button]:size-9 [&_button]:px-3 [&_button]:text-sm [&_button_[data-flux-icon]]:size-4 [&_[aria-current]]:h-9 [&_[aria-current]]:px-3 [&_[aria-current]]:text-sm"
+        />
+    @endif
 </div>

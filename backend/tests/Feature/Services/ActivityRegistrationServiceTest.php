@@ -208,12 +208,36 @@ class ActivityRegistrationServiceTest extends TestCase {
             $this->registrationService->register($activity, User::factory()->create());
         }
 
-        $participants = $this->registrationService->getParticipants($activity, 10);
+        $participants = $this->registrationService->getParticipants($activity, [], 10);
 
         $this->assertSame(12, $participants->total());
         $this->assertSame(10, $participants->count());
         $this->assertSame(10, $participants->perPage());
         $this->assertSame(2, $participants->lastPage());
+    }
+
+    public function test_les_participants_peuvent_etre_filtres_par_recherche(): void
+    {
+        $activity = $this->createActivity(User::factory()->create());
+        $salma = User::factory()->create([
+            'first_name' => 'Salma',
+            'last_name' => 'El Idrissi',
+            'email' => 'salma@example.com',
+        ]);
+        $omar = User::factory()->create([
+            'first_name' => 'Omar',
+            'last_name' => 'Benali',
+            'email' => 'omar@example.com',
+        ]);
+
+        $this->registrationService->register($activity, $salma);
+        $this->registrationService->register($activity, $omar);
+
+        $byName = $this->registrationService->getParticipants($activity, ['search' => 'Salma']);
+        $byEmail = $this->registrationService->getParticipants($activity, ['search' => 'omar@']);
+
+        $this->assertSame([$salma->id], $byName->getCollection()->pluck('id')->all());
+        $this->assertSame([$omar->id], $byEmail->getCollection()->pluck('id')->all());
     }
 
     public function test_les_participants_chargent_uniquement_le_student_et_la_filiere(): void
