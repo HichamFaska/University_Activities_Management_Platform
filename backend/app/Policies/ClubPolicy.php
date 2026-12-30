@@ -37,6 +37,10 @@ class ClubPolicy {
         return $this->permissionService->hasPermission($user, 'members.view', $club);
     }
 
+    public function generateTrombinoscope(User $user, Club $club): bool {
+        return $this->permissionService->hasPermission($user, 'members.generate_trombinoscope', $club);
+    }
+
     public function addMember(User $user, Club $club): bool {
         return $this->permissionService->hasPermission($user, 'members.create', $club);
     }

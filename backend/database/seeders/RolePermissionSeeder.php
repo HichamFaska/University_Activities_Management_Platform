@@ -58,6 +58,7 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::MANDATES_VIEW_HISTORY->value,
 
                 RolePermission::MEMBERS_VIEW->value,
+                RolePermission::MEMBERS_GENERATE_TROMBINOSCOPE->value,
                 RolePermission::MEMBERSHIPS_VIEW->value,
 
                 RolePermission::ACTIVITIES_VIEW->value,
@@ -125,6 +126,7 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::MEMBERS_CREATE->value,
                 RolePermission::MEMBERS_UPDATE->value,
                 RolePermission::MEMBERS_DELETE->value,
+                RolePermission::MEMBERS_GENERATE_TROMBINOSCOPE->value,
                 RolePermission::MEMBERSHIPS_VIEW->value,
 
                 RolePermission::MANDATES_VIEW->value,

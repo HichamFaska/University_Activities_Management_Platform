@@ -54,6 +54,7 @@ enum RolePermission: string {
     case MEMBERS_CREATE = 'members.create';
     case MEMBERS_UPDATE = 'members.update';
     case MEMBERS_DELETE = 'members.delete';
+    case MEMBERS_GENERATE_TROMBINOSCOPE = 'members.generate_trombinoscope';
 
     // Memberships management
     case MEMBERSHIPS_VIEW = 'memberships.view';
