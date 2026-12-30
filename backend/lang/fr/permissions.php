@@ -74,6 +74,7 @@ return [
         'create' => 'Ajouter un membre',
         'update' => 'Modifier un membre',
         'delete' => 'Supprimer un membre',
+        'generate_trombinoscope' => 'Générer le trombinoscope',
     ],
 
     'memberships' => [
