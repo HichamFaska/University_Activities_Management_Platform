@@ -3,6 +3,9 @@
 namespace App\Services;
 
 use App\Enums\MemberStatus;
+use App\Events\MembershipApproved;
+use App\Events\MembershipRejected;
+use App\Events\MembershipRequested;
 use App\Models\Club;
 use App\Models\Mandate;
 use App\Models\User;
@@ -91,6 +94,8 @@ class MemberService {
                 'status' => MemberStatus::PENDING->value,
             ],
         ]);
+
+        MembershipRequested::dispatch($club, $user);
     }
 
     public function approve(Club $club, User $user): bool {
@@ -103,11 +108,17 @@ class MemberService {
             return false;
         }
 
-        return (bool) $club->users()->updateExistingPivot($user->id, [
+        $approved = (bool) $club->users()->updateExistingPivot($user->id, [
             'status' => MemberStatus::ACTIVE->value,
             'join_at' => today()->toDateString(),
             'left_at' => null,
         ]);
+
+        if ($approved) {
+            MembershipApproved::dispatch($club, $user);
+        }
+
+        return $approved;
     }
 
     public function reject(Club $club, User $user): bool {
@@ -120,7 +131,13 @@ class MemberService {
             return false;
         }
 
-        return (bool) $club->users()->detach($user->id);
+        $rejected = (bool) $club->users()->detach($user->id);
+
+        if ($rejected) {
+            MembershipRejected::dispatch($club, $user);
+        }
+
+        return $rejected;
     }
 
     public function changeStatus(Club $club, User $user, MemberStatus $status): bool {

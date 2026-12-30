@@ -106,9 +106,6 @@ class User extends Authenticatable implements MustVerifyEmail {
         return $this->hasMany(UserInvitation::class);
     }
 
-    public function notifications(): HasMany {
-        return $this->hasMany(Notification::class);
-    }
 
     /*
     |--------------------------------------------------------------------------
