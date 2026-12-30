@@ -29,9 +29,22 @@
             <flux:text>Membres du club</flux:text>
         </div>
 
-        <flux:badge size="sm" color="zinc">
-            {{ $members->total() }} {{ \Illuminate\Support\Str::plural('membre', $members->total()) }}
-        </flux:badge>
+        <div class="flex flex-wrap items-center gap-3">
+            <flux:badge size="sm" color="zinc">
+                {{ $members->total() }} {{ \Illuminate\Support\Str::plural('membre', $members->total()) }}
+            </flux:badge>
+
+            @can('generateTrombinoscope', $club)
+                <flux:button
+                    :href="route('clubs.trombinoscope', $club)"
+                    target="_blank"
+                    icon="printer"
+                    class="rounded-full!"
+                >
+                    Trombinoscope
+                </flux:button>
+            @endcan
+        </div>
     </div>
 
     <div class="border-b border-zinc-200 dark:border-zinc-700">

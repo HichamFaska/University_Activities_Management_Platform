@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ClubTrombinoscopeController;
 use App\Livewire\Activities\ArchivedActivities;
 use App\Livewire\Activities\CreateActivity;
 use App\Livewire\Activities\EditActivity;
@@ -99,6 +100,9 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/clubs/{club}/members', ClubMembers::class)
         ->middleware('can:viewMembers,club')
         ->name('clubs.members');
+    Route::get('/clubs/{club}/trombinoscope', ClubTrombinoscopeController::class)
+        ->middleware('can:generateTrombinoscope,club')
+        ->name('clubs.trombinoscope');
     Route::get('/clubs/{club}/office', ClubOfficeMember::class)
         ->middleware('can:viewOffice,club')
         ->name('clubs.office');

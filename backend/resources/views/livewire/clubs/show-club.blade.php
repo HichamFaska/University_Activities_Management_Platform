@@ -110,6 +110,17 @@
                     </flux:button>
                 @endcan
 
+                @can('generateTrombinoscope', $club)
+                    <flux:button
+                        :href="route('clubs.trombinoscope', $club)"
+                        target="_blank"
+                        icon="printer"
+                        class="rounded-full!"
+                    >
+                        Trombinoscope
+                    </flux:button>
+                @endcan
+
                 <livewire:clubs.request-membership
                     :club="$club"
                     :key="'request-membership-'.$club->id"
