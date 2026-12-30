@@ -34,6 +34,32 @@ class MemberService {
             ->paginate($perPage);
     }
 
+    public function trombinoscopeMembers(Club $club): Collection {
+        return $club->users()
+            ->wherePivot('status', MemberStatus::ACTIVE->value)
+            ->with('student.filiere')
+            ->orderBy('last_name')
+            ->orderBy('first_name')
+            ->get();
+    }
+
+    public function trombinoscopeOfficeMembers(Club $club): Collection {
+        $today = today();
+
+        return $club->users()
+            ->wherePivot('status', MemberStatus::ACTIVE->value)
+            ->withWhereHas('mandates', fn ($query) => $query
+                ->forClub($club)
+                ->active($today)
+                ->with('position')
+            )
+            ->with('student.filiere')
+            ->orderBy('last_name')
+            ->orderBy('first_name')
+            ->get()
+            ->values();
+    }
+
     public function officeMembers(Club $club): Collection {
         $today = today();
 
