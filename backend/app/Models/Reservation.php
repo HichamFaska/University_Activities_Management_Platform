@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ReservationStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,6 +28,7 @@ class Reservation extends Model
         return [
             'start_time' => 'datetime',
             'end_time' => 'datetime',
+            'status' => ReservationStatus::class,
         ];
     }
 

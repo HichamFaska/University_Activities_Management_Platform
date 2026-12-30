@@ -2,8 +2,8 @@
 
 namespace App\Enums;
 
-enum RolePermission: string {
-
+enum RolePermission: string
+{
     // Users management
     case USERS_VIEW = 'users.view';
     case USERS_VIEW_ALL = 'users.view_all';
@@ -74,4 +74,6 @@ enum RolePermission: string {
     case RESERVATIONS_CREATE = 'reservations.create';
     case RESERVATIONS_UPDATE = 'reservations.update';
     case RESERVATIONS_CANCEL = 'reservations.cancel';
+    case RESERVATIONS_APPROVE = 'reservations.approve';
+    case RESERVATIONS_REJECT = 'reservations.reject';
 }

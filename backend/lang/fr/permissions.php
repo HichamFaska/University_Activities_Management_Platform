@@ -96,6 +96,8 @@ return [
         'create' => 'Créer une réservation',
         'update' => 'Modifier une réservation',
         'cancel' => 'Annuler une réservation',
+        'approve' => 'Approuver une réservation',
+        'reject' => 'Rejeter une réservation',
     ],
 
 ];

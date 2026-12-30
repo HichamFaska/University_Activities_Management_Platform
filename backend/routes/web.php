@@ -1,5 +1,8 @@
 <?php
 
+use App\Livewire\Reservations\CreateReservation;
+use App\Livewire\Reservations\IndexReservation;
+use App\Models\Reservation;
 use App\Livewire\Activities\CreateActivity;
 use App\Livewire\Activities\EditActivity;
 use App\Livewire\Activities\IndexActivity;
@@ -138,7 +141,12 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/salles/{salle}/edit', EditSalle::class)
         ->middleware('can:update,salle')
         ->name('salles.edit');
-
+    Route::get('/reservations', IndexReservation::class)
+        ->middleware('can:viewAny,'.Reservation::class)
+        ->name('reservations.index');
+    Route::get('/reservations/create', CreateReservation::class)
+        ->middleware('can:create,'.Reservation::class)
+        ->name('reservations.create');
     Route::get('/users', UserIndex::class)
         ->middleware('can:viewAny,'.User::class)
         ->name('users.index');
