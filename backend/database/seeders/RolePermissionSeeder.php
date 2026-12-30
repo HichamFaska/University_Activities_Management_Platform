@@ -65,6 +65,13 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::RESERVATIONS_CREATE->value,
                 RolePermission::RESERVATIONS_UPDATE->value,
                 RolePermission::RESERVATIONS_CANCEL->value,
+
+                RolePermission::RECLAMATIONS_VIEW->value,
+                RolePermission::RECLAMATIONS_CREATE->value,
+                RolePermission::RECLAMATIONS_UPDATE->value,
+                RolePermission::RECLAMATIONS_DELETE->value,
+                RolePermission::RECLAMATIONS_VIEW_ALL->value,
+                RolePermission::RECLAMATIONS_PROCESS->value,
             ],
 
             UserRole::USER->value => [
@@ -80,6 +87,11 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::ACTIVITIES_VIEW->value,
 
                 RolePermission::RESERVATIONS_VIEW->value,
+
+                RolePermission::RECLAMATIONS_VIEW->value,
+                RolePermission::RECLAMATIONS_CREATE->value,
+                RolePermission::RECLAMATIONS_UPDATE->value,
+                RolePermission::RECLAMATIONS_DELETE->value,
             ],
 
             UserRole::SPONSOR->value => [
@@ -94,6 +106,11 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::ACTIVITIES_VIEW->value,
                 RolePermission::ACTIVITIES_VALIDATE->value,
                 RolePermission::ACTIVITIES_REJECT->value,
+
+                RolePermission::RECLAMATIONS_VIEW->value,
+                RolePermission::RECLAMATIONS_CREATE->value,
+                RolePermission::RECLAMATIONS_UPDATE->value,
+                RolePermission::RECLAMATIONS_DELETE->value,
             ],
 
             UserRole::ADE->value => [
@@ -107,6 +124,11 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::ACTIVITIES_VIEW->value,
                 RolePermission::ACTIVITIES_VALIDATE->value,
                 RolePermission::ACTIVITIES_REJECT->value,
+
+                RolePermission::RECLAMATIONS_VIEW->value,
+                RolePermission::RECLAMATIONS_CREATE->value,
+                RolePermission::RECLAMATIONS_UPDATE->value,
+                RolePermission::RECLAMATIONS_DELETE->value,
             ],
 
             UserRole::EXTRACURRICULAR_MANAGER->value => [
@@ -128,6 +150,13 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::ACTIVITIES_VIEW->value,
                 RolePermission::ACTIVITIES_VALIDATE->value,
                 RolePermission::ACTIVITIES_REJECT->value,
+
+                RolePermission::RECLAMATIONS_VIEW->value,
+                RolePermission::RECLAMATIONS_CREATE->value,
+                RolePermission::RECLAMATIONS_UPDATE->value,
+                RolePermission::RECLAMATIONS_DELETE->value,
+                RolePermission::RECLAMATIONS_VIEW_ALL->value,
+                RolePermission::RECLAMATIONS_PROCESS->value,
             ],
 
             UserRole::VICE_DIRECTOR->value => [
@@ -142,6 +171,11 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::ACTIVITIES_VIEW->value,
                 RolePermission::ACTIVITIES_VALIDATE->value,
                 RolePermission::ACTIVITIES_REJECT->value,
+
+                RolePermission::RECLAMATIONS_VIEW->value,
+                RolePermission::RECLAMATIONS_CREATE->value,
+                RolePermission::RECLAMATIONS_UPDATE->value,
+                RolePermission::RECLAMATIONS_DELETE->value,
             ],
 
             UserRole::GENERAL_SECRETARY->value => [
@@ -157,6 +191,11 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::ACTIVITIES_VALIDATE->value,
                 RolePermission::ACTIVITIES_REJECT->value,
                 RolePermission::ACTIVITIES_ARCHIVE->value,
+
+                RolePermission::RECLAMATIONS_VIEW->value,
+                RolePermission::RECLAMATIONS_CREATE->value,
+                RolePermission::RECLAMATIONS_UPDATE->value,
+                RolePermission::RECLAMATIONS_DELETE->value,
             ],
         ];
 
