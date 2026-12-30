@@ -42,10 +42,11 @@
                         </flux:button>
 
                         <flux:button
-                            href=""
+                            href="{{ route('about') }}"
                             variant="ghost"
                             icon="squares-2x2"
                             class="w-full sm:w-auto"
+                            wire:navigate
                         >
                             À propos de nous
                         </flux:button>
