@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="auth-user-id" content="{{ auth()->id() }}">
 
     <title>{{ config('app.name', 'N7 Activities') }}</title>
 
@@ -178,7 +179,7 @@
 
         <flux:spacer />
 
-        <flux:button variant="subtle" square icon="bell" />
+        <livewire:notifications.notification-bell />
 
         {{-- Profil utilisateur --}}
         <flux:dropdown position="bottom" align="end">
