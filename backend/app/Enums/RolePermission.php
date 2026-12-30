@@ -74,4 +74,12 @@ enum RolePermission: string {
     case RESERVATIONS_CREATE = 'reservations.create';
     case RESERVATIONS_UPDATE = 'reservations.update';
     case RESERVATIONS_CANCEL = 'reservations.cancel';
+
+    // Reclamations management
+    case RECLAMATIONS_VIEW = 'reclamations.view';
+    case RECLAMATIONS_VIEW_ALL = 'reclamations.view_all';
+    case RECLAMATIONS_CREATE = 'reclamations.create';
+    case RECLAMATIONS_UPDATE = 'reclamations.update';
+    case RECLAMATIONS_DELETE = 'reclamations.delete';
+    case RECLAMATIONS_PROCESS = 'reclamations.process';
 }
