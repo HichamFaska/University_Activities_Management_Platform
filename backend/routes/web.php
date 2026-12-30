@@ -33,6 +33,7 @@ use App\Livewire\Users\ShowUser;
 use App\Livewire\Users\TrashedUsers;
 use App\Livewire\Users\UserIndex;
 use App\Livewire\Filieres\IndexFiliere;
+use App\Livewire\Reclamations\IndexReclamation;
 use App\Livewire\Salles\CreateSalle;
 use App\Livewire\Salles\EditSalle;
 use App\Livewire\Salles\IndexSalle;
@@ -41,6 +42,7 @@ use App\Models\Activity;
 use App\Models\Club;
 use App\Models\Filiere;
 use App\Models\Position;
+use App\Models\Reclamation;
 use App\Models\Role;
 use App\Models\Salle;
 use App\Models\User;
@@ -51,6 +53,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
+
+Route::view('/a-propos', 'about')->name('about');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', Login::class)->name('login');
@@ -177,4 +181,10 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/roles/{role}/permissions', ManageRolePermissions::class)
         ->middleware('can:view,role')
         ->name('roles.permissions');
+
+    Route::get('/reclamations', IndexReclamation::class)
+        ->middleware('can:viewAny,'.Reclamation::class)
+        ->name('reclamations.index');
+
+    Route::view('/espace/a-propos', 'about-app')->name('about.app');
 });
