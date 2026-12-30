@@ -32,11 +32,17 @@ class ClubTrombinoscopeTest extends TestCase {
             ->assertRedirect(route('login'));
     }
 
-    public function test_users_without_members_view_permission_cannot_access_the_trombinoscope(): void {
+    public function test_users_without_trombinoscope_permission_cannot_access_the_trombinoscope(): void {
         $club = $this->makeClub(['name' => 'Club Informatique']);
         $user = User::factory()->create();
 
         $this->actingAs($user)
+            ->get(route('clubs.trombinoscope', $club))
+            ->assertForbidden();
+
+        $memberViewer = $this->userWithPermissions(RolePermission::MEMBERS_VIEW);
+
+        $this->actingAs($memberViewer)
             ->get(route('clubs.trombinoscope', $club))
             ->assertForbidden();
     }
@@ -45,6 +51,7 @@ class ClubTrombinoscopeTest extends TestCase {
         $admin = $this->userWithPermissions(
             RolePermission::CLUBS_VIEW,
             RolePermission::MEMBERS_VIEW,
+            RolePermission::MEMBERS_GENERATE_TROMBINOSCOPE,
         );
 
         $club = $this->makeClub([
@@ -140,6 +147,7 @@ class ClubTrombinoscopeTest extends TestCase {
         $admin = $this->userWithPermissions(
             RolePermission::CLUBS_VIEW,
             RolePermission::MEMBERS_VIEW,
+            RolePermission::MEMBERS_GENERATE_TROMBINOSCOPE,
         );
 
         $club = $this->makeClub(['name' => 'Club Vide']);
