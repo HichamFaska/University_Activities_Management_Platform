@@ -114,6 +114,22 @@ class Reservation extends Model {
     }
 
     #[Scope]
+    protected function search(Builder $query, ?string $search): void {
+        $search = trim($search ?? '');
+
+        if ($search === '') {
+            return;
+        }
+
+        $query->where(function (Builder $query) use ($search): void {
+            $query->whereHas('salle', fn (Builder $query) => $query->whereLike('name', "%{$search}%"))
+                ->orWhereHas('activity', fn (Builder $query) => $query->whereLike('title', "%{$search}%"))
+                ->orWhereHas('requester', fn (Builder $query) => $query->whereLike('name', "%{$search}%"))
+                ->orWhereLike('motif', "%{$search}%");
+        });
+    }
+
+    #[Scope]
     protected function ofStatus(Builder $query, ReservationStatus|string|null $status): void {
         if ($status === null || $status === '') {
             return;

@@ -101,9 +101,17 @@
                     </flux:sidebar.item>
                 @endcan
 
-                <flux:sidebar.item icon="calendar-days" href="#">
-                    Réservations
-                </flux:sidebar.item>
+                @can('viewAny', \App\Models\Reservation::class)
+                    <flux:sidebar.item
+                        icon="calendar"
+                        href="{{ route('reservations.index') }}"
+                        :current="request()->routeIs('reservations.index')"
+                        class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                        wire:navigate
+                    >
+                        Réservations
+                    </flux:sidebar.item>
+                @endcan
             </flux:sidebar.group>
 
             <flux:sidebar.group

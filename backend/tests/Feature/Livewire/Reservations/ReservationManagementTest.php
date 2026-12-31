@@ -7,6 +7,7 @@ use App\Enums\RolePermission;
 use App\Enums\SalleType;
 use App\Livewire\Reservations\CancelReservation;
 use App\Livewire\Reservations\EditReservation;
+use App\Livewire\Reservations\IndexReservation;
 use App\Models\Activity;
 use App\Models\Permission;
 use App\Models\Reservation;
@@ -106,6 +107,32 @@ class ReservationManagementTest extends TestCase {
         ]);
     }
 
+    public function test_la_page_affiche_uniquement_les_reservations_approuvees(): void
+    {
+        $user = $this->userWithPermissions(RolePermission::RESERVATIONS_VIEW);
+        $activity = $this->createActivity();
+        $salle = $this->createSalle();
+        $approved = $this->createReservation(
+            $user,
+            $activity,
+            $salle,
+            ReservationStatus::APPROVED,
+            'Réunion approuvée'
+        );
+        $pending = $this->createReservation(
+            $user,
+            $activity,
+            $salle,
+            ReservationStatus::PENDING,
+            'Réunion en attente'
+        );
+
+        Livewire::actingAs($user)
+            ->test(IndexReservation::class)
+            ->assertSee($approved->motif)
+            ->assertDontSee($pending->motif);
+    }
+
     private function createActivity(): Activity
     {
         return Activity::create([
@@ -123,16 +150,22 @@ class ReservationManagementTest extends TestCase {
         ]);
     }
 
-    private function createReservation(User $user, Activity $activity, Salle $salle): Reservation
+    private function createReservation(
+        User $user,
+        Activity $activity,
+        Salle $salle,
+        ReservationStatus $status = ReservationStatus::PENDING,
+        string $motif = 'Réunion hebdomadaire'
+    ): Reservation
     {
         return Reservation::create([
             'salle_id' => $salle->id,
             'activity_id' => $activity->id,
             'requested_by' => $user->id,
-            'motif' => 'Réunion hebdomadaire',
+            'motif' => $motif,
             'start_at' => '2027-01-02 10:00:00',
             'end_at' => '2027-01-02 12:00:00',
-            'status' => ReservationStatus::PENDING,
+            'status' => $status,
         ]);
     }
 
