@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\Reservation;
+use App\Models\User;
+
+class ReservationPolicy {
+
+    public function viewAny(User $user): bool {
+        return $user->can('reservations.view');
+    }
+
+    public function view(User $user, Reservation $reservation): bool {
+        if ($reservation->isRequestedBy($user)) {
+            return true;
+        }
+
+        if ($reservation->isApproved()) {
+            return $user->can('reservations.view');
+        }
+
+        return $user->can('reservations.approve');
+    }
+
+    public function create(User $user): bool {
+        return $user->can('reservations.create');
+    }
+
+    public function update(User $user, Reservation $reservation): bool {
+        if (! $reservation->isPending()) {
+            return false;
+        }
+
+        if ($reservation->isRequestedBy($user) && $user->can('reservations.update')) {
+            return true;
+        }
+
+        return $user->can('reservations.approve');
+    }
+
+    public function cancel(User $user, Reservation $reservation): bool {
+        if (! $reservation->isPending() && ! $reservation->isApproved()) {
+            return false;
+        }
+
+        if ($reservation->isRequestedBy($user)) {
+            return $reservation->isPending() && $user->can('reservations.cancel');
+        }
+
+        return $user->can('reservations.approve');
+    }
+
+    public function approve(User $user, Reservation $reservation): bool {
+        return $reservation->isPending()
+            && $user->can('reservations.approve');
+    }
+
+    public function reject(User $user, Reservation $reservation): bool {
+        return $reservation->isPending()
+            && $user->can('reservations.reject');
+    }
+}

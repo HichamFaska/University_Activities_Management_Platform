@@ -41,6 +41,9 @@ class PositionPermissionSeeder extends Seeder {
                 RolePermission::ACTIVITIES_VIEW_PARTICIPANTS->value,
 
                 RolePermission::RESERVATIONS_VIEW->value,
+                RolePermission::RESERVATIONS_CREATE->value,
+                RolePermission::RESERVATIONS_UPDATE->value,
+                RolePermission::RESERVATIONS_CANCEL->value,
             ],
 
             'Vice-président' => [
@@ -83,7 +86,7 @@ class PositionPermissionSeeder extends Seeder {
                 RolePermission::MANDATES_VIEW->value,
 
                 RolePermission::ACTIVITIES_VIEW->value,
-                
+
                 RolePermission::RESERVATIONS_VIEW->value,
             ],
         ];

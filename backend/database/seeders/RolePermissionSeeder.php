@@ -62,11 +62,6 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::MEMBERSHIPS_VIEW->value,
 
                 RolePermission::ACTIVITIES_VIEW->value,
-
-                RolePermission::RESERVATIONS_VIEW->value,
-                RolePermission::RESERVATIONS_CREATE->value,
-                RolePermission::RESERVATIONS_UPDATE->value,
-                RolePermission::RESERVATIONS_CANCEL->value,
             ],
 
             UserRole::USER->value => [
@@ -139,6 +134,10 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::ACTIVITIES_VALIDATE->value,
                 RolePermission::ACTIVITIES_REJECT->value,
                 RolePermission::ACTIVITIES_VIEW_PARTICIPANTS->value,
+
+                RolePermission::RESERVATIONS_VIEW->value,
+                RolePermission::RESERVATIONS_APPROVE->value,
+                RolePermission::RESERVATIONS_REJECT->value,
             ],
 
             UserRole::VICE_DIRECTOR->value => [
@@ -153,6 +152,10 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::ACTIVITIES_VIEW->value,
                 RolePermission::ACTIVITIES_VALIDATE->value,
                 RolePermission::ACTIVITIES_REJECT->value,
+
+                RolePermission::RESERVATIONS_VIEW->value,
+                RolePermission::RESERVATIONS_APPROVE->value,
+                RolePermission::RESERVATIONS_REJECT->value,
             ],
 
             UserRole::GENERAL_SECRETARY->value => [

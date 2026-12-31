@@ -69,6 +69,10 @@ class Reservation extends Model {
     |--------------------------------------------------------------------------
     */
 
+    public function isRequestedBy(User $user): bool {
+        return $this->requested_by === $user->id;
+    }
+
     public function isPending(): bool {
         return $this->status === ReservationStatus::PENDING;
     }
