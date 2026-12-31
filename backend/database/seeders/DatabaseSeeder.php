@@ -19,7 +19,6 @@ class DatabaseSeeder extends Seeder {
             ParrainSeeder::class,
             StudentSeeder::class,
             ClubSeeder::class,
-            ValidationStepSeeder::class,
         ]);
     }
 }

@@ -15,10 +15,6 @@ return new class extends Migration {
                 ->constrained()
                 ->cascadeOnDelete();
 
-            $table->foreignId('step_id')
-                ->constrained('validation_steps')
-                ->restrictOnDelete();
-
             $table->foreignId('validator_id')
                 ->constrained('users')
                 ->restrictOnDelete();
@@ -30,7 +26,6 @@ return new class extends Migration {
             $table->timestamp('decided_at')->nullable();
             $table->timestamps();
 
-            $table->unique(['activity_id', 'step_id']);
             $table->index(['validator_id', 'decision']);
             $table->index(['activity_id', 'decision']);
         });

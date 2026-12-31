@@ -13,7 +13,6 @@ class ActivityValidation extends Model {
 
     protected $fillable = [
         'activity_id',
-        'step_id',
         'validator_id',
         'decision',
         'comments',
@@ -35,10 +34,6 @@ class ActivityValidation extends Model {
 
     public function activity(): BelongsTo {
         return $this->belongsTo(Activity::class);
-    }
-
-    public function step(): BelongsTo {
-        return $this->belongsTo(ValidationStep::class, 'step_id');
     }
 
     public function validator(): BelongsTo {
