@@ -85,6 +85,10 @@ class Activity extends Model {
         return $this->hasMany(ActivityValidation::class);
     }
 
+    public function reservations(): HasMany {
+        return $this->hasMany(Reservation::class);
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Helpers
