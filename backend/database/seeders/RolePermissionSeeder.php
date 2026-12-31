@@ -90,8 +90,6 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::MEMBERS_VIEW->value,
 
                 RolePermission::ACTIVITIES_VIEW->value,
-                RolePermission::ACTIVITIES_VALIDATE->value,
-                RolePermission::ACTIVITIES_REJECT->value,
             ],
 
             UserRole::ADE->value => [
@@ -103,8 +101,6 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::MEMBERS_VIEW->value,
 
                 RolePermission::ACTIVITIES_VIEW->value,
-                RolePermission::ACTIVITIES_VALIDATE->value,
-                RolePermission::ACTIVITIES_REJECT->value,
             ],
 
             UserRole::EXTRACURRICULAR_MANAGER->value => [
@@ -150,8 +146,6 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::MEMBERS_VIEW->value,
 
                 RolePermission::ACTIVITIES_VIEW->value,
-                RolePermission::ACTIVITIES_VALIDATE->value,
-                RolePermission::ACTIVITIES_REJECT->value,
 
                 RolePermission::RESERVATIONS_VIEW->value,
                 RolePermission::RESERVATIONS_APPROVE->value,
@@ -168,8 +162,6 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::MEMBERS_VIEW->value,
 
                 RolePermission::ACTIVITIES_VIEW->value,
-                RolePermission::ACTIVITIES_VALIDATE->value,
-                RolePermission::ACTIVITIES_REJECT->value,
                 RolePermission::ACTIVITIES_ARCHIVE->value,
             ],
         ];
