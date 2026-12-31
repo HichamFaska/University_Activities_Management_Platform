@@ -7,7 +7,7 @@ use App\Models\User;
 class UserPolicy {
 
     public function viewAny(User $user): bool {
-        return $user->can('users.view_all');
+        return $user->can('users.view');
     }
 
     public function view(User $user, User $target): bool {
