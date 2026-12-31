@@ -362,10 +362,6 @@
                         <flux:text class="text-sm">
                             {{ $reservation->start_at->format('d/m/Y à H:i') }} — {{ $reservation->end_at->format('d/m/Y à H:i') }}
                         </flux:text>
-
-                        @if ($reservation->motif)
-                            <flux:text class="text-sm" variant="subtle">{{ $reservation->motif }}</flux:text>
-                        @endif
                     </div>
                 </div>
             @empty
