@@ -2,8 +2,8 @@
 
 namespace App\Livewire\Reservations;
 
-use App\Enums\ReservationStatus;
 use App\Models\Reservation;
+use App\Services\ReservationService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -32,16 +32,11 @@ class IndexReservation extends Component {
         $this->resetPage();
     }
 
-    public function render(): View {
-        $reservations = Reservation::query()
-            ->with(['salle', 'activity', 'requester', 'decider'])
-            ->ofStatus(ReservationStatus::APPROVED)
-            ->search($this->search)
-            ->orderBy('start_at')
-            ->paginate($this->perPage);
-
+    public function render(ReservationService $reservationService): View {
         return view('livewire.reservations.index-reservation', [
-            'reservations' => $reservations,
+            'reservations' => $reservationService->paginate([
+                'search' => $this->search,
+            ], $this->perPage),
         ]);
     }
 }

@@ -7,9 +7,19 @@ use App\Models\Reservation;
 use App\Models\Salle;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\ValidationException;
 
 class ReservationService {
+
+    public function paginate(array $filters = [], int $perPage = 10): LengthAwarePaginator {
+        return Reservation::query()
+            ->with(['salle', 'activity', 'requester', 'decider'])
+            ->ofStatus(ReservationStatus::APPROVED)
+            ->search($filters['search'] ?? null)
+            ->orderBy('start_at')
+            ->paginate($perPage);
+    }
 
     public function create(array $data, User $requester): Reservation {
         
