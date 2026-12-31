@@ -26,4 +26,6 @@
             </div>
         </div>
     @endif
+    @include('livewire.dashboard.partials.activity-stats')
+    
 </div>
