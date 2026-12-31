@@ -42,7 +42,7 @@ class CreateReservationTest extends TestCase {
             ->set('form.end_at', '2026-12-31T12:00')
             ->call('save')
             ->assertHasNoErrors()
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('activities.show', $activity));
 
         $this->assertDatabaseHas('reservations', [
             'activity_id' => $activity->id,

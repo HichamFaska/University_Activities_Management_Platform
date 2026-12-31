@@ -46,7 +46,7 @@ class CreateReservation extends Component {
             variant: 'success'
         );
 
-        $this->redirect(route('dashboard'), navigate: true);
+        $this->redirect(route('activities.show', $reservation->activity), navigate: true);
     }
 
     public function render(): View {
