@@ -40,6 +40,42 @@ class ReservationService {
         ]);
     }
 
+    public function update(Reservation $reservation, array $data): Reservation {
+        $start = $data['start_at'];
+        $end = $data['end_at'];
+        $salle = Salle::query()->findOrFail($data['salle_id']);
+
+        if (! $salle->isAvailable()) {
+            throw ValidationException::withMessages([
+                'form.salle_id' => 'Cette salle n\'est pas disponible.',
+            ]);
+        }
+
+        if ($this->hasConflict($salle->id, $start, $end, $reservation->id)) {
+            throw ValidationException::withMessages([
+                'form.start_at' => 'Cette salle est déjà réservée sur ce créneau.',
+            ]);
+        }
+
+        $reservation->update([
+            'salle_id' => $salle->id,
+            'motif' => $data['motif'] ?? null,
+            'start_at' => $start,
+            'end_at' => $end,
+        ]);
+
+        return $reservation;
+    }
+
+    public function cancel(Reservation $reservation): Reservation {
+        $reservation->update([
+            'status' => ReservationStatus::CANCELLED,
+            'decided_at' => now(),
+        ]);
+
+        return $reservation;
+    }
+
     public function hasConflict( int $salleId, CarbonInterface $start, CarbonInterface $end, ?int $ignoreReservationId = null ): bool {
 
         return Reservation::query()

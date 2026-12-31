@@ -363,6 +363,26 @@
                             {{ $reservation->start_at->format('d/m/Y à H:i') }} — {{ $reservation->end_at->format('d/m/Y à H:i') }}
                         </flux:text>
                     </div>
+
+                    <div class="flex items-center gap-1">
+                        @can('update', $reservation)
+                            <flux:button
+                                size="sm"
+                                variant="subtle"
+                                icon="pencil-square"
+                                tooltip="Modifier la réservation"
+                                :href="route('reservations.edit', $reservation)"
+                                wire:navigate
+                            />
+                        @endcan
+
+                        @can('cancel', $reservation)
+                            <livewire:reservations.cancel-reservation
+                                :reservation="$reservation"
+                                :key="'cancel-reservation-'.$reservation->id"
+                            />
+                        @endcan
+                    </div>
                 </div>
             @empty
                 <flux:text variant="subtle">Aucune réservation pour cette activité.</flux:text>

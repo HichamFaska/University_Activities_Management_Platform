@@ -7,7 +7,9 @@ use App\Livewire\Activities\EditActivity;
 use App\Livewire\Activities\IndexActivity;
 use App\Livewire\Activities\MyActivities;
 use App\Livewire\Activities\ShowActivity;
+use App\Livewire\Reservations\CancelReservation;
 use App\Livewire\Reservations\CreateReservation;
+use App\Livewire\Reservations\EditReservation;
 use App\Livewire\Auth\AcceptInvitation;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
@@ -163,6 +165,9 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/reservations/create/{activity?}', CreateReservation::class)
         ->middleware('can:create,'.Reservation::class)
         ->name('reservations.create');
+    Route::get('/reservations/{reservation}/edit', EditReservation::class)
+        ->middleware('can:update,reservation')
+        ->name('reservations.edit');
 
     Route::get('/users', UserIndex::class)
         ->middleware('can:viewAny,'.User::class)
