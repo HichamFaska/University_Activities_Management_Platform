@@ -275,7 +275,7 @@
                         size="sm"
                         variant="primary"
                         icon="plus"
-                        :href="route('reservations.create', ['activity' => $activity->id])"
+                        :href="route('reservations.create', ['activity' => $activity])"
                         wire:navigate
                     >
                         Demander un emplacement
@@ -334,6 +334,43 @@
                     </div>
                 </div>
             @endcanany
+        </flux:card>
+
+        {{-- Reservations --}}
+        <flux:card class="space-y-5 lg:col-span-5">
+            <div class="flex items-center gap-2">
+                <span class="flex size-9 items-center justify-center rounded-lg bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                    <flux:icon.building-office class="size-5" />
+                </span>
+                <flux:heading size="lg">Réservations</flux:heading>
+            </div>
+
+            @forelse ($reservations as $reservation)
+                <div class="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 pb-4 last:border-b-0 last:pb-0 dark:border-zinc-700">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <flux:text variant="strong">{{ $reservation->salle->name }}</flux:text>
+                            <flux:badge
+                                size="sm"
+                                :color="$reservation->status->color()"
+                                :icon="$reservation->status->icon()"
+                            >
+                                {{ $reservation->status->label() }}
+                            </flux:badge>
+                        </div>
+
+                        <flux:text class="text-sm">
+                            {{ $reservation->start_at->format('d/m/Y à H:i') }} — {{ $reservation->end_at->format('d/m/Y à H:i') }}
+                        </flux:text>
+
+                        @if ($reservation->motif)
+                            <flux:text class="text-sm" variant="subtle">{{ $reservation->motif }}</flux:text>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                <flux:text variant="subtle">Aucune réservation pour cette activité.</flux:text>
+            @endforelse
         </flux:card>
     </div>
 </div>
