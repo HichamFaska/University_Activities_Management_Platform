@@ -7,6 +7,7 @@ use App\Livewire\Activities\EditActivity;
 use App\Livewire\Activities\IndexActivity;
 use App\Livewire\Activities\MyActivities;
 use App\Livewire\Activities\ShowActivity;
+use App\Livewire\Reservations\CreateReservation;
 use App\Livewire\Auth\AcceptInvitation;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
@@ -45,6 +46,7 @@ use App\Models\Activity;
 use App\Models\Club;
 use App\Models\Filiere;
 use App\Models\Position;
+use App\Models\Reservation;
 use App\Models\Role;
 use App\Models\Salle;
 use App\Models\User;
@@ -157,6 +159,10 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/salles/{salle}/edit', EditSalle::class)
         ->middleware('can:update,salle')
         ->name('salles.edit');
+
+    Route::get('/reservations/create/{activity?}', CreateReservation::class)
+        ->middleware('can:create,'.Reservation::class)
+        ->name('reservations.create');
 
     Route::get('/users', UserIndex::class)
         ->middleware('can:viewAny,'.User::class)

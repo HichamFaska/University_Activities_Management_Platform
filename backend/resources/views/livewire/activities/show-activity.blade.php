@@ -261,6 +261,28 @@
                 </div>
             </dl>
 
+            {{-- Reservation action --}}
+            @can('create', \App\Models\Reservation::class)
+                <flux:separator />
+
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
+                        <flux:icon.building-office class="size-4" />
+                        <flux:description>Réservation</flux:description>
+                    </div>
+
+                    <flux:button
+                        size="sm"
+                        variant="primary"
+                        icon="plus"
+                        :href="route('reservations.create', ['activity' => $activity->id])"
+                        wire:navigate
+                    >
+                        Demander un emplacement
+                    </flux:button>
+                </div>
+            @endcan
+
             {{-- Workflow actions --}}
             @canany(['submit', 'resubmit', 'archive'], $activity)
                 <flux:separator />
