@@ -43,6 +43,12 @@ class NotificationBell extends Component {
 
         $notification->markAsRead();
 
+        if (! empty($notification->data['url'])) {
+            $this->redirect($notification->data['url'], navigate: true);
+
+            return;
+        }
+
         $club = Club::find($notification->data['club_id'] ?? null);
 
         if (! $club) {
