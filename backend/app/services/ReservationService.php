@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ActivityStatus;
 use App\Enums\ReservationStatus;
 use App\Events\ReservationApproved;
+use App\Events\ReservationCancelled;
 use App\Events\ReservationRejected;
 use App\Events\ReservationRequested;
 use App\Models\Reservation;
@@ -97,11 +98,15 @@ class ReservationService {
         return $reservation;
     }
 
-    public function cancel(Reservation $reservation): Reservation {
+    public function cancel(Reservation $reservation, ?User $cancelledBy = null): Reservation {
         $reservation->update([
             'status' => ReservationStatus::CANCELLED,
             'decided_at' => now(),
         ]);
+
+        $reservation = $reservation->load(['salle', 'activity', 'requester']);
+
+        ReservationCancelled::dispatch($reservation, $cancelledBy);
 
         return $reservation;
     }

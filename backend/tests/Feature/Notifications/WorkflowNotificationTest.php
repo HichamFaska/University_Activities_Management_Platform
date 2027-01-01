@@ -159,6 +159,49 @@ class WorkflowNotificationTest extends TestCase {
         });
     }
 
+    public function test_annuler_une_reservation_par_le_demandeur_notifie_les_valideurs(): void
+    {
+        Notification::fake();
+
+        $requester = User::factory()->create();
+        $validator = $this->userWithPermissions(RolePermission::RESERVATIONS_APPROVE);
+        $activity = $this->createActivity($requester, ActivityStatus::VALIDATED);
+        $reservation = $this->createReservation($requester, $activity, ReservationStatus::APPROVED);
+
+        app(ReservationService::class)->cancel($reservation, $requester);
+
+        Notification::assertSentTo($validator, WorkflowNotification::class, function (WorkflowNotification $notification) use ($validator, $reservation) {
+            $data = $notification->toDatabase($validator);
+
+            return str_contains($data['message'], 'annulée')
+                && str_contains($data['message'], $reservation->salle->name)
+                && $data['url'] === route('activities.show', $reservation->activity);
+        });
+
+        Notification::assertNotSentTo($requester, WorkflowNotification::class);
+    }
+
+    public function test_annuler_une_reservation_par_un_valideur_notifie_le_demandeur(): void
+    {
+        Notification::fake();
+
+        $requester = User::factory()->create();
+        $decider = $this->userWithPermissions(RolePermission::RESERVATIONS_APPROVE);
+        $activity = $this->createActivity($requester, ActivityStatus::VALIDATED);
+        $reservation = $this->createReservation($requester, $activity, ReservationStatus::APPROVED);
+
+        app(ReservationService::class)->cancel($reservation, $decider);
+
+        Notification::assertSentTo($requester, WorkflowNotification::class, function (WorkflowNotification $notification) use ($requester, $reservation) {
+            $data = $notification->toDatabase($requester);
+
+            return str_contains($data['message'], 'annulée')
+                && $data['url'] === route('activities.show', $reservation->activity);
+        });
+
+        Notification::assertNotSentTo($decider, WorkflowNotification::class);
+    }
+
     private function createActivity(User $owner, ActivityStatus $status): Activity
     {
         return Activity::create([

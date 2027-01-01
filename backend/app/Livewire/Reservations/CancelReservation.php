@@ -19,7 +19,7 @@ class CancelReservation extends Component {
     public function cancel(ReservationService $reservationService): void {
         $this->authorize('cancel', $this->reservation);
 
-        $reservationService->cancel($this->reservation);
+        $reservationService->cancel($this->reservation, auth()->user());
 
         $this->modal('cancel-reservation-'.$this->reservation->id)->close();
 
