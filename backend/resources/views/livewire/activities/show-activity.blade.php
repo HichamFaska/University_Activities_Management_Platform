@@ -406,8 +406,10 @@
                 <flux:heading size="lg">Réservations</flux:heading>
             </div>
 
+            <div class="space-y-4">
             @forelse ($reservations as $reservation)
-                <div class="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 pb-4 last:border-b-0 last:pb-0 dark:border-zinc-700">
+                <div class="space-y-3 rounded-xl border border-zinc-200 bg-zinc-50/40 p-4 dark:border-zinc-700 dark:bg-zinc-800/20">
+                <div class="flex flex-wrap items-start justify-between gap-4">
                     <div class="space-y-1">
                         <div class="flex items-center gap-2">
                             <flux:text variant="strong">{{ $reservation->salle->name }}</flux:text>
@@ -494,14 +496,16 @@
                 @endcanany
 
                 @if ($reservation->decision_comment)
-                    <div class="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800/40">
+                    <div class="rounded-lg border border-zinc-200 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900/60">
                         <flux:description>Commentaire de décision</flux:description>
                         <flux:text class="whitespace-pre-line">{{ $reservation->decision_comment }}</flux:text>
                     </div>
                 @endif
+                </div>
             @empty
                 <flux:text variant="subtle">Aucune réservation pour cette activité.</flux:text>
             @endforelse
+            </div>
         </flux:card>
     </div>
 
