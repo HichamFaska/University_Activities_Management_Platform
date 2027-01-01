@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ActivityStatus;
 use App\Enums\ReservationStatus;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -87,6 +88,10 @@ class Reservation extends Model {
 
     public function isCancelled(): bool {
         return $this->status === ReservationStatus::CANCELLED;
+    }
+
+    public function hasValidatedActivity(): bool {
+        return $this->activity?->status === ActivityStatus::VALIDATED;
     }
 
     public function overlaps(CarbonInterface $start, CarbonInterface $end): bool {

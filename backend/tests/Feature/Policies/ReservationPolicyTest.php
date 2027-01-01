@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Policies;
 
+use App\Enums\ActivityStatus;
 use App\Enums\ReservationStatus;
 use App\Enums\RolePermission;
+use App\Models\Activity;
 use App\Models\Permission;
 use App\Models\Reservation;
 use App\Models\Role;
@@ -122,9 +124,57 @@ class ReservationPolicyTest extends TestCase {
         $this->assertTrue($this->policy->view($viewer, $approved));
     }
 
-    private function makeReservation(User $requester, ReservationStatus $status): Reservation
+    public function test_la_reservation_ne_peut_etre_validee_qu_apres_l_approbation_de_l_activite(): void
     {
+        $approver = $this->userWithPermissions(
+            RolePermission::RESERVATIONS_VIEW,
+            RolePermission::RESERVATIONS_APPROVE,
+            RolePermission::RESERVATIONS_REJECT,
+        );
+        $other = User::factory()->create();
+
+        $pendingActivityReservation = $this->makeReservation(
+            $other,
+            ReservationStatus::PENDING,
+            ActivityStatus::PENDING,
+        );
+        $rejectedActivityReservation = $this->makeReservation(
+            $other,
+            ReservationStatus::PENDING,
+            ActivityStatus::REJECTED,
+        );
+        $validatedActivityReservation = $this->makeReservation(
+            $other,
+            ReservationStatus::PENDING,
+            ActivityStatus::VALIDATED,
+        );
+
+        foreach ([$pendingActivityReservation, $rejectedActivityReservation] as $reservation) {
+            $this->assertFalse($this->policy->view($approver, $reservation));
+            $this->assertFalse($this->policy->approve($approver, $reservation));
+            $this->assertFalse($this->policy->reject($approver, $reservation));
+            $this->assertFalse($this->policy->update($approver, $reservation));
+        }
+
+        $this->assertTrue($this->policy->view($approver, $validatedActivityReservation));
+        $this->assertTrue($this->policy->approve($approver, $validatedActivityReservation));
+        $this->assertTrue($this->policy->reject($approver, $validatedActivityReservation));
+        $this->assertTrue($this->policy->update($approver, $validatedActivityReservation));
+    }
+
+    private function makeReservation(
+        User $requester,
+        ReservationStatus $status,
+        ActivityStatus $activityStatus = ActivityStatus::VALIDATED,
+    ): Reservation {
+        $activity = Activity::create([
+            'title' => 'Activité '.uniqid(),
+            'start_at' => '2027-01-02 10:00:00',
+            'status' => $activityStatus,
+        ]);
+
         return new Reservation([
+            'activity_id' => $activity->id,
             'requested_by' => $requester->id,
             'status' => $status,
         ]);

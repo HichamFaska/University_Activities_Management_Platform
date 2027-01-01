@@ -3,8 +3,10 @@
 namespace App\Livewire\Activities;
 
 use App\Models\Activity;
+use App\Models\Reservation;
 use App\Livewire\Forms\ValidationDecisionForm;
 use App\Services\ActivityService;
+use App\Services\ReservationService;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -19,6 +21,8 @@ class ShowActivity extends Component {
     public ValidationDecisionForm $decisionForm;
 
     public string $activeTab = 'presentation';
+
+    public ValidationDecisionForm $reservationDecisionForm;
 
     public function mount(Activity $activity): void {
         $this->authorize('view', $activity);
@@ -105,6 +109,58 @@ class ShowActivity extends Component {
         $this->dispatch('activity-updated');
     }
 
+    public function approveReservation(int $reservationId, ReservationService $reservationService): void {
+
+        $reservation = $this->activity->reservations()
+            ->with('activity')
+            ->findOrFail($reservationId);
+
+        $this->authorize('approve', $reservation);
+
+        $validated = $this->reservationDecisionForm->validate();
+
+        $reservationService->approve(
+            $reservation, auth()->user(),
+            $validated['comments']
+        );
+
+        $this->reservationDecisionForm->reset();
+
+        Flux::toast(
+            heading: 'Réservation approuvée',
+            text: 'La salle est réservée pour cette activité.',
+            variant: 'success'
+        );
+
+        $this->dispatch('reservation-updated');
+    }
+
+    public function rejectReservation(int $reservationId, ReservationService $reservationService): void {
+
+        $reservation = $this->activity->reservations()
+            ->with('activity')
+            ->findOrFail($reservationId);
+
+        $this->authorize('reject', $reservation);
+
+        $validated = $this->reservationDecisionForm->validate();
+
+        $reservationService->reject(
+            $reservation, auth()->user(),
+            $validated['comments']
+        );
+        
+        $this->reservationDecisionForm->reset();
+
+        Flux::toast(
+            heading: 'Réservation rejetée',
+            text: 'Le commentaire de décision a été enregistré.',
+            variant: 'success'
+        );
+
+        $this->dispatch('reservation-updated');
+    }
+
     public function archive(ActivityService $activityService): void {
         if (Gate::denies('archive', $this->activity)) {
             Flux::toast(
@@ -130,7 +186,7 @@ class ShowActivity extends Component {
     public function render(): View {
         return view('livewire.activities.show-activity', [
             'reservations' => $this->activity->reservations()
-                ->with(['salle', 'requester', 'decider'])
+                ->with(['salle', 'requester', 'decider', 'activity'])
                 ->orderBy('start_at')
                 ->get()
                 ->filter(fn ($reservation) => auth()->user()->can('view', $reservation)),

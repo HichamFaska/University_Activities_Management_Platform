@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ActivityStatus;
+use App\Enums\ReservationStatus;
 use App\Enums\ValidationStatus;
 use App\Models\Activity;
 use App\Models\User;
@@ -140,6 +141,15 @@ class ActivityService {
                 'comments' => $comments,
                 'decided_at' => now(),
             ]);
+
+            $activity->reservations()
+                ->where('status', ReservationStatus::PENDING)
+                ->update([
+                    'status' => ReservationStatus::CANCELLED,
+                    'decided_by' => $validator->id,
+                    'decision_comment' => $comments,
+                    'decided_at' => now(),
+                ]);
 
             return $activity->load(['user', 'clubs', 'validations.validator']);
         });

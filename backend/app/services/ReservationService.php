@@ -22,7 +22,6 @@ class ReservationService {
     }
 
     public function create(array $data, User $requester): Reservation {
-        
         $start = $data['start_at'];
         $end = $data['end_at'];
         $salle = Salle::query()->findOrFail($data['salle_id']);
@@ -84,6 +83,28 @@ class ReservationService {
         ]);
 
         return $reservation;
+    }
+
+    public function approve(Reservation $reservation, User $decider, string $comment): Reservation {
+        $reservation->update([
+            'status' => ReservationStatus::APPROVED,
+            'decided_by' => $decider->id,
+            'decision_comment' => $comment,
+            'decided_at' => now(),
+        ]);
+
+        return $reservation->load(['salle', 'activity', 'requester', 'decider']);
+    }
+
+    public function reject(Reservation $reservation, User $decider, string $comment): Reservation {
+        $reservation->update([
+            'status' => ReservationStatus::REJECTED,
+            'decided_by' => $decider->id,
+            'decision_comment' => $comment,
+            'decided_at' => now(),
+        ]);
+
+        return $reservation->load(['salle', 'activity', 'requester', 'decider']);
     }
 
     public function hasConflict( int $salleId, CarbonInterface $start, CarbonInterface $end, ?int $ignoreReservationId = null ): bool {

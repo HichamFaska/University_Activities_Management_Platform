@@ -20,7 +20,12 @@ class ReservationPolicy {
             return $user->can('reservations.view');
         }
 
-        return $user->can('reservations.approve');
+        if ($reservation->hasValidatedActivity()
+            && ($user->can('reservations.approve') || $user->can('reservations.reject'))) {
+            return true;
+        }
+
+        return false;
     }
 
     public function create(User $user): bool {
@@ -36,7 +41,8 @@ class ReservationPolicy {
             return true;
         }
 
-        return $user->can('reservations.approve');
+        return $reservation->hasValidatedActivity()
+            && $user->can('reservations.approve');
     }
 
     public function cancel(User $user, Reservation $reservation): bool {
@@ -53,11 +59,13 @@ class ReservationPolicy {
 
     public function approve(User $user, Reservation $reservation): bool {
         return $reservation->isPending()
+            && $reservation->hasValidatedActivity()
             && $user->can('reservations.approve');
     }
 
     public function reject(User $user, Reservation $reservation): bool {
         return $reservation->isPending()
+            && $reservation->hasValidatedActivity()
             && $user->can('reservations.reject');
     }
 }
