@@ -171,6 +171,19 @@
             <button type="button" wire:click="$set('activeTab', 'presentation')" class="-mb-px whitespace-nowrap border-b-2 pb-3 text-sm {{ $activeTab === 'presentation' ? 'border-zinc-900 font-semibold text-zinc-900 dark:border-white dark:text-white' : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white' }}" @if ($activeTab === 'presentation') aria-current="page" @endif>
                 Presentation
             </button>
+            <button
+                type="button"
+                wire:click="$set('activeTab', 'report')"
+                class="-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 pb-3 text-sm {{ $activeTab === 'report' ? 'border-zinc-900 font-semibold text-zinc-900 dark:border-white dark:text-white' : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white' }}"
+                @if ($activeTab === 'report') aria-current="page" @endif
+            >
+                Bilan
+                @if ($activity->report)
+                    <flux:badge size="sm" :color="$activity->report->decision->color()">
+                        {{ $activity->report->decision->label() }}
+                    </flux:badge>
+                @endif
+            </button>
             @can('viewParticipants', $activity)
                 <flux:link
                     :href="route('activities.participants', $activity)"
@@ -508,6 +521,146 @@
             </div>
         </flux:card>
     </div>
+
+    @elseif ($activeTab === 'report')
+        @php
+            $report = $activity->report;
+            $canEditReport = $report
+                ? auth()->user()->can('update', $report)
+                : auth()->user()->can('create', [\App\Models\ActivityReport::class, $activity]);
+        @endphp
+
+        <div class="grid gap-6 lg:grid-cols-5">
+            <flux:card class="space-y-4 {{ $report && $report->isPending() ? 'lg:col-span-3' : 'lg:col-span-5' }}">
+                <div class="flex items-center gap-2">
+                    <span class="flex size-9 items-center justify-center rounded-lg bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                        <flux:icon.document-text class="size-5" />
+                    </span>
+                    <div>
+                        <flux:heading size="lg">Bilan de l'activité</flux:heading>
+                        <flux:description>Compte rendu de la réalisation de l'activité.</flux:description>
+                    </div>
+                </div>
+
+                @if ($report)
+                    <div class="flex flex-wrap items-center gap-2">
+                        <flux:badge size="sm" :color="$report->decision->color()" :icon="$report->decision->icon()">
+                            {{ $report->decision->label() }}
+                        </flux:badge>
+                        <flux:text variant="subtle">
+                            Rédigé par {{ $report->author?->full_name ?? '—' }}
+                            @if ($report->created_at)
+                                · {{ $report->created_at->format('d/m/Y à H:i') }}
+                            @endif
+                        </flux:text>
+                    </div>
+
+                    <div class="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-zinc-700 dark:bg-zinc-800/40">
+                        <flux:text class="whitespace-pre-line leading-relaxed">{{ $report->content }}</flux:text>
+                    </div>
+
+                    @if ($report->decided_at)
+                        <div class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900/60">
+                            <div class="mb-2 flex flex-wrap items-center gap-2">
+                                <flux:badge size="sm" :color="$report->decision->color()" :icon="$report->decision->icon()">
+                                    {{ $report->decision->label() }}
+                                </flux:badge>
+                                <flux:text variant="subtle">
+                                    {{ $report->validator?->full_name ?? 'Responsable' }} · {{ $report->decided_at->format('d/m/Y à H:i') }}
+                                </flux:text>
+                            </div>
+                            @if ($report->comments)
+                                <flux:text class="whitespace-pre-line">{{ $report->comments }}</flux:text>
+                            @endif
+                        </div>
+                    @endif
+                @else
+                    <flux:text variant="subtle">
+                        Aucun bilan n'a encore été rédigé pour cette activité.
+                    </flux:text>
+                @endif
+
+                @if ($canEditReport)
+                    <flux:separator />
+
+                    <form wire:submit="saveReport" class="space-y-3">
+                        <flux:textarea
+                            wire:model="reportContent"
+                            label="Contenu du bilan"
+                            placeholder="Participants, déroulement, difficultés rencontrées, bilan financier..."
+                            rows="6"
+                        />
+                        @error('reportContent')
+                            <flux:text class="text-red-600">{{ $message }}</flux:text>
+                        @enderror
+
+                        <div class="flex justify-end">
+                            <flux:button
+                                type="submit"
+                                size="sm"
+                                variant="primary"
+                                icon="check"
+                                wire:loading.attr="disabled"
+                                wire:target="saveReport"
+                            >
+                                {{ $report ? 'Mettre à jour le bilan' : 'Soumettre le bilan' }}
+                            </flux:button>
+                        </div>
+                    </form>
+                @endif
+            </flux:card>
+
+            @if ($report && $report->isPending())
+                @canany(['approve', 'reject'], $report)
+                    <flux:card class="space-y-4 lg:col-span-2">
+                        <div>
+                            <flux:heading size="lg">Validation du bilan</flux:heading>
+                            <flux:description>Un commentaire est requis pour approuver ou rejeter le bilan.</flux:description>
+                        </div>
+
+                        <flux:textarea
+                            wire:model="reportDecisionForm.comments"
+                            label="Commentaire"
+                            placeholder="Expliquez votre décision..."
+                            rows="3"
+                        />
+                        @error('reportDecisionForm.comments')
+                            <flux:text class="text-red-600">{{ $message }}</flux:text>
+                        @enderror
+
+                        <div class="flex flex-wrap gap-2">
+                            @can('approve', $report)
+                                <flux:button
+                                    type="button"
+                                    size="sm"
+                                    variant="primary"
+                                    icon="check"
+                                    wire:click="approveReport"
+                                    wire:loading.attr="disabled"
+                                    wire:target="approveReport"
+                                >
+                                    Approuver le bilan
+                                </flux:button>
+                            @endcan
+
+                            @can('reject', $report)
+                                <flux:button
+                                    type="button"
+                                    size="sm"
+                                    variant="danger"
+                                    icon="x-mark"
+                                    wire:click="rejectReport"
+                                    wire:loading.attr="disabled"
+                                    wire:target="rejectReport"
+                                >
+                                    Rejeter le bilan
+                                </flux:button>
+                            @endcan
+                        </div>
+                    </flux:card>
+                @endcanany
+            @endif
+        </div>
 
     @elseif ($activeTab === 'history')
         @can('viewValidationHistory', $activity)

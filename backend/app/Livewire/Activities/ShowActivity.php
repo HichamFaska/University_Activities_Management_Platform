@@ -3,8 +3,10 @@
 namespace App\Livewire\Activities;
 
 use App\Models\Activity;
+use App\Models\ActivityReport;
 use App\Models\Reservation;
 use App\Livewire\Forms\ValidationDecisionForm;
+use App\Services\ActivityReportService;
 use App\Services\ActivityService;
 use App\Services\ReservationService;
 use Flux\Flux;
@@ -24,10 +26,15 @@ class ShowActivity extends Component {
 
     public ValidationDecisionForm $reservationDecisionForm;
 
+    public ValidationDecisionForm $reportDecisionForm;
+
+    public string $reportContent = '';
+
     public function mount(Activity $activity): void {
         $this->authorize('view', $activity);
 
-        $this->activity = $activity->load(['user', 'clubs']);
+        $this->activity = $activity->load(['user', 'clubs', 'report.author', 'report.validator']);
+        $this->reportContent = $this->activity->report?->content ?? '';
 
         if (auth()->user()->can('viewValidationHistory', $activity)) {
             $this->activity->load('validations.validator');
@@ -161,11 +168,79 @@ class ShowActivity extends Component {
         $this->dispatch('reservation-updated');
     }
 
+    public function saveReport(ActivityReportService $reportService): void {
+        $report = $this->activity->report;
+
+        if ($report) {
+            $this->authorize('update', $report);
+        } else {
+            $this->authorize('create', [ActivityReport::class, $this->activity]);
+        }
+
+        $validated = $this->validate([
+            'reportContent' => ['required', 'string', 'max:5000'],
+        ]);
+
+        $reportService->save($this->activity, auth()->user(), $validated['reportContent']);
+
+        $this->activity->load(['report.author', 'report.validator']);
+
+        Flux::toast(
+            heading: 'Bilan enregistré',
+            text: 'Le bilan de l\'activité a été soumis pour validation.',
+            variant: 'success'
+        );
+
+        $this->dispatch('activity-updated');
+    }
+
+    public function approveReport(ActivityReportService $reportService): void {
+        $report = $this->activity->report;
+        abort_if(! $report, 404);
+
+        $this->authorize('approve', $report);
+
+        $validated = $this->reportDecisionForm->validate();
+
+        $reportService->approve($report, auth()->user(), $validated['comments']);
+        $this->activity->load(['report.author', 'report.validator']);
+        $this->reportDecisionForm->reset();
+
+        Flux::toast(
+            heading: 'Bilan approuvé',
+            text: 'Le bilan de l\'activité a été validé.',
+            variant: 'success'
+        );
+
+        $this->dispatch('activity-updated');
+    }
+
+    public function rejectReport(ActivityReportService $reportService): void {
+        $report = $this->activity->report;
+        abort_if(! $report, 404);
+
+        $this->authorize('reject', $report);
+
+        $validated = $this->reportDecisionForm->validate();
+
+        $reportService->reject($report, auth()->user(), $validated['comments']);
+        $this->activity->load(['report.author', 'report.validator']);
+        $this->reportDecisionForm->reset();
+
+        Flux::toast(
+            heading: 'Bilan rejeté',
+            text: 'Le bilan de l\'activité a été rejeté.',
+            variant: 'success'
+        );
+
+        $this->dispatch('activity-updated');
+    }
+
     public function archive(ActivityService $activityService): void {
         if (Gate::denies('archive', $this->activity)) {
             Flux::toast(
                 heading: 'Action impossible',
-                text: 'Seule une activité validée et terminée peut être archivée.',
+                text: 'Seule une activité validée, terminée et dont le bilan est approuvé peut être archivée.',
                 variant: 'danger'
             );
 
