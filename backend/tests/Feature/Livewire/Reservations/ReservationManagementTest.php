@@ -158,6 +158,27 @@ class ReservationManagementTest extends TestCase {
             ->assertDontSee($pending->motif);
     }
 
+    public function test_la_page_ignore_les_reservations_dont_l_activite_est_supprimee(): void
+    {
+        $user = $this->userWithPermissions(RolePermission::RESERVATIONS_VIEW);
+        $activity = $this->createActivity(ActivityStatus::VALIDATED);
+        $salle = $this->createSalle();
+        $reservation = $this->createReservation(
+            $user,
+            $activity,
+            $salle,
+            ReservationStatus::APPROVED,
+            'Réservation orpheline',
+        );
+
+        $activity->delete();
+
+        Livewire::actingAs($user)
+            ->test(IndexReservation::class)
+            ->assertOk()
+            ->assertDontSee($reservation->motif);
+    }
+
     public function test_la_page_de_validation_affiche_les_reservations_en_attente_d_activite_validee(): void
     {
         $validator = $this->userWithPermissions(

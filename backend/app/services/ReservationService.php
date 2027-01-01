@@ -20,6 +20,9 @@ class ReservationService {
     public function paginate(array $filters = [], int $perPage = 10): LengthAwarePaginator {
         return Reservation::query()
             ->with(['salle', 'activity', 'requester', 'decider'])
+            ->whereHas('salle')
+            ->whereHas('activity')
+            ->whereHas('requester')
             ->ofStatus(ReservationStatus::APPROVED)
             ->search($filters['search'] ?? null)
             ->orderByDesc('created_at')
@@ -29,6 +32,8 @@ class ReservationService {
     public function paginateAwaitingValidation(int $perPage = 10): LengthAwarePaginator {
         return Reservation::query()
             ->with(['salle', 'activity', 'requester'])
+            ->whereHas('salle')
+            ->whereHas('requester')
             ->ofStatus(ReservationStatus::PENDING)
             ->whereHas('activity', fn ($query) => $query->where('status', ActivityStatus::VALIDATED))
             ->orderByDesc('created_at')
@@ -40,17 +45,7 @@ class ReservationService {
         $end = $data['end_at'];
         $salle = Salle::query()->findOrFail($data['salle_id']);
 
-        if (! $salle->isAvailable()) {
-            throw ValidationException::withMessages([
-                'form.salle_id' => 'Cette salle n\'est pas disponible.',
-            ]);
-        }
-
-        if ($this->hasConflict($salle->id, $start, $end)) {
-            throw ValidationException::withMessages([
-                'form.start_at' => 'Cette salle est déjà réservée sur ce créneau.',
-            ]);
-        }
+        $this->ensureAvailability($salle, $start, $end);
 
         $reservation = Reservation::create([
             'salle_id' => $salle->id,
@@ -76,17 +71,7 @@ class ReservationService {
         $end = $data['end_at'];
         $salle = Salle::query()->findOrFail($data['salle_id']);
 
-        if (! $salle->isAvailable()) {
-            throw ValidationException::withMessages([
-                'form.salle_id' => 'Cette salle n\'est pas disponible.',
-            ]);
-        }
-
-        if ($this->hasConflict($salle->id, $start, $end, $reservation->id)) {
-            throw ValidationException::withMessages([
-                'form.start_at' => 'Cette salle est déjà réservée sur ce créneau.',
-            ]);
-        }
+        $this->ensureAvailability($salle, $start, $end, $reservation->id);
 
         $reservation->update([
             'salle_id' => $salle->id,
@@ -139,6 +124,20 @@ class ReservationService {
         ReservationRejected::dispatch($reservation);
 
         return $reservation;
+    }
+
+    private function ensureAvailability(Salle $salle, CarbonInterface $start, CarbonInterface $end, ?int $ignoreReservationId = null): void {
+        if (! $salle->isAvailable()) {
+            throw ValidationException::withMessages([
+                'form.salle_id' => 'Cette salle n\'est pas disponible.',
+            ]);
+        }
+
+        if ($this->hasConflict($salle->id, $start, $end, $ignoreReservationId)) {
+            throw ValidationException::withMessages([
+                'form.start_at' => 'Cette salle est déjà réservée sur ce créneau.',
+            ]);
+        }
     }
 
     public function hasConflict( int $salleId, CarbonInterface $start, CarbonInterface $end, ?int $ignoreReservationId = null ): bool {
