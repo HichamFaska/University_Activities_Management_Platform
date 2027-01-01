@@ -42,7 +42,11 @@ class ActivityPolicy {
             return $user->can('activities.view');
         }
 
-        if (in_array($activity->status, [ActivityStatus::PENDING, ActivityStatus::REJECTED], true)) {
+        if ($activity->status === ActivityStatus::PENDING) {
+            return $user->can('activities.view') || $user->can('activities.validate');
+        }
+
+        if ($activity->status === ActivityStatus::REJECTED) {
             return $user->can('activities.validate');
         }
 

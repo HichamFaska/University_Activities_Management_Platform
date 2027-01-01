@@ -161,7 +161,7 @@ class ActivityPolicyTest extends TestCase {
         $this->assertFalse($this->policy->delete($authorized, $activity));
     }
 
-    public function test_un_utilisateur_autorise_ne_peut_voir_que_les_activites_validees_ou_les_siennes(): void
+    public function test_un_utilisateur_autorise_ne_peut_voir_que_les_activites_validees_en_attente_ou_les_siennes(): void
     {
         $owner = User::factory()->create();
         $viewer = $this->userWithPermissions(RolePermission::ACTIVITIES_VIEW);
@@ -169,7 +169,7 @@ class ActivityPolicyTest extends TestCase {
         foreach (ActivityStatus::cases() as $status) {
             $activity = $this->createActivity($owner, ['status' => $status->value]);
 
-            $expected = $status === ActivityStatus::VALIDATED;
+            $expected = in_array($status, [ActivityStatus::VALIDATED, ActivityStatus::PENDING], true);
 
             $this->assertSame(
                 $expected,
