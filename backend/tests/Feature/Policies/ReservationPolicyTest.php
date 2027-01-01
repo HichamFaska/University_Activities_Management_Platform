@@ -80,10 +80,19 @@ class ReservationPolicyTest extends TestCase {
         $this->assertFalse($this->policy->update($requester, $ownApproved));
 
         $this->assertTrue($this->policy->cancel($requester, $ownPending));
-        $this->assertFalse($this->policy->cancel($requester, $ownApproved));
+        $this->assertTrue($this->policy->cancel($requester, $ownApproved));
 
         $this->assertFalse($this->policy->approve($requester, $ownPending));
         $this->assertFalse($this->policy->reject($requester, $ownPending));
+    }
+
+    public function test_le_createur_peut_annuler_sa_reservation_approuvee_sans_permission(): void
+    {
+        $requester = User::factory()->create();
+        $ownApproved = $this->makeReservation($requester, ReservationStatus::APPROVED);
+
+        $this->assertTrue($this->policy->cancel($requester, $ownApproved));
+        $this->assertFalse($this->policy->update($requester, $ownApproved));
     }
 
     public function test_le_valideur_traite_les_reservations_en_attente(): void

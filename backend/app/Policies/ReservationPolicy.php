@@ -55,7 +55,7 @@ class ReservationPolicy {
         }
 
         if ($reservation->isRequestedBy($user)) {
-            return $reservation->isPending() && $user->can('reservations.cancel');
+            return true;
         }
 
         return $user->can('reservations.approve');

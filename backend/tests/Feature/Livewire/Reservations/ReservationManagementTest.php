@@ -90,6 +90,29 @@ class ReservationManagementTest extends TestCase {
         ]);
     }
 
+    public function test_le_createur_peut_annuler_sa_reservation_approuvee(): void
+    {
+        $user = User::factory()->create();
+        $activity = $this->createActivity(ActivityStatus::VALIDATED);
+        $salle = $this->createSalle();
+        $reservation = $this->createReservation(
+            $user,
+            $activity,
+            $salle,
+            ReservationStatus::APPROVED,
+        );
+
+        Livewire::actingAs($user)
+            ->test(CancelReservation::class, ['reservation' => $reservation])
+            ->call('cancel')
+            ->assertRedirect(route('activities.show', $activity));
+
+        $this->assertDatabaseHas('reservations', [
+            'id' => $reservation->id,
+            'status' => ReservationStatus::CANCELLED->value,
+        ]);
+    }
+
     public function test_un_utilisateur_sans_permission_ne_peut_pas_annuler_une_reservation(): void
     {
         $owner = User::factory()->create();
