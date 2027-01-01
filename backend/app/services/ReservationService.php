@@ -4,6 +4,9 @@ namespace App\Services;
 
 use App\Enums\ActivityStatus;
 use App\Enums\ReservationStatus;
+use App\Events\ReservationApproved;
+use App\Events\ReservationRejected;
+use App\Events\ReservationRequested;
 use App\Models\Reservation;
 use App\Models\Salle;
 use App\Models\User;
@@ -48,7 +51,7 @@ class ReservationService {
             ]);
         }
 
-        return Reservation::create([
+        $reservation = Reservation::create([
             'salle_id' => $salle->id,
             'activity_id' => $data['activity_id'],
             'requested_by' => $requester->id,
@@ -57,6 +60,14 @@ class ReservationService {
             'end_at' => $end,
             'status' => ReservationStatus::PENDING,
         ]);
+
+        $reservation->load(['salle', 'activity', 'requester']);
+
+        if ($reservation->hasValidatedActivity()) {
+            ReservationRequested::dispatch($reservation);
+        }
+
+        return $reservation;
     }
 
     public function update(Reservation $reservation, array $data): Reservation {
@@ -103,7 +114,11 @@ class ReservationService {
             'decided_at' => now(),
         ]);
 
-        return $reservation->load(['salle', 'activity', 'requester', 'decider']);
+        $reservation = $reservation->load(['salle', 'activity', 'requester', 'decider']);
+
+        ReservationApproved::dispatch($reservation);
+
+        return $reservation;
     }
 
     public function reject(Reservation $reservation, User $decider, string $comment): Reservation {
@@ -114,7 +129,11 @@ class ReservationService {
             'decided_at' => now(),
         ]);
 
-        return $reservation->load(['salle', 'activity', 'requester', 'decider']);
+        $reservation = $reservation->load(['salle', 'activity', 'requester', 'decider']);
+
+        ReservationRejected::dispatch($reservation);
+
+        return $reservation;
     }
 
     public function hasConflict( int $salleId, CarbonInterface $start, CarbonInterface $end, ?int $ignoreReservationId = null ): bool {

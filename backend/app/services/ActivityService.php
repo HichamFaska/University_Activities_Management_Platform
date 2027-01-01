@@ -5,6 +5,10 @@ namespace App\Services;
 use App\Enums\ActivityStatus;
 use App\Enums\ReservationStatus;
 use App\Enums\ValidationStatus;
+use App\Events\ActivityApproved;
+use App\Events\ActivityRejected;
+use App\Events\ActivitySubmitted;
+use App\Events\ReservationRequested;
 use App\Models\Activity;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -106,15 +110,23 @@ class ActivityService {
     }
 
     public function submit(Activity $activity): Activity {
-        return $this->changeStatus($activity, ActivityStatus::PENDING);
+        $activity = $this->changeStatus($activity, ActivityStatus::PENDING);
+
+        ActivitySubmitted::dispatch($activity);
+
+        return $activity;
     }
 
     public function resubmit(Activity $activity): Activity {
-        return $this->changeStatus($activity, ActivityStatus::PENDING);
+        $activity = $this->changeStatus($activity, ActivityStatus::PENDING);
+
+        ActivitySubmitted::dispatch($activity);
+
+        return $activity;
     }
 
     public function approve(Activity $activity, User $validator, string $comments): Activity {
-        return DB::transaction(function () use ($activity, $validator, $comments) {
+        $activity = DB::transaction(function () use ($activity, $validator, $comments) {
 
             $activity->update(['status' => ActivityStatus::VALIDATED]);
 
@@ -127,11 +139,20 @@ class ActivityService {
 
             return $activity->load(['user', 'clubs', 'validations.validator']);
         });
+
+        ActivityApproved::dispatch($activity);
+
+        $activity->reservations()
+            ->where('status', ReservationStatus::PENDING)
+            ->get()
+            ->each(fn ($reservation) => ReservationRequested::dispatch($reservation));
+
+        return $activity;
     }
 
     public function reject(Activity $activity, User $validator, string $comments): Activity {
 
-        return DB::transaction(function () use ($activity, $validator, $comments) {
+        $activity = DB::transaction(function () use ($activity, $validator, $comments) {
 
             $activity->update(['status' => ActivityStatus::REJECTED]);
 
@@ -153,6 +174,10 @@ class ActivityService {
 
             return $activity->load(['user', 'clubs', 'validations.validator']);
         });
+
+        ActivityRejected::dispatch($activity);
+
+        return $activity;
     }
 
     public function archive(Activity $activity): Activity {
