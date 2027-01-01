@@ -271,7 +271,7 @@
             </dl>
 
             {{-- Reservation action --}}
-            @can('create', \App\Models\Reservation::class)
+            @can('create', [\App\Models\Reservation::class, $activity])
                 <flux:separator />
 
                 <div class="space-y-3">

@@ -171,6 +171,20 @@ class ReservationPolicyTest extends TestCase {
         $this->assertTrue($this->policy->update($approver, $validatedActivityReservation));
     }
 
+    public function test_un_utilisateur_ne_peut_demander_un_emplacement_que_pour_ses_propres_activites(): void
+    {
+        $owner = $this->userWithPermissions(RolePermission::RESERVATIONS_CREATE);
+        $other = $this->userWithPermissions(RolePermission::RESERVATIONS_CREATE);
+        $activity = Activity::create([
+            'title' => 'Activite '.uniqid(),
+            'start_at' => now(),
+            'user_id' => $owner->id,
+        ]);
+
+        $this->assertTrue($this->policy->create($owner, $activity));
+        $this->assertFalse($this->policy->create($other, $activity));
+    }
+
     private function makeReservation(
         User $requester,
         ReservationStatus $status,

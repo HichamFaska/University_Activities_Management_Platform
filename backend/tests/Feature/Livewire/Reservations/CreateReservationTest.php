@@ -30,7 +30,7 @@ class CreateReservationTest extends TestCase {
     public function test_un_utilisateur_autorise_peut_creer_une_reservation(): void
     {
         $user = $this->userWithPermissions(RolePermission::RESERVATIONS_CREATE);
-        $activity = $this->createActivity();
+        $activity = $this->createActivity($user);
         $salle = $this->createSalle();
 
         Livewire::actingAs($user)
@@ -56,7 +56,7 @@ class CreateReservationTest extends TestCase {
     public function test_l_activite_de_la_route_preselectionne_le_champ(): void
     {
         $user = $this->userWithPermissions(RolePermission::RESERVATIONS_CREATE);
-        $activity = $this->createActivity();
+        $activity = $this->createActivity($user);
 
         Livewire::actingAs($user)
             ->test(CreateReservation::class, ['activity' => $activity])
@@ -75,7 +75,7 @@ class CreateReservationTest extends TestCase {
     public function test_une_reservation_en_conflit_est_refusee(): void
     {
         $user = $this->userWithPermissions(RolePermission::RESERVATIONS_CREATE);
-        $activity = $this->createActivity();
+        $activity = $this->createActivity($user);
         $salle = $this->createSalle();
 
         Reservation::create([
@@ -102,7 +102,7 @@ class CreateReservationTest extends TestCase {
     public function test_la_date_de_fin_doit_etre_apres_la_date_de_debut(): void
     {
         $user = $this->userWithPermissions(RolePermission::RESERVATIONS_CREATE);
-        $activity = $this->createActivity();
+        $activity = $this->createActivity($user);
         $salle = $this->createSalle();
 
         Livewire::actingAs($user)
@@ -120,7 +120,7 @@ class CreateReservationTest extends TestCase {
     public function test_une_salle_indisponible_est_refusee(): void
     {
         $user = $this->userWithPermissions(RolePermission::RESERVATIONS_CREATE);
-        $activity = $this->createActivity();
+        $activity = $this->createActivity($user);
         $salle = $this->createSalle(false);
 
         Livewire::actingAs($user)
@@ -135,11 +135,12 @@ class CreateReservationTest extends TestCase {
         $this->assertDatabaseCount('reservations', 0);
     }
 
-    private function createActivity(): Activity
+    private function createActivity(?User $user = null): Activity
     {
         return Activity::create([
             'title' => 'Tournoi inter-clubs',
             'start_at' => '2026-12-31 10:00:00',
+            'user_id' => $user?->id,
         ]);
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\Activity;
 use App\Models\Reservation;
 use App\Models\User;
 
@@ -32,8 +33,12 @@ class ReservationPolicy {
         return false;
     }
 
-    public function create(User $user): bool {
-        return $user->can('reservations.create');
+    public function create(User $user, ?Activity $activity = null): bool {
+        if ($activity === null) {
+            return $user->can('reservations.create');
+        }
+
+        return $activity->user_id === $user->id && $user->can('reservations.create');
     }
 
     public function update(User $user, Reservation $reservation): bool {

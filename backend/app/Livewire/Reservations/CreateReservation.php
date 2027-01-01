@@ -19,10 +19,14 @@ class CreateReservation extends Component {
 
     public CreateReservationForm $form;
 
+    public ?Activity $activity = null;
+
     public function mount(?Activity $activity = null): void {
         $this->authorize('create', Reservation::class);
 
         if ($activity) {
+            $this->authorize('create', [Reservation::class, $activity]);
+            $this->activity = $activity;
             $this->form->activity_id = (string) $activity->id;
         }
     }
@@ -31,6 +35,9 @@ class CreateReservation extends Component {
         $this->authorize('create', Reservation::class);
 
         $validated = $this->form->validate();
+
+        $activity = Activity::query()->findOrFail($validated['activity_id']);
+        $this->authorize('create', [Reservation::class, $activity]);
 
         $reservation = $reservationService->create([
             'activity_id' => $validated['activity_id'],
@@ -51,11 +58,9 @@ class CreateReservation extends Component {
 
     public function render(): View {
         return view('livewire.reservations.create-reservation', [
-            'activities' => Activity::query()->orderBy('title')->get(),
+            'activities' => $this->activity ? collect([$this->activity]) : collect(),
             'salles' => Salle::query()->where('is_available', true)->orderBy('name')->get(),
-            'selectedActivity' => $this->form->activity_id
-                ? Activity::query()->find($this->form->activity_id)
-                : null,
+            'selectedActivity' => $this->activity,
         ]);
     }
 }
