@@ -187,7 +187,7 @@ class ShowActivity extends Component {
         return view('livewire.activities.show-activity', [
             'reservations' => $this->activity->reservations()
                 ->with(['salle', 'requester', 'decider', 'activity'])
-                ->orderBy('start_at')
+                ->orderByDesc('created_at')
                 ->get()
                 ->filter(fn ($reservation) => auth()->user()->can('view', $reservation)),
         ]);

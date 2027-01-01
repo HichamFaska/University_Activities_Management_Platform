@@ -21,7 +21,7 @@ class ReservationService {
             ->with(['salle', 'activity', 'requester', 'decider'])
             ->ofStatus(ReservationStatus::APPROVED)
             ->search($filters['search'] ?? null)
-            ->orderBy('start_at')
+            ->orderByDesc('created_at')
             ->paginate($perPage);
     }
 
@@ -30,7 +30,7 @@ class ReservationService {
             ->with(['salle', 'activity', 'requester'])
             ->ofStatus(ReservationStatus::PENDING)
             ->whereHas('activity', fn ($query) => $query->where('status', ActivityStatus::VALIDATED))
-            ->orderBy('start_at')
+            ->orderByDesc('created_at')
             ->paginate($perPage);
     }
 
