@@ -249,6 +249,36 @@ class ActivityManagementTest extends TestCase
         $this->assertTrue($activity->clubs->contains($club));
     }
 
+    public function test_modifier_une_activite_la_repasse_en_brouillon(): void
+    {
+        $user = $this->userWithPermissions(
+            RolePermission::ACTIVITIES_UPDATE,
+            RolePermission::ACTIVITIES_SUBMIT,
+        );
+        $club = $this->makeClub(['name' => 'Football Club']);
+
+        $activity = Activity::create([
+            'title' => 'Tournoi',
+            'start_at' => '2026-12-20 10:00:00',
+            'status' => ActivityStatus::VALIDATED->value,
+            'user_id' => $user->id,
+        ]);
+        $activity->clubs()->attach($club);
+
+        Livewire::actingAs($user)
+            ->test(EditActivity::class, ['activity' => $activity])
+            ->set('form.title', 'Grand tournoi')
+            ->set('form.club_ids', [$club->id])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame(ActivityStatus::DRAFT, $activity->fresh()->status);
+
+        Livewire::actingAs($user)
+            ->test(ShowActivity::class, ['activity' => $activity->fresh()])
+            ->assertSee('Soumettre');
+    }
+
     public function test_an_activity_can_be_deleted_from_the_feed(): void
     {
         $user = $this->userWithPermissions(RolePermission::ACTIVITIES_DELETE);

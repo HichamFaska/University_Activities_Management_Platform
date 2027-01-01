@@ -90,6 +90,8 @@ class ActivityService {
     }
 
     public function update(Activity $activity, array $data, ?array $clubIds = null): Activity {
+        $data['status'] = ActivityStatus::DRAFT;
+
         $activity->update($data);
 
         if ($clubIds !== null) {
