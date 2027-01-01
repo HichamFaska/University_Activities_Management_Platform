@@ -5,6 +5,7 @@ use App\Livewire\Activities\ArchivedActivities;
 use App\Livewire\Activities\CreateActivity;
 use App\Livewire\Activities\EditActivity;
 use App\Livewire\Activities\IndexActivity;
+use App\Livewire\Activities\IndexValidation;
 use App\Livewire\Activities\MyActivities;
 use App\Livewire\Activities\ShowActivity;
 use App\Livewire\Reservations\CancelReservation;
@@ -136,6 +137,9 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/activities/archived', ArchivedActivities::class)
         ->middleware('can:viewArchived,'.Activity::class)
         ->name('activities.archived');
+    Route::get('/activities/validations', IndexValidation::class)
+        ->middleware('can:viewValidation,'.Activity::class)
+        ->name('activities.validations');
     Route::get('/activities/{activity}', ShowActivity::class)
         ->middleware('can:view,activity')
         ->name('activities.show');

@@ -100,6 +100,7 @@ return [
         'reject' => 'Rejeter une activité',
         'archive' => 'Archiver une activité',
         'participate' => 'Participer à une activité',
+        'view_validation_history' => 'Historique des validations',
         'view_participants' => 'Voir la liste des participants',
     ],
 

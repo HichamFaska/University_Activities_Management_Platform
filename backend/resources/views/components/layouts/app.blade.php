@@ -78,6 +78,18 @@
                     </flux:sidebar.item>
                 @endcan
 
+                @can('viewValidation', \App\Models\Activity::class)
+                    <flux:sidebar.item
+                        icon="clipboard-document-check"
+                        href="{{ route('activities.validations') }}"
+                        :current="request()->routeIs('activities.validations')"
+                        class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                        wire:navigate
+                    >
+                        Validations
+                    </flux:sidebar.item>
+                @endcan
+
                 @can('viewAny', \App\Models\Filiere::class)
                     <flux:sidebar.item
                         icon="academic-cap"

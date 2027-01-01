@@ -168,12 +168,9 @@
     {{-- Onglets --}}
     <div class="border-b border-zinc-200 dark:border-zinc-700">
         <nav class="flex gap-8 overflow-x-auto">
-            <span
-                class="-mb-px whitespace-nowrap border-b-2 border-zinc-900 pb-3 text-sm font-semibold text-zinc-900 dark:border-white dark:text-white"
-                aria-current="page"
-            >
-                Présentation
-            </span>
+            <button type="button" wire:click="$set('activeTab', 'presentation')" class="-mb-px whitespace-nowrap border-b-2 pb-3 text-sm {{ $activeTab === 'presentation' ? 'border-zinc-900 font-semibold text-zinc-900 dark:border-white dark:text-white' : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white' }}" @if ($activeTab === 'presentation') aria-current="page" @endif>
+                Presentation
+            </button>
             @can('viewParticipants', $activity)
                 <flux:link
                     :href="route('activities.participants', $activity)"
@@ -183,10 +180,22 @@
                     Participants
                 </flux:link>
             @endcan
+            @can('viewValidationHistory', $activity)
+                <button
+                    type="button"
+                    wire:click="$set('activeTab', 'history')"
+                    class="-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 pb-3 text-sm {{ $activeTab === 'history' ? 'border-zinc-900 font-semibold text-zinc-900 dark:border-white dark:text-white' : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white' }}"
+                    @if ($activeTab === 'history') aria-current="page" @endif
+                >
+                    Historique des decisions
+                    <flux:badge size="sm" color="zinc">{{ $activity->validations->count() }}</flux:badge>
+                </button>
+            @endcan
         </nav>
     </div>
 
     {{-- Content --}}
+    @if ($activeTab === 'presentation')
     <div class="grid gap-6 lg:grid-cols-5">
         {{-- Description --}}
         <flux:card class="space-y-4 lg:col-span-3">
@@ -334,6 +343,58 @@
                     </div>
                 </div>
             @endcanany
+
+            {{-- Activity validation --}}
+            @canany(['approve', 'reject'], $activity)
+                <flux:separator />
+
+                <form class="space-y-3">
+                    <div class="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
+                        <flux:icon.clipboard-document-check class="size-4" />
+                        <flux:description>Décision de validation</flux:description>
+                    </div>
+
+                    <flux:textarea
+                        wire:model="decisionForm.comments"
+                        label="Commentaire"
+                        placeholder="Expliquez votre décision..."
+                        rows="3"
+                    />
+                    @error('decisionForm.comments')
+                        <flux:text class="text-red-600">{{ $message }}</flux:text>
+                    @enderror
+
+                    <div class="flex flex-wrap gap-2">
+                        @can('approve', $activity)
+                            <flux:button
+                                type="button"
+                                size="sm"
+                                variant="primary"
+                                icon="check"
+                                wire:click="approve"
+                                wire:loading.attr="disabled"
+                                wire:target="approve"
+                            >
+                                Approuver
+                            </flux:button>
+                        @endcan
+
+                        @can('reject', $activity)
+                            <flux:button
+                                type="button"
+                                size="sm"
+                                variant="danger"
+                                icon="x-mark"
+                                wire:click="reject"
+                                wire:loading.attr="disabled"
+                                wire:target="reject"
+                            >
+                                Rejeter
+                            </flux:button>
+                        @endcan
+                    </div>
+                </form>
+            @endcanany
         </flux:card>
 
         {{-- Reservations --}}
@@ -389,4 +450,57 @@
             @endforelse
         </flux:card>
     </div>
+
+    @elseif ($activeTab === 'history')
+        @can('viewValidationHistory', $activity)
+            {{-- Validation history --}}
+            @if ($activity->validations->isNotEmpty())
+                <flux:card class="space-y-4">
+                    <flux:heading size="lg">Historique des décisions</flux:heading>
+
+                    <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-700">
+                        <flux:description>Suivi des decisions pour cette activite</flux:description>
+                        <flux:badge size="sm" color="zinc" icon="clock">
+                            {{ $activity->validations->count() }} {{ \Illuminate\Support\Str::plural('decision', $activity->validations->count()) }}
+                        </flux:badge>
+                    </div>
+
+                    <ol class="space-y-4 px-6 py-5">
+                    @foreach ($activity->validations->sortByDesc('decided_at') as $validation)
+                        <li class="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-zinc-700 dark:bg-zinc-800/40">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <flux:badge size="sm" :color="$validation->decision->color()" :icon="$validation->decision->icon()">
+                                    {{ $validation->decision->label() }}
+                                </flux:badge>
+                                <flux:text variant="subtle">
+                                    {{ $validation->validator?->full_name ?? 'Responsable' }}
+                                    @if ($validation->decided_at)
+                                        · {{ $validation->decided_at->format('d/m/Y à H:i') }}
+                                    @endif
+                                </flux:text>
+                            </div>
+                            @if ($validation->comments)
+                                <div class="mt-3 rounded-lg border border-zinc-200/80 bg-white px-3 py-2.5 dark:border-zinc-700 dark:bg-zinc-900/60">
+                                    <div class="mb-1 flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                                        <flux:icon.chat-bubble-left-ellipsis class="size-3.5" />
+                                        Commentaire
+                                    </div>
+                                    <flux:text class="whitespace-pre-line leading-relaxed">{{ $validation->comments }}</flux:text>
+                                </div>
+                            @endif
+                        </li>
+                    @endforeach
+                    </ol>
+                </flux:card>
+            @else
+                <flux:card>
+                    <div class="py-10 text-center">
+                        <flux:icon.clipboard-document-check class="mx-auto mb-3 size-10 text-zinc-400" />
+                        <flux:heading size="lg">Aucune decision enregistree</flux:heading>
+                        <flux:text class="mt-1">Les decisions prises sur cette activite apparaitront ici.</flux:text>
+                    </div>
+                </flux:card>
+            @endif
+        @endcan
+    @endif
 </div>

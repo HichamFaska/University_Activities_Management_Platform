@@ -3,6 +3,7 @@
 namespace App\Livewire\Activities;
 
 use App\Models\Activity;
+use App\Livewire\Forms\ValidationDecisionForm;
 use App\Services\ActivityService;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
@@ -15,10 +16,24 @@ class ShowActivity extends Component {
 
     public Activity $activity;
 
+    public ValidationDecisionForm $decisionForm;
+
+    public string $activeTab = 'presentation';
+
     public function mount(Activity $activity): void {
         $this->authorize('view', $activity);
 
         $this->activity = $activity->load(['user', 'clubs']);
+
+        if (auth()->user()->can('viewValidationHistory', $activity)) {
+            $this->activity->load('validations.validator');
+        }
+    }
+
+    public function updatedActiveTab(string $tab): void {
+        if ($tab === 'history') {
+            $this->authorize('viewValidationHistory', $this->activity);
+        }
     }
 
     public function submit(ActivityService $activityService): void {
@@ -43,6 +58,47 @@ class ShowActivity extends Component {
         Flux::toast(
             heading: 'Activité resoumise',
             text: 'L\'activité a été resoumise pour validation.',
+            variant: 'success'
+        );
+
+        $this->dispatch('activity-updated');
+    }
+
+    public function approve(ActivityService $activityService): void {
+        $this->authorize('approve', $this->activity);
+        $validated = $this->decisionForm->validate();
+
+        $this->activity = $activityService->approve(
+            $this->activity,
+            auth()->user(),
+            $validated['comments'],
+        );
+        $this->decisionForm->reset();
+
+        Flux::toast(
+            heading: 'Activité approuvée',
+            text: 'L’activité est maintenant publiée.',
+            variant: 'success'
+        );
+
+        $this->dispatch('activity-updated');
+    }
+
+    public function reject(ActivityService $activityService): void {
+        $this->authorize('reject', $this->activity);
+
+        $validated = $this->decisionForm->validate();
+
+        $this->activity = $activityService->reject(
+            $this->activity,
+            auth()->user(),
+            $validated['comments'],
+        );
+        $this->decisionForm->reset();
+
+        Flux::toast(
+            heading: 'Activité rejetée',
+            text: 'Le commentaire de décision a été enregistré.',
             variant: 'success'
         );
 

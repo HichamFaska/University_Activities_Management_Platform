@@ -62,6 +62,7 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::MEMBERSHIPS_VIEW->value,
 
                 RolePermission::ACTIVITIES_VIEW->value,
+                RolePermission::ACTIVITIES_VIEW_VALIDATION_HISTORY->value,
             ],
 
             UserRole::USER->value => [
@@ -129,6 +130,7 @@ class RolePermissionSeeder extends Seeder {
                 RolePermission::ACTIVITIES_VIEW->value,
                 RolePermission::ACTIVITIES_VALIDATE->value,
                 RolePermission::ACTIVITIES_REJECT->value,
+                RolePermission::ACTIVITIES_VIEW_VALIDATION_HISTORY->value,
                 RolePermission::ACTIVITIES_VIEW_PARTICIPANTS->value,
 
                 RolePermission::RESERVATIONS_VIEW->value,

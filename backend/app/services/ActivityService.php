@@ -3,13 +3,14 @@
 namespace App\Services;
 
 use App\Enums\ActivityStatus;
+use App\Enums\ValidationStatus;
 use App\Models\Activity;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use App\Enums\ReservationStatus;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 class ActivityService {
 
@@ -67,6 +68,14 @@ class ActivityService {
             ->get();
     }
 
+    public function paginateAwaitingValidation(int $perPage = 10): LengthAwarePaginator {
+        return Activity::query()
+            ->with(['user', 'clubs'])
+            ->where('status', ActivityStatus::PENDING)
+            ->latest('updated_at')
+            ->paginate($perPage);
+    }
+
     public function create(array $data, array $clubIds = []): Activity {
         $activity = Activity::create($data);
 
@@ -103,12 +112,37 @@ class ActivityService {
         return $this->changeStatus($activity, ActivityStatus::PENDING);
     }
 
-    public function validate(Activity $activity): Activity {
-        return $this->changeStatus($activity, ActivityStatus::VALIDATED);
+    public function approve(Activity $activity, User $validator, string $comments): Activity {
+        return DB::transaction(function () use ($activity, $validator, $comments) {
+
+            $activity->update(['status' => ActivityStatus::VALIDATED]);
+
+            $activity->validations()->create([
+                'validator_id' => $validator->id,
+                'decision' => ValidationStatus::APPROVED,
+                'comments' => $comments,
+                'decided_at' => now(),
+            ]);
+
+            return $activity->load(['user', 'clubs', 'validations.validator']);
+        });
     }
 
-    public function reject(Activity $activity): Activity {
-        return $this->changeStatus($activity, ActivityStatus::REJECTED);
+    public function reject(Activity $activity, User $validator, string $comments): Activity {
+
+        return DB::transaction(function () use ($activity, $validator, $comments) {
+
+            $activity->update(['status' => ActivityStatus::REJECTED]);
+
+            $activity->validations()->create([
+                'validator_id' => $validator->id,
+                'decision' => ValidationStatus::REJECTED,
+                'comments' => $comments,
+                'decided_at' => now(),
+            ]);
+
+            return $activity->load(['user', 'clubs', 'validations.validator']);
+        });
     }
 
     public function archive(Activity $activity): Activity {

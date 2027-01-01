@@ -17,6 +17,22 @@ class ActivityPolicy {
         return $user->can('activities.view');
     }
 
+    public function viewValidation(User $user): bool {
+        return $user->can('activities.validate') || $user->can('activities.reject');
+    }
+
+    public function viewValidationHistory(User $user, Activity $activity): bool {
+        if ($user->id === $activity->user_id) {
+            return true;
+        }
+
+        if ($user->can('activities.view_validation_history')) {
+            return true;
+        }
+
+        return false;
+    }
+
     public function view(User $user, Activity $activity): bool {
         if ($user->id === $activity->user_id) {
             return true;
@@ -83,6 +99,16 @@ class ActivityPolicy {
         }
 
         return false;
+    }
+
+    public function approve(User $user, Activity $activity): bool {
+        return $activity->status === ActivityStatus::PENDING
+            && $user->can('activities.validate');
+    }
+
+    public function reject(User $user, Activity $activity): bool {
+        return $activity->status === ActivityStatus::PENDING
+            && $user->can('activities.reject');
     }
 
     public function archive(User $user, Activity $activity): bool {
