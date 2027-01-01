@@ -57,6 +57,24 @@ class NotificationBellTest extends TestCase {
         );
     }
 
+    public function test_clicking_a_workflow_notification_redirects_to_its_url(): void
+    {
+        $user = $this->userWithPermissions(RolePermission::RESERVATIONS_APPROVE);
+        $notificationId = $this->createNotificationWithData($user, [
+            'message' => 'Nouvelle réservation',
+            'url' => route('reservations.validations'),
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(NotificationBell::class)
+            ->call('openNotification', $notificationId)
+            ->assertRedirect(route('reservations.validations'));
+
+        $this->assertNotNull(
+            DB::table('notifications')->where('id', $notificationId)->value('read_at')
+        );
+    }
+
     public function test_mark_all_as_read_marks_every_unread_notification_as_read(): void {
         $user = $this->userWithPermissions(RolePermission::CLUBS_VIEW);
         $club = $this->makeClub(['name' => 'Club Informatique']);
@@ -73,6 +91,24 @@ class NotificationBellTest extends TestCase {
             ->whereIn('id', [$firstId, $secondId])
             ->whereNull('read_at')
             ->count());
+    }
+
+    private function createNotificationWithData(User $user, array $data): string
+    {
+        $id = (string) Str::uuid();
+
+        DB::table('notifications')->insert([
+            'id' => $id,
+            'type' => 'App\\Notifications\\WorkflowNotification',
+            'notifiable_type' => User::class,
+            'notifiable_id' => $user->id,
+            'data' => json_encode($data),
+            'read_at' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $id;
     }
 
     private function createNotification(User $user, int $clubId): string {
