@@ -8,6 +8,7 @@ use App\Livewire\Activities\IndexActivity;
 use App\Livewire\Activities\IndexValidation;
 use App\Livewire\Activities\MyActivities;
 use App\Livewire\Activities\ShowActivity;
+use App\Livewire\Calendar\IndexCalendar;
 use App\Livewire\Reservations\CancelReservation;
 use App\Livewire\Reservations\CreateReservation;
 use App\Livewire\Reservations\EditReservation;
@@ -129,6 +130,9 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/activities', IndexActivity::class)
         ->middleware('can:viewAny,'.Activity::class)
         ->name('activities.index');
+    Route::get('/calendar', IndexCalendar::class)
+        ->middleware('can:viewAny,'.Activity::class)
+        ->name('calendar.index');
     Route::get('/activities/create', CreateActivity::class)
         ->middleware('can:create,'.Activity::class)
         ->name('activities.create');

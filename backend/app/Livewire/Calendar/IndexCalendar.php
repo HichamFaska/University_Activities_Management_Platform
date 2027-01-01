@@ -64,7 +64,7 @@ class IndexCalendar extends Component {
             ]);
         }
 
-        return view('livewire.calendar.index-calendar', [
+        return view('calendar.index-calendar', [
             'month' => $month,
             'weeks' => $days->chunk(7),
             'selectedDay' => $days->first(

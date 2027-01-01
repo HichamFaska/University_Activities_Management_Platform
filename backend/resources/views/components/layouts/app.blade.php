@@ -76,6 +76,16 @@
                     >
                         Activités
                     </flux:sidebar.item>
+
+                    <flux:sidebar.item
+                        icon="calendar"
+                        href="{{ route('calendar.index') }}"
+                        :current="request()->routeIs('calendar.*')"
+                        class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                        wire:navigate
+                    >
+                        Calendrier
+                    </flux:sidebar.item>
                 @endcan
 
                 @if (auth()->user()->can('viewValidation', \App\Models\Activity::class) || auth()->user()->can('viewValidation', \App\Models\Reservation::class))
