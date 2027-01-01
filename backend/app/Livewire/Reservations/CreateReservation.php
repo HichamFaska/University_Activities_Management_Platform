@@ -53,6 +53,9 @@ class CreateReservation extends Component {
         return view('livewire.reservations.create-reservation', [
             'activities' => Activity::query()->orderBy('title')->get(),
             'salles' => Salle::query()->where('is_available', true)->orderBy('name')->get(),
+            'selectedActivity' => $this->form->activity_id
+                ? Activity::query()->find($this->form->activity_id)
+                : null,
         ]);
     }
 }

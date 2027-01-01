@@ -92,7 +92,7 @@
 
         <div class="flex justify-end gap-2">
             <flux:button
-                :href="route('dashboard')"
+                :href="$selectedActivity ? route('activities.show', $selectedActivity) : route('dashboard')"
                 variant="ghost"
                 wire:navigate
             >
