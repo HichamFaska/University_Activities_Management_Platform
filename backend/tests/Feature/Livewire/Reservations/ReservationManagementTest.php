@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Livewire\Reservations;
 
+use App\Enums\ActivityStatus;
 use App\Enums\ReservationStatus;
 use App\Enums\RolePermission;
 use App\Enums\SalleType;
 use App\Livewire\Reservations\CancelReservation;
 use App\Livewire\Reservations\EditReservation;
 use App\Livewire\Reservations\IndexReservation;
+use App\Livewire\Reservations\IndexReservationValidation;
 use App\Models\Activity;
 use App\Models\Permission;
 use App\Models\Reservation;
@@ -133,11 +135,64 @@ class ReservationManagementTest extends TestCase {
             ->assertDontSee($pending->motif);
     }
 
-    private function createActivity(): Activity
+    public function test_la_page_de_validation_affiche_les_reservations_en_attente_d_activite_validee(): void
+    {
+        $validator = $this->userWithPermissions(
+            RolePermission::RESERVATIONS_APPROVE,
+            RolePermission::RESERVATIONS_REJECT,
+        );
+        $requester = $this->userWithPermissions(RolePermission::RESERVATIONS_CREATE);
+        $validatedActivity = $this->createActivity(ActivityStatus::VALIDATED);
+        $pendingActivity = $this->createActivity(ActivityStatus::PENDING);
+        $salle = $this->createSalle();
+        $otherSalle = $this->createSalle('Amphithéâtre 2');
+
+        $toValidate = $this->createReservation(
+            $requester,
+            $validatedActivity,
+            $salle,
+            ReservationStatus::PENDING,
+            'Réservation à valider'
+        );
+        $this->createReservation(
+            $requester,
+            $validatedActivity,
+            $salle,
+            ReservationStatus::APPROVED,
+            'Réservation approuvée'
+        );
+        $this->createReservation(
+            $requester,
+            $pendingActivity,
+            $otherSalle,
+            ReservationStatus::PENDING,
+            'Réservation activité en attente'
+        );
+
+        Livewire::actingAs($validator)
+            ->test(IndexReservationValidation::class)
+            ->assertSee($toValidate->salle->name)
+            ->assertSee($toValidate->activity->title)
+            ->assertSee($toValidate->motif)
+            ->assertDontSee('Réservation approuvée')
+            ->assertDontSee('Réservation activité en attente');
+    }
+
+    public function test_un_utilisateur_sans_permission_ne_peut_pas_acceder_aux_validations_de_reservations(): void
+    {
+        $user = $this->userWithPermissions(RolePermission::RESERVATIONS_VIEW);
+
+        Livewire::actingAs($user)
+            ->test(IndexReservationValidation::class)
+            ->assertForbidden();
+    }
+
+    private function createActivity(ActivityStatus $status = ActivityStatus::PENDING): Activity
     {
         return Activity::create([
-            'title' => 'Tournoi inter-clubs',
+            'title' => 'Tournoi inter-clubs '.uniqid(),
             'start_at' => '2027-01-02 10:00:00',
+            'status' => $status,
         ]);
     }
 

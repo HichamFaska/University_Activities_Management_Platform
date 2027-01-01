@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\ActivityStatus;
 use App\Enums\ReservationStatus;
 use App\Models\Reservation;
 use App\Models\Salle;
@@ -17,6 +18,15 @@ class ReservationService {
             ->with(['salle', 'activity', 'requester', 'decider'])
             ->ofStatus(ReservationStatus::APPROVED)
             ->search($filters['search'] ?? null)
+            ->orderBy('start_at')
+            ->paginate($perPage);
+    }
+
+    public function paginateAwaitingValidation(int $perPage = 10): LengthAwarePaginator {
+        return Reservation::query()
+            ->with(['salle', 'activity', 'requester'])
+            ->ofStatus(ReservationStatus::PENDING)
+            ->whereHas('activity', fn ($query) => $query->where('status', ActivityStatus::VALIDATED))
             ->orderBy('start_at')
             ->paginate($perPage);
     }

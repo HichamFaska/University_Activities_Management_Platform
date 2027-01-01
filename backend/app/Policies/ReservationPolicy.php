@@ -11,6 +11,10 @@ class ReservationPolicy {
         return $user->can('reservations.view');
     }
 
+    public function viewValidation(User $user): bool {
+        return $user->can('reservations.approve') || $user->can('reservations.reject');
+    }
+
     public function view(User $user, Reservation $reservation): bool {
         if ($reservation->isRequestedBy($user)) {
             return true;

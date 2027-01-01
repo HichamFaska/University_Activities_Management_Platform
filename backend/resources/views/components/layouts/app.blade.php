@@ -78,17 +78,36 @@
                     </flux:sidebar.item>
                 @endcan
 
-                @can('viewValidation', \App\Models\Activity::class)
-                    <flux:sidebar.item
+                @if (auth()->user()->can('viewValidation', \App\Models\Activity::class) || auth()->user()->can('viewValidation', \App\Models\Reservation::class))
+                    <flux:sidebar.group
+                        heading="Validations"
                         icon="clipboard-document-check"
-                        href="{{ route('activities.validations') }}"
-                        :current="request()->routeIs('activities.validations')"
-                        class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
-                        wire:navigate
+                        expandable
+                        :expanded="request()->routeIs('activities.validations', 'reservations.validations')"
                     >
-                        Validations
-                    </flux:sidebar.item>
-                @endcan
+                        @can('viewValidation', \App\Models\Activity::class)
+                            <flux:sidebar.item
+                                href="{{ route('activities.validations') }}"
+                                :current="request()->routeIs('activities.validations')"
+                                class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                                wire:navigate
+                            >
+                                Activités
+                            </flux:sidebar.item>
+                        @endcan
+
+                        @can('viewValidation', \App\Models\Reservation::class)
+                            <flux:sidebar.item
+                                href="{{ route('reservations.validations') }}"
+                                :current="request()->routeIs('reservations.validations')"
+                                class="data-current:bg-black! data-current:text-white! hover:data-current:text-white! data-current:border-black! dark:data-current:bg-black! dark:data-current:text-white! dark:hover:data-current:text-white! dark:data-current:border-black!"
+                                wire:navigate
+                            >
+                                Réservations
+                            </flux:sidebar.item>
+                        @endcan
+                    </flux:sidebar.group>
+                @endif
 
                 @can('viewAny', \App\Models\Filiere::class)
                     <flux:sidebar.item
