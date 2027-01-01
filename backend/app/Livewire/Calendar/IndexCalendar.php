@@ -3,7 +3,7 @@
 namespace App\Livewire\Calendar;
 
 use App\Models\Activity;
-use App\Services\ActivityService;
+use App\Services\CalendarService;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -44,12 +44,12 @@ class IndexCalendar extends Component {
         $this->selectedDate = $date;
     }
 
-    public function render(ActivityService $activityService): View {
+    public function render(CalendarService $calendarService): View {
         $month = $this->currentMonth();
         $gridStart = $month->startOfWeek(CarbonImmutable::MONDAY);
         $gridEnd = $month->endOfMonth()->endOfWeek(CarbonImmutable::SUNDAY);
 
-        $activities = $activityService->forCalendar($gridStart, $gridEnd, $this->showPending);
+        $activities = $calendarService->forCalendar($gridStart, $gridEnd, $this->showPending);
 
         $days = collect();
 
@@ -65,7 +65,7 @@ class IndexCalendar extends Component {
         }
 
         return view('calendar.index-calendar', [
-            'month' => $month,
+            'currentMonth' => $month,
             'weeks' => $days->chunk(7),
             'selectedDay' => $days->first(
                 fn (array $day) => $day['date']->toDateString() === $this->selectedDate

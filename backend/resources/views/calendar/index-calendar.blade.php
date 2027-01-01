@@ -19,7 +19,7 @@
             </div>
 
             <flux:heading size="lg" class="capitalize">
-                {{ $month->locale('fr')->translatedFormat('F Y') }}
+                {{ $currentMonth->locale('fr')->translatedFormat('F Y') }}
             </flux:heading>
 
             <div class="flex items-center gap-2">
@@ -154,15 +154,6 @@
                         @endif
                     </div>
 
-                    <flux:button
-                        :href="route('activities.show', $activity)"
-                        size="sm"
-                        variant="subtle"
-                        icon="eye"
-                        wire:navigate
-                    >
-                        Voir la fiche
-                    </flux:button>
                 </div>
             @empty
                 <div class="py-6 text-center">
