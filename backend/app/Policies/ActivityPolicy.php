@@ -124,6 +124,10 @@ class ActivityPolicy {
             return false;
         }
 
+        if (! $activity->report?->isApproved()) {
+            return false;
+        }
+
         if ($user->can('activities.archive')) {
             return true;
         }

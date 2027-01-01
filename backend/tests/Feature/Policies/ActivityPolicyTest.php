@@ -5,6 +5,7 @@ namespace Tests\Feature\Policies;
 use App\Enums\ActivityStatus;
 use App\Enums\MemberStatus;
 use App\Enums\RolePermission;
+use App\Enums\ValidationStatus;
 use App\Models\Activity;
 use App\Models\Permission;
 use App\Models\Role;
@@ -74,7 +75,7 @@ class ActivityPolicyTest extends TestCase {
         $this->assertFalse($this->policy->submit($other, $activity));
     }
 
-    public function test_un_utilisateur_ayant_la_permission_peut_archiver_uniquement_une_activite_validee(): void
+    public function test_un_utilisateur_ayant_la_permission_peut_archiver_uniquement_une_activite_validee_avec_bilan_approuve(): void
     {
         $owner = User::factory()->create();
         $archiver = $this->createUserWithPermissions([RolePermission::ACTIVITIES_ARCHIVE]);
@@ -82,11 +83,41 @@ class ActivityPolicyTest extends TestCase {
         foreach (ActivityStatus::cases() as $status) {
             $activity = $this->makeActivity($owner, $status);
 
+            if ($status === ActivityStatus::VALIDATED) {
+                $activity->report()->create([
+                    'user_id' => $owner->id,
+                    'content' => 'Bilan approuvé',
+                    'decision' => ValidationStatus::APPROVED,
+                ]);
+            }
+
             $this->assertSame(
                 $status === ActivityStatus::VALIDATED,
                 $this->policy->archive($archiver, $activity),
                 "Statut testé : {$status->value}"
             );
+        }
+    }
+
+    public function test_une_activite_sans_bilan_approuve_ne_peut_pas_etre_archivee(): void
+    {
+        $owner = User::factory()->create();
+        $archiver = $this->createUserWithPermissions([RolePermission::ACTIVITIES_ARCHIVE]);
+        $activity = $this->makeActivity($owner, ActivityStatus::VALIDATED);
+
+        $this->assertFalse($this->policy->archive($archiver, $activity));
+
+        foreach ([ValidationStatus::PENDING, ValidationStatus::REJECTED] as $decision) {
+            $activity->report()->updateOrCreate(
+                ['activity_id' => $activity->id],
+                [
+                    'user_id' => $owner->id,
+                    'content' => 'Bilan',
+                    'decision' => $decision,
+                ],
+            );
+
+            $this->assertFalse($this->policy->archive($archiver, $activity->fresh()));
         }
     }
 
@@ -117,6 +148,11 @@ class ActivityPolicyTest extends TestCase {
             'status' => ActivityStatus::VALIDATED->value,
             'start_at' => now()->subDays(2),
             'end_at' => now()->subDay(),
+        ]);
+        $finished->report()->create([
+            'user_id' => $owner->id,
+            'content' => 'Bilan approuvé',
+            'decision' => ValidationStatus::APPROVED,
         ]);
 
         $this->assertFalse($this->policy->archive($archiver, $futureWithEnd));
