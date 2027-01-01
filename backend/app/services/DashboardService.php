@@ -3,11 +3,10 @@
 namespace App\Services;
 
 use App\Enums\ActivityStatus;
-use App\Enums\ReservationStatus;
+use App\Enums\MemberStatus;
 use App\Models\Activity;
 use App\Models\Club;
 use App\Models\User;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -23,6 +22,10 @@ class DashboardService {
 
     public function totalUsers(): int {
         return User::count();
+    }
+
+    public function totalClubs(): int {
+        return Club::count();
     }
 
     public function activitiesThisYear(): int {
@@ -58,26 +61,15 @@ class DashboardService {
                 $query->whereIn('status', $this->publicStatusValues())
                     ->whereBetween('start_at', $this->yearRange());
             }])
+            ->withCount(['users as active_members_count' => function (Builder $query) {
+                $query->where('club_user.status', MemberStatus::ACTIVE->value);
+            }])
             ->orderByDesc('activities_count')
             ->orderBy('name')
             ->limit($limit)
             ->get()
             ->filter(fn (Club $club) => $club->activities_count > 0)
             ->values();
-    }
-
-    public function activitiesTable(array $filters = [], int $perPage = 10): LengthAwarePaginator {
-        return $this->thisYear()
-            ->with([
-                'clubs',
-                'reservations' => fn ($query) => $query
-                    ->where('status', ReservationStatus::APPROVED->value)
-                    ->with('salle'),
-            ])
-            ->withCount('registeredUsers')
-            ->search($filters['search'] ?? null)
-            ->orderByDesc('start_at')
-            ->paginate($perPage);
     }
 
     private function published(): Builder {
