@@ -530,8 +530,8 @@
                 : auth()->user()->can('create', [\App\Models\ActivityReport::class, $activity]);
         @endphp
 
-        <div class="grid gap-6 lg:grid-cols-5">
-            <flux:card class="space-y-4 {{ $report && $report->isPending() ? 'lg:col-span-3' : 'lg:col-span-5' }}">
+        <div class="grid gap-6">
+            <flux:card class="space-y-4">
                 <div class="flex items-center gap-2">
                     <span class="flex size-9 items-center justify-center rounded-lg bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
                         <flux:icon.document-text class="size-5" />
@@ -555,8 +555,16 @@
                         </flux:text>
                     </div>
 
-                    <div class="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-zinc-700 dark:bg-zinc-800/40">
-                        <flux:text class="whitespace-pre-line leading-relaxed">{{ $report->content }}</flux:text>
+                    @php
+                        $reportHtml = \Illuminate\Support\Str::markdown($report->content, [
+                            'html_input' => 'strip',
+                            'allow_unsafe_links' => false,
+                            'renderer' => ['soft_break' => "<br>\n"],
+                        ]);
+                    @endphp
+
+                    <div class="markdown-body rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-zinc-700 dark:bg-zinc-800/40">
+                        {!! $reportHtml !!}
                     </div>
 
                     @if ($report->decided_at)
@@ -584,12 +592,23 @@
                     <flux:separator />
 
                     <form wire:submit="saveReport" class="space-y-3">
-                        <flux:textarea
-                            wire:model="reportContent"
-                            label="Contenu du bilan"
-                            placeholder="Participants, déroulement, difficultés rencontrées, bilan financier..."
-                            rows="6"
-                        />
+                        <div>
+                            <div wire:ignore class="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-700">
+                                <div
+                                    data-bilan-editor
+                                    data-input="bilan-editor-input"
+                                    data-initial="{{ $reportContent }}"
+                                ></div>
+                            </div>
+
+                            <textarea
+                                id="bilan-editor-input"
+                                wire:model="reportContent"
+                                class="hidden"
+                                aria-hidden="true"
+                            >{{ $reportContent }}</textarea>
+
+                        </div>
                         @error('reportContent')
                             <flux:text class="text-red-600">{{ $message }}</flux:text>
                         @enderror
@@ -612,7 +631,7 @@
 
             @if ($report && $report->isPending())
                 @canany(['approve', 'reject'], $report)
-                    <flux:card class="space-y-4 lg:col-span-2">
+                    <flux:card class="space-y-4">
                         <div>
                             <flux:heading size="lg">Validation du bilan</flux:heading>
                             <flux:description>Un commentaire est requis pour approuver ou rejeter le bilan.</flux:description>
